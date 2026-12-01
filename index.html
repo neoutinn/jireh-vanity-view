@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vanity Desk">
+<meta name="theme-color" content="#1a1622">
+<style>[hidden]{display:none!important}</style>
+<title>Jireh's Vanity Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday: a drafting-table blueprint for a room project
+   IDEA the finished room first: the rendered 3D desk fills the screen, and the drafting sheets (plan, elevations, controls, cut list) pop out over it like loose blueprint pages
+   PICTURE the full-screen 3D model; plan and elevations as floating blueprint sheets, all driven by the same dimensions
+   COLOUR blueprint blue sheets, white linework, cyan dimension lines, warm bulb yellow as the one accent
+   TYPE Barlow Condensed (drafting labels, titles) + Barlow (text)
+   LAYOUT 3D model full-bleed; title top-left; dock of buttons along the bottom; panels float and drag on a laptop, slide up as sheets on a phone */
+:root{color-scheme:dark;--bg:#0b3a75;--deep:#082d5c;--ink:#eef6ff;--soft:#a9c8ec;--line:#dcebff;--dim:#7fd8ff;--bulb:#ffd27a;--grid:rgba(160,205,255,.13)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:#1a1622;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;margin:0;overflow:hidden}
+#threeBox{position:fixed;inset:0}
+#threeBox>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#three{touch-action:none;cursor:grab}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.keys{display:flex;gap:22px;flex-wrap:wrap;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.keys div{font:600 14px/1.2 "Barlow Condensed",sans-serif;color:var(--soft)}
+.keys b{display:block;font-size:24px;color:var(--ink);font-weight:600;white-space:nowrap}
+.hint{font-size:13px;color:var(--soft);margin-top:6px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:40;display:flex;gap:6px;align-items:center;
+  background:rgba(8,45,92,.92);border:1.5px solid var(--line);padding:6px;max-width:calc(100vw - 24px);overflow-x:auto;backdrop-filter:blur(6px)}
+.dock .sep{width:1.5px;align-self:stretch;background:rgba(220,235,255,.35);margin:0 4px}
+.dock button,.btn{font:600 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);padding:8px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
+.dock button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.dock button:hover,.btn:hover{border-color:var(--bulb)}
+.sheet{background:var(--deep);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1.5px solid var(--line)}
+.pop{position:fixed;z-index:30;display:flex;flex-direction:column;width:min(460px,calc(100vw - 24px));height:min(420px,calc(100vh - 160px));resize:both;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.pop.tall{height:min(640px,calc(100vh - 160px))}
+.pop[hidden]{display:none}
+.cap{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 8px 6px 12px;border-bottom:1.5px solid var(--line);font:600 17px/1.2 "Barlow Condensed",sans-serif;cursor:move;user-select:none;touch-action:none;flex:none}
+.cap span{color:var(--soft);font-weight:500;font-size:14px}
+.capr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cap .btn{min-height:32px;padding:6px 10px;font-size:14px;cursor:pointer}
+.x{font-size:18px!important;padding:4px 10px!important}
+.body{flex:1;min-height:0;overflow:auto}
+.fig{position:relative;flex:1;min-height:0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sheet.max{inset:0!important;width:auto!important;height:auto!important;z-index:60;resize:none;border:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.sheet.max .cap{cursor:default}
+.sheet.max .fs{border-color:var(--bulb);color:var(--bulb)}
+[data-k]{cursor:ew-resize}
+[data-k]:hover rect{stroke:var(--bulb)}
+#plan,#north{touch-action:pan-y}
+.ctl{padding:14px 16px;display:grid;gap:14px}
+.row label{display:flex;justify-content:space-between;gap:10px;font:600 16px/1.2 "Barlow Condensed",sans-serif}
+.row output{color:var(--bulb);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--bulb);height:28px}
+select{font:16px Barlow,sans-serif;background:var(--deep);color:var(--ink);border:1.5px solid var(--line);padding:6px 8px}
+.inline{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:8px;align-items:center;font:600 16px "Barlow Condensed",sans-serif}
+.chk input{width:20px;height:20px;accent-color:var(--bulb)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid rgba(220,235,255,.25);vertical-align:top}
+th{font:600 16px "Barlow Condensed",sans-serif;color:var(--soft)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+td.m{color:var(--soft)}
+.note{color:var(--soft);font-size:14px;padding:10px 12px;margin:0}
+svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--deep);stroke-width:4px}
+@media(max-width:600px){
+  .pop,.pop.tall{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:62vh!important;resize:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .cap{cursor:default}
+  .dock{left:12px;right:12px;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .keys{display:none}
+  table{font-size:14px}th,td{padding:6px 6px}
+}
+</style>
+</head>
+<body>
+
+<div id="threeBox"><canvas id="three" aria-label="3D model of the desk"></canvas></div>
+
+<div class="hud">
+  <div><h1>Jireh's Vanity Desk</h1><div class="hint">Drag to turn · pinch or scroll to zoom</div></div>
+  <div class="keys">
+    <div><b>93.98</b>north run</div>
+    <div><b>90</b>west arm</div>
+    <div><b>79</b>desk height</div>
+  </div>
+</div>
+
+<nav class="dock" aria-label="Views and tools">
+  <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button>
+  <span class="sep"></span>
+  <button data-open="p_adjust" aria-pressed="false">Adjust</button><button data-open="p_plan" aria-pressed="false">Plan</button><button data-open="p_north" aria-pressed="false">North wall</button><button data-open="p_west" aria-pressed="false">West wall</button><button data-open="p_parts" aria-pressed="false">Build sheet</button>
+</nav>
+
+<section class="sheet pop tall" id="p_adjust" hidden>
+  <div class="cap">Adjust <div class="capr"><button class="btn" id="reset" type="button">Reset</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="body"><div class="ctl" id="ctl"></div></div>
+</section>
+<section class="sheet pop" id="p_plan" hidden>
+  <div class="cap">Plan <div class="capr"><span>drag the mirror and shelves</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="fig" id="plan"></div>
+</section>
+<section class="sheet pop" id="p_north" hidden>
+  <div class="cap">North wall <div class="capr"><span>drag to move</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="fig" id="north"></div>
+</section>
+<section class="sheet pop" id="p_west" hidden>
+  <div class="cap">West wall <div class="capr"><span>PC arm</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="fig" id="west"></div>
+</section>
+<section class="sheet pop tall" id="p_parts" hidden>
+  <div class="cap">Build sheet <div class="capr"><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="body"><table><thead><tr><th>Part</th><th>Size</th><th>Notes</th></tr></thead><tbody id="parts"></tbody></table><p class="note" id="note"></p></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---------- the design, in cm. x runs east from the west wall, z runs south from the north wall ---------- */
+const FIX = {N: 93.98, D: 49, L: 90, H: 79, T: 2.5, gap: 2};
+const DEF = {A: 49, mirW: 50, mirH: 55, mirX: 21.99, shelfW: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 73.98, mon: 24, monY: 12, monX: 22, tower: true, bedGap: 2, cat: true};
+const MON = {22: [48.7, 27.4], 24: [53.1, 29.9], 27: [59.8, 33.6]};
+let P = {...DEF};
+const CTL = [
+  ['A', 'West arm depth', 40, 70, 1],
+  ['mirW', 'Mirror width', 35, 60, 1],
+  ['mirH', 'Mirror height', 40, 75, 1],
+  ['mirX', 'Mirror position, from the west end', 0, 94, .5],
+  ['shelfW', 'Shelf width', 10, 25, 1],
+  ['shelfD', 'Shelf depth', 8, 20, 1],
+  ['shelfH', 'Shelf height', 25, 70, 1],
+  ['tiers', 'Shelf tiers', 2, 5, 1],
+  ['sLX', 'Left shelf position, from the west end', 0, 94, .5],
+  ['sRX', 'Right shelf position, from the west end', 0, 94, .5],
+  ['monY', 'Screen height above the desk', 0, 30, 1],
+  ['monX', 'Screen distance from the wall', 8, 40, 1],
+  ['bedGap', 'Gap between desk and bunk bed', 0, 30, 1]
+];
+const POS = ['mirX', 'sLX', 'sRX'];
+const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+/* Keep left shelf, mirror and right shelf on the north run in that order, never overlapping.
+   Moving one pushes the next one along when it has to. */
+function fit(k) {
+  const N = FIX.N;
+  if (k === 'shelfW') P.shelfW = Math.min(P.shelfW, (N - P.mirW) / 2); else P.mirW = Math.min(P.mirW, N - 2 * P.shelfW);
+  const sW = P.shelfW, mW = P.mirW;
+  if (k === 'sRX') { P.sRX = cl(P.sRX, sW + mW, N - sW); P.mirX = Math.min(P.mirX, P.sRX - mW); P.sLX = Math.min(P.sLX, P.mirX - sW); }
+  if (k === 'mirX') { P.mirX = cl(P.mirX, sW, N - sW - mW); P.sLX = Math.min(P.sLX, P.mirX - sW); }
+  P.sLX = cl(P.sLX, 0, N - 2 * sW - mW);
+  P.mirX = cl(P.mirX, P.sLX + sW, N - sW - mW);
+  P.sRX = cl(P.sRX, P.mirX + mW, N - sW);
+  P.monX = cl(P.monX, 8, P.A - 25);   /* stays behind the keyboard */
+}
+
+function derive() {
+  const g = FIX.gap, mon = MON[P.mon];
+  const shelfW = P.shelfW, mx = P.mirX;
+  const monW = mon[0], monH = mon[1];
+  const zc = Math.min(Math.max(FIX.L / 2, P.shelfD + g + monW / 2 + 2), FIX.L - monW / 2 - 1);
+  const kx = Math.max(8, P.A - 22);   /* keyboard sits 8 cm in from the front edge of the arm */
+  /* cable hole: in the north-west corner, or just in front of the left shelf when it covers the corner */
+  const hx = 5, hz = P.sLX < 9 ? P.shelfD + 6 : 5;
+  const bx = FIX.N + P.bedGap;
+  const catX = FIX.N - 16, catZ = P.shelfD + 14;
+  const topN = Math.max(3, Math.round((P.mirW - 10) / 9) + 1);
+  const sideN = Math.max(2, Math.round((P.mirH - 14) / 10) + 1);
+  return {shelfW, mx, monW, monH, zc, kx, hx, hz, bx, catX, catZ, topN, sideN, bulbs: topN + 2 * sideN,
+    sL: P.sLX, sR: P.sRX, tierGap: (P.shelfH - 1.5) / P.tiers};
+}
+
+/* ---------- controls ---------- */
+const ctl = document.getElementById('ctl');
+ctl.innerHTML = CTL.map(([k, lab, lo, hi, st]) =>
+  `<div class="row"><label for="c_${k}">${lab}<output id="o_${k}"></output></label><input type="range" id="c_${k}" min="${lo}" max="${hi}" step="${st}"></div>`).join('') +
+  `<div class="inline"><label class="chk" for="c_mon">Monitor <select id="c_mon"><option value="22">22 inch</option><option value="24">24 inch</option><option value="27">27 inch</option></select></label>
+   <label class="chk"><input type="checkbox" id="c_tower"> PC tower under the arm</label>
+   <label class="chk"><input type="checkbox" id="c_cat"> Bingsu the cat</label></div>`;
+function syncInputs() {
+  const mx = {mirX: FIX.N - P.mirW, sLX: FIX.N - P.shelfW, sRX: FIX.N - P.shelfW, monX: P.A - 25};
+  for (const [k] of CTL) {
+    const i = document.getElementById('c_' + k);
+    if (mx[k] != null) i.max = mx[k];
+    i.value = P[k]; document.getElementById('o_' + k).textContent = k === 'tiers' ? P[k] : f1(P[k]) + ' cm';
+  }
+  document.getElementById('c_mon').value = P.mon;
+  document.getElementById('c_tower').checked = P.tower;
+  document.getElementById('c_cat').checked = P.cat;
+}
+for (const [k] of CTL) document.getElementById('c_' + k).addEventListener('input', e => { P[k] = +e.target.value; fit(k); update(); });
+/* drag the mirror and shelves sideways in the plan or the north elevation */
+const SC = {};
+let queued = false;
+const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+for (const id of ['plan', 'north']) {
+  const fig = document.getElementById(id);
+  let k = null, x0 = 0, v0 = 0;
+  fig.addEventListener('pointerdown', e => {
+    const t = e.target.closest('[data-k]'); if (!t) return;
+    k = t.dataset.k; x0 = e.clientX; v0 = P[k]; e.preventDefault();
+    try { fig.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  fig.addEventListener('pointermove', e => { if (!k) return; P[k] = Math.round((v0 + (e.clientX - x0) / SC[id]) * 2) / 2; fit(k); later(); });
+  const end = () => { k = null; };
+  fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
+}
+document.getElementById('c_mon').addEventListener('change', e => { P.mon = +e.target.value; update(); });
+document.getElementById('c_tower').addEventListener('change', e => { P.tower = e.target.checked; update(); });
+document.getElementById('c_cat').addEventListener('change', e => { P.cat = e.target.checked; update(); });
+document.getElementById('reset').addEventListener('click', () => { P = {...DEF}; fit(); update(); });
+
+/* ---------- SVG drafting helpers ---------- */
+const f1 = v => (Math.round(v * 100) / 100).toString();
+const el = (t, a, inner = '') => `<${t} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}>${inner}</${t}>`;
+const S = {line: 'var(--line)', dim: 'var(--dim)', bulb: 'var(--bulb)'};
+function rect(x, y, w, h, o = {}) { return el('rect', {x, y, width: Math.max(0, w), height: Math.max(0, h), fill: o.fill || 'none', stroke: o.stroke || S.line, 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none', opacity: o.op || 1}); }
+function ln(x1, y1, x2, y2, o = {}) { return el('line', {x1, y1, x2, y2, stroke: o.stroke || S.line, 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none'}); }
+function txt(x, y, s, o = {}) { return el('text', {x, y, 'text-anchor': o.a || 'middle', 'dominant-baseline': 'middle', transform: o.rot ? `rotate(-90 ${x} ${y})` : '', fill: o.fill || 'var(--ink)'}, s); }
+/* dimension line between two screen points along one axis, with architectural tick marks */
+function dim(x1, y1, x2, y2, label, o = {}) {
+  const v = x1 === x2, t = 5;
+  let s = ln(x1, y1, x2, y2, {stroke: S.dim, sw: 1});
+  for (const [x, y] of [[x1, y1], [x2, y2]]) s += ln(x - t, y + t, x + t, y - t, {stroke: S.dim, sw: 1.5});
+  if (o.ext) for (const [x, y, ex, ey] of o.ext) s += ln(x, y, ex, ey, {stroke: S.dim, sw: .8, dash: '2 3'});
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  s += v ? txt(mx + (o.right ? 10 : -9), my, label, {rot: true, fill: 'var(--dim)'}) : txt(mx, my - 9, label, {fill: 'var(--dim)'});
+  return s;
+}
+function hatch(id) { return `<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#a9c8ec" stroke-width="1.2" opacity=".55"/></pattern></defs>`; }
+const CAT = {b: '#7b818b', s: '#5b616b', h: '#9ca3ad', eye: '#c8d66a', ear: '#c9a3a6', nose: '#9c6a72'};
+/* zig-zag break line: the drawing stops here, the object carries on */
+function brk(x1, y1, x2, y2) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, v = x1 === x2, k = 7;
+  const pts = v ? [[x1, y1], [mx, my - k], [mx - k, my - 2], [mx + k, my + 2], [mx, my + k], [x2, y2]]
+                : [[x1, y1], [mx - k, my], [mx - 2, my + k], [mx + 2, my - k], [mx + k, my], [x2, y2]];
+  return el('polyline', {points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: S.line, 'stroke-width': 1.2});
+}
+/* fit a world box into the element, returns mappers */
+function frame(box, x0, x1, y0, y1, flipY) {
+  const W = box.clientWidth, H = box.clientHeight, m = 46;
+  const s = Math.min((W - 2 * m) / (x1 - x0), (H - 2 * m) / (y1 - y0));
+  const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+  return {W, H, s, X: x => ox + (x - x0) * s, Y: y => flipY ? oy + (y1 - y) * s : oy + (y - y0) * s};
+}
+
+/* ---------- plan, looking down ---------- */
+function drawPlan() {
+  const box = document.getElementById('plan'), d = derive(), {N, D, L} = FIX;
+  const f = frame(box, -34, d.bx + 48, -26, L + 22, false), {X, Y, s} = f; SC.plan = s;
+  let o = hatch('hp');
+  o += rect(X(-6), Y(-6), (d.bx + 50) * s, 6 * s, {fill: 'url(#hp)', sw: 1}) + rect(X(-6), Y(0), 6 * s, (L + 10) * s, {fill: 'url(#hp)', sw: 1});
+  o += txt(X(N / 2 + 18), Y(-3), 'north wall') + txt(X(-3), Y(L - 6), 'west wall', {rot: true});
+  const poly = [[0, 0], [N, 0], [N, D], [P.A, D], [P.A, L], [0, L]].map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
+  o += el('polygon', {points: poly, fill: 'rgba(220,235,255,.06)', stroke: S.line, 'stroke-width': 2.2});
+  /* legs and tower sit under the top: hidden lines */
+  for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) o += rect(X(x), Y(z), 5 * s, 5 * s, {dash: '3 3', sw: 1});
+  if (P.tower) o += rect(X(2), Y(L - 47), 20 * s, 45 * s, {dash: '5 4', sw: 1}) + txt(X(12), Y(L - 7), 'tower');
+  /* shelves */
+  for (const [k, sx] of [['sLX', d.sL], ['sRX', d.sR]]) o += `<g data-k="${k}">` + rect(X(sx), Y(1), d.shelfW * s, P.shelfD * s, {fill: 'rgba(127,216,255,.12)'}) + txt(X(sx + d.shelfW / 2), Y(1 + P.shelfD / 2), 'shelf') + '</g>';
+  /* mirror and its top row of bulbs */
+  o += '<g data-k="mirX">' + rect(X(d.mx), Y(0), P.mirW * s, 12 * s, {fill: 'rgba(255,255,255,.01)', stroke: 'none'}) + rect(X(d.mx), Y(0), P.mirW * s, 5.5 * s, {fill: 'rgba(220,235,255,.25)', sw: 2});
+  for (let i = 0; i < d.topN; i++) { const bx = d.mx + 5 + i * (P.mirW - 10) / (d.topN - 1); o += el('circle', {cx: X(bx), cy: Y(7.5), r: Math.max(2, 2.2 * s), fill: S.bulb}); }
+  o += txt(X(d.mx + P.mirW / 2), Y(16), 'mirror') + '</g>';
+  /* PC: monitor on a clamp-on arm, keyboard, mouse */
+  const mX = P.monX, ex = mX / 2 + 1, ez = d.zc + 9;
+  o += rect(X(0), Y(d.zc - 4), 7 * s, 8 * s, {sw: 1.2}) + el('circle', {cx: X(3.5), cy: Y(d.zc), r: 1.6 * s, fill: 'none', stroke: S.line, 'stroke-width': 1.5});
+  o += el('polyline', {points: `${X(3.5)},${Y(d.zc)} ${X(ex)},${Y(ez)} ${X(mX - 4)},${Y(d.zc)}`, fill: 'none', stroke: S.line, 'stroke-width': 2.5});
+  o += rect(X(mX - 3), Y(d.zc - d.monW / 2), 3 * s, d.monW * s, {fill: 'rgba(220,235,255,.3)', sw: 2});
+  o += rect(X(d.kx), Y(d.zc - 22), 14 * s, 44 * s, {sw: 1.2}) + txt(X(d.kx + 7), Y(d.zc), 'keyboard', {rot: true});
+  /* cable hole */
+  o += el('circle', {cx: X(d.hx), cy: Y(d.hz), r: 3 * s, fill: 'none', stroke: S.bulb, 'stroke-width': 1.5}) + el('circle', {cx: X(d.hx), cy: Y(d.hz), r: 2 * s, fill: '#041d3d', stroke: 'none'});
+  o += txt(X(d.hx + 4.5), Y(d.hz), 'cables', {a: 'start', fill: 'var(--bulb)'});
+  /* bunk bed: only its corner, cut off with break lines */
+  const bx = d.bx, cutX = bx + 42, cutZ = L + 14;
+  o += `<clipPath id="bedclip"><rect x="${X(bx - 1)}" y="${Y(-1)}" width="${(cutX - bx + 1) * s}" height="${(cutZ + 1) * s}"/></clipPath><g clip-path="url(#bedclip)">`;
+  o += rect(X(bx), Y(0), 100 * s, 200 * s, {fill: 'rgba(220,235,255,.06)', sw: 2}) + rect(X(bx + 4), Y(4), 92 * s, 192 * s, {dash: '5 4', sw: 1});
+  o += rect(X(bx), Y(0), 6 * s, 6 * s, {sw: 1.5}) + rect(X(bx + 14), Y(8), 48 * s, 26 * s, {sw: 1.2, fill: 'rgba(220,235,255,.12)'});
+  o += '</g>' + brk(X(cutX), Y(-2), X(cutX), Y(cutZ)) + brk(X(bx - 2), Y(cutZ), X(cutX), Y(cutZ));
+  o += txt(X(bx + 22), Y(L / 2 + 8), 'bunk bed');
+  if (P.bedGap >= 1) o += dim(X(N), Y(-16), X(bx), Y(-16), f1(P.bedGap));
+  /* Bingsu, loafing on the counter, facing the room */
+  if (P.cat) {
+    const cx = d.catX, cz = d.catZ;
+    o += el('path', {d: `M${X(cx + 12)},${Y(cz)} Q${X(cx + 6)},${Y(cz + 11)} ${X(cx - 9)},${Y(cz + 8)}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3.2 * s, 'stroke-linecap': 'round'});
+    o += el('ellipse', {cx: X(cx), cy: Y(cz), rx: 13 * s, ry: 7.5 * s, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
+    for (const sd of [-1, 1]) o += el('polygon', {points: [[cx - 13, cz + sd * 1.5], [cx - 15.5, cz + sd * 6], [cx - 17, cz + sd * 2.5]].map(([x, z]) => X(x) + ',' + Y(z)).join(' '), fill: CAT.s});
+    o += el('circle', {cx: X(cx - 15), cy: Y(cz), r: 5.2 * s, fill: CAT.h, stroke: S.line, 'stroke-width': 1});
+  }
+  if (d.zc + 32 < L) o += el('ellipse', {cx: X(d.kx + 7), cy: Y(d.zc + 29), rx: 3 * s, ry: 5 * s, fill: 'none', stroke: S.line, 'stroke-width': 1.2});
+  o += txt(X(mX - 7), Y(d.zc + 21), 'monitor', {rot: true});
+  /* the open counter in front of the mirror */
+  o += txt(X((P.A + 10 + N) / 2), Y(D - 4.5), 'vanity counter', {fill: 'var(--soft)'});
+  /* dimensions */
+  o += dim(X(0), Y(-16), X(N), Y(-16), f1(N), {ext: [[X(0), Y(-6), X(0), Y(-19)], [X(N), Y(-6), X(N), Y(-19)]]});
+  o += dim(X(-26), Y(0), X(-26), Y(L), f1(L), {ext: [[X(-6), Y(L), X(-29), Y(L)]]});
+  o += dim(X(-16), Y(0), X(-16), Y(D), f1(D));
+  o += dim(X(0), Y(L + 12), X(P.A), Y(L + 12), f1(P.A), {ext: [[X(P.A), Y(L), X(P.A), Y(L + 15)], [X(0), Y(L), X(0), Y(L + 15)]]});
+  o += dim(X(P.A + 6), Y(D), X(P.A + 6), Y(L), f1(L - D), {});
+  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="Top-down plan of the L-shaped desk">${o}</svg>`;
+}
+
+/* ---------- north wall elevation: x across, height up ---------- */
+function drawNorth() {
+  const box = document.getElementById('north'), d = derive(), {N, H, T} = FIX;
+  const topY = Math.max(H + Math.max(P.mirH, P.shelfH) + 6, 168);
+  const f = frame(box, -36, d.bx + 46, -4, topY + 14, true), {X, Y, s} = f; SC.north = s;
+  let o = hatch('hn');
+  o += rect(X(-8), Y(0), (d.bx + 52) * s, 4 * s, {fill: 'url(#hn)', sw: 1});
+  o += rect(X(0), Y(H), N * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
+  o += rect(X(0), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(N - 5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(P.A - 5), Y(H - T), 5 * s, (H - T) * s, {dash: '3 3', sw: 1});
+  /* shelves */
+  for (const [k, sx] of [['sLX', d.sL], ['sRX', d.sR]]) {
+    o += `<g data-k="${k}">` + rect(X(sx), Y(H + P.shelfH), d.shelfW * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
+    for (let i = 1; i < P.tiers; i++) o += ln(X(sx), Y(H + i * d.tierGap), X(sx + d.shelfW), Y(H + i * d.tierGap), {sw: 1.5});
+    o += '</g>';
+  }
+  /* mirror with bulbs */
+  const mT = H + P.mirH;
+  o += '<g data-k="mirX">' + rect(X(d.mx), Y(mT), P.mirW * s, P.mirH * s, {sw: 2}) + rect(X(d.mx + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
+  const r = Math.max(2, 2.1 * s);
+  for (let i = 0; i < d.topN; i++) o += el('circle', {cx: X(d.mx + 5 + i * (P.mirW - 10) / (d.topN - 1)), cy: Y(mT - 2), r, fill: S.bulb});
+  for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); o += el('circle', {cx: X(d.mx + 2), cy: Y(y), r, fill: S.bulb}) + el('circle', {cx: X(d.mx + P.mirW - 2), cy: Y(y), r, fill: S.bulb}); }
+  o += '</g>';
+  /* dimensions */
+  const dy = Y(topY + 8);
+  o += dim(X(d.sL), dy, X(d.sL + d.shelfW), dy, f1(d.shelfW)) + dim(X(d.mx), dy, X(d.mx + P.mirW), dy, f1(P.mirW)) + dim(X(d.sR), dy, X(d.sR + d.shelfW), dy, f1(d.shelfW));
+  o += dim(X(-29), Y(0), X(-29), Y(H), f1(H), {ext: [[X(0), Y(H), X(-32), Y(H)]]});
+  o += dim(X(-18), Y(H), X(-18), Y(mT), f1(P.mirH), {ext: [[X(d.mx), Y(mT), X(-21), Y(mT)]]});
+  o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(d.sL), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
+  /* bunk bed seen end-on, cut off with a break line */
+  const bx = d.bx, cut = bx + 40;
+  o += rect(X(bx), Y(165), 6 * s, 165 * s, {fill: 'rgba(220,235,255,.1)'});
+  for (const [y0, y1, fill] of [[25, 37, 'none'], [37, 53, 'rgba(220,235,255,.16)'], [118, 130, 'none'], [130, 146, 'rgba(220,235,255,.16)'], [156, 162, 'none']])
+    o += rect(X(bx + 6), Y(y1), (cut - bx - 6) * s, (y1 - y0) * s, {fill, sw: 1.3});
+  o += brk(X(cut), Y(-1), X(cut), Y(167)) + txt(X(bx + 23), Y(88), 'bunk bed');
+  /* Bingsu in profile, facing west */
+  if (P.cat) {
+    const cx = d.catX, hx = cx - 14, hy = H + 11.5;
+    o += el('path', {d: `M${X(cx + 12)},${Y(H + 2.5)} Q${X(cx + 2)},${Y(H - 0.5)} ${X(cx - 7)},${Y(H + 1.5)}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3 * s, 'stroke-linecap': 'round'});
+    o += el('ellipse', {cx: X(cx), cy: Y(H + 6), rx: 13 * s, ry: 6.3 * s, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
+    for (const ex of [-3.4, 2]) o += el('polygon', {points: [[hx + ex - 2.2, hy + 3.5], [hx + ex, hy + 9.5], [hx + ex + 2.4, hy + 4]].map(([x, y]) => X(x) + ',' + Y(y)).join(' '), fill: CAT.s, stroke: S.line, 'stroke-width': .8});
+    o += el('circle', {cx: X(hx), cy: Y(hy), r: 5.4 * s, fill: CAT.h, stroke: S.line, 'stroke-width': 1});
+    o += el('circle', {cx: X(hx - 2.6), cy: Y(hy + .8), r: .95 * s, fill: CAT.eye}) + el('circle', {cx: X(hx - 4.9), cy: Y(hy - 1.2), r: .6 * s, fill: CAT.nose});
+  }
+  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="North wall elevation with mirror and shelves">${o}</svg>`;
+}
+
+/* ---------- west wall elevation: facing west, north is on the right ---------- */
+function drawWest() {
+  const box = document.getElementById('west'), d = derive(), {L, H, T} = FIX;
+  const topY = H + Math.max(P.monY + d.monH, P.mirH, P.shelfH) + 6;
+  const f = frame(box, -26, L + 22, -4, topY + 18, true), {s} = f, X = z => f.X(L - z), Y = f.Y;
+  let o = hatch('hw');
+  o += rect(X(L + 8), Y(0), (L + 30) * s, 4 * s, {fill: 'url(#hw)', sw: 1});
+  o += rect(X(L), Y(H), L * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
+  o += rect(X(5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(L), Y(H - T), 5 * s, (H - T) * s, {});
+  if (P.tower) o += rect(X(L - 2), Y(45), 45 * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(L - 24.5), Y(22), 'tower');
+  /* shelf and mirror seen side-on at the north end */
+  o += rect(X(1 + P.shelfD), Y(H + P.shelfH), P.shelfD * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
+  for (let i = 1; i < P.tiers; i++) o += ln(X(1 + P.shelfD), Y(H + i * d.tierGap), X(1), Y(H + i * d.tierGap));
+  o += rect(X(5.5), Y(H + P.mirH), 4 * s, P.mirH * s, {dash: '4 3', sw: 1});
+  /* monitor face-on */
+  const mb = H + P.monY, mt = mb + d.monH, pt = mb + d.monH * 0.7;
+  o += rect(X(d.zc + 4), Y(H + 2), 8 * s, (T + 8) * s, {sw: 1.2});   /* clamp around the desktop */
+  o += rect(X(d.zc + 1.6), Y(pt), 3.2 * s, (pt - H - 2) * s, {sw: 1.2, dash: '4 3'}) + rect(X(d.zc + 1.6), Y(mb), 3.2 * s, Math.max(0, mb - H - 2) * s, {sw: 1.5});
+  o += rect(X(d.zc + d.monW / 2), Y(mt), d.monW * s, d.monH * s, {fill: 'rgba(220,235,255,.18)', sw: 2});
+  if (P.monY >= 4) o += dim(X(d.zc + d.monW / 2 + 5), Y(H), X(d.zc + d.monW / 2 + 5), Y(mb), f1(P.monY));
+  o += txt(X(d.zc), Y((mb + mt) / 2), `${P.mon}" monitor`);
+  /* dimensions */
+  o += dim(X(L), Y(-1) + 22, X(0), Y(-1) + 22, f1(L));
+  o += dim(X(d.zc + d.monW / 2), Y(mt + 8), X(d.zc - d.monW / 2), Y(mt + 8), f1(d.monW));
+  o += dim(X(L + 12), Y(0), X(L + 12), Y(H), f1(H), {ext: [[X(L), Y(H), X(L + 15), Y(H)]]});
+  o += dim(X(-12), Y(0), X(-12), Y(mt), f1(mt) + ' top of screen', {ext: [[X(d.zc - d.monW / 2), Y(mt), X(-15), Y(mt)]]});
+  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="West wall elevation with monitor">${o}</svg>`;
+}
+
+/* ---------- build sheet ---------- */
+function drawParts() {
+  const d = derive(), {N, D, L, H} = FIX;
+  const rows = [
+    ['Desktop, north run', `${f1(N)} × ${D}`, `top at ${H} from the floor`],
+    ['Desktop, west arm', `${L} × ${P.A}`, `${f1(L - D)} sticks out past the north run`],
+    ['Vanity mirror', `${P.mirW} × ${P.mirH}`, `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side); left edge ${f1(P.mirX)} from the west end`],
+    ['Side shelves (2)', `${f1(d.shelfW)} × ${P.shelfD} × ${P.shelfH}`, `${P.tiers} tiers, about ${f1(d.tierGap)} apart; left one at ${f1(P.sLX)}, right one at ${f1(P.sRX)} from the west end`],
+    ['Vanity counter', `${f1(D - 5.5)} deep`, 'clear space in front of the mirror'],
+    ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} from the north wall`],
+    ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp, or a grommet hole'],
+    ['Keyboard and mouse', `8 from the front edge`, 'they follow the arm depth; the screen always stays behind them'],
+    ['Cable hole', '6 round', `grommet ${f1(d.hz)} from the north wall, ${d.hx} from the west wall, for cords to drop behind the desk`],
+    ['Bunk bed', 'about 100 × 200 × 165', `${P.bedGap} to the right of the desk (twin size; only its corner is drawn)`]
+  ];
+  if (P.tower) rows.push(['PC tower', 'about 20 × 45 × 45', 'on the floor under the south end of the arm']);
+  if (P.cat) rows.push(['Bingsu', 'about 40 long', 'grey and fluffy, loafing on the counter (decoration only)']);
+  document.getElementById('parts').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
+  const w = ' Drag the mirror or a shelf in the plan or north wall drawing to move it.';
+  document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change above.' + w;
+}
+
+/* ---------- 3D ---------- */
+const box3 = document.getElementById('threeBox'), cv = document.getElementById('three');
+let renderer, scene, camera, controls, grp, mode = 're', ok3 = !!window.THREE;
+if (ok3) try {
+  renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(40, 1, 1, 3000);
+  controls = new THREE.OrbitControls(camera, cv);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
+} catch (e) { ok3 = false; }
+function resetView() { camera.position.set(215, 185, 290); controls.target.set(70, 75, 55); controls.update(); }
+const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0xf2a7c3, pillow: 0xffffff, hole: 0x0b0b0e, wood: 0xe4cfae, leg: 0xf4f1ec, wall: 0xefe7f3, floor: 0xb9a184, frame: 0xffffff, glass: 0xbfd8f2, black: 0x1d1f24, screen: 0x23375e, shelf: 0xf7f3ee};
+function build3D() {
+  if (!ok3) return;
+  if (grp) { scene.remove(grp); grp.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+  grp = new THREE.Group(); scene.add(grp);
+  for (const l of [...scene.children]) if (l.isLight || l.userData.grid) scene.remove(l);
+  const bp = mode === 'bp', d = derive(), {N, D, L, H, T} = FIX;
+  scene.background = new THREE.Color(bp ? 0x082d5c : 0x1a1622);
+  const face = new THREE.MeshBasicMaterial({color: 0x2f6fc0, transparent: true, opacity: .28, depthWrite: false});
+  const edge = new THREE.LineBasicMaterial({color: 0xdcebff});
+  const mats = {};
+  const mat = k => mats[k] || (mats[k] = bp ? face : new THREE.MeshStandardMaterial({color: COL[k], roughness: k === 'glass' ? .08 : .7, metalness: k === 'glass' ? .6 : 0, emissive: k === 'screen' ? 0x16284a : 0}));
+  function box(w, h, dd, x, y, z, k, noEdge) {
+    const g = new THREE.BoxGeometry(w, h, dd), m = new THREE.Mesh(g, mat(k));
+    m.position.set(x + w / 2, y + h / 2, z + dd / 2); grp.add(m);
+    if (bp && !noEdge) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), edge); e.position.copy(m.position); grp.add(e); }
+  }
+  /* room */
+  const RW = d.bx + 130, RL = 230;
+  box(RW, 150, 2, -2, 0, -2, 'wall', true); box(2, 150, RL, -2, 0, -2, 'wall', true);
+  if (bp) { const gh = new THREE.GridHelper(340, 34, 0x4f8fd8, 0x2a63a8); gh.position.set(RW / 2, 0, RL / 2); gh.userData.grid = true; scene.add(gh); }
+  else box(RW, 1, RL, -2, -1, -2, 'floor', true);
+  if (bp) { /* wall outlines */
+    const pts = [[-2, 0, 0], [RW - 2, 0, 0], [RW - 2, 150, 0], [0, 150, 0], [0, 150, RL - 2], [0, 0, RL - 2], [0, 0, 0], [0, 150, 0]];
+    const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p)));
+    grp.add(new THREE.Line(g, new THREE.LineBasicMaterial({color: 0x7fd8ff, transparent: true, opacity: .5})));
+  }
+  /* desk */
+  box(N, T, D, 0, H - T, 0, 'wood'); box(P.A, T, L - D, 0, H - T, D, 'wood');
+  for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) box(5, H - T, 5, x, 0, z, 'leg');
+  /* shelves */
+  for (const sx of [d.sL, d.sR]) {
+    box(1.5, P.shelfH, P.shelfD, sx, H, 1, 'shelf'); box(1.5, P.shelfH, P.shelfD, sx + d.shelfW - 1.5, H, 1, 'shelf');
+    box(d.shelfW, P.shelfH, .6, sx, H, .4, 'shelf', true);
+    for (let i = 0; i <= P.tiers; i++) box(d.shelfW - 3, 1.5, P.shelfD, sx + 1.5, H + i * d.tierGap, 1, 'shelf');
+    if (!bp) { /* a few bottles on each tier */
+      let seed = Math.round(sx * 97) + 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3; x < sx + d.shelfW - 4; x += 3 + rnd() * 2.5) {
+        const h = 4 + rnd() * Math.min(9, d.tierGap - 4), c = new THREE.Color().setHSL(rnd(), .55, .6);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, h, 10), new THREE.MeshStandardMaterial({color: c, roughness: .4}));
+        m.position.set(x + 1, H + i * d.tierGap + 1.5 + h / 2, 1 + P.shelfD / 2 + (rnd() - .5) * 3); grp.add(m);
+      }
+    }
+  }
+  /* mirror */
+  box(P.mirW, 2, 10, d.mx, H, 0, 'frame'); box(P.mirW, P.mirH, 3, d.mx, H, 1.5, 'frame');
+  box(P.mirW - 8, P.mirH - 8, .5, d.mx + 4, H + 4, 4.5, 'glass', true);
+  const bulbMat = new THREE.MeshBasicMaterial({color: bp ? 0xffd27a : 0xfff4d6});
+  const bulb = (x, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat); m.position.set(x, y, 5.6); grp.add(m); };
+  for (let i = 0; i < d.topN; i++) bulb(d.mx + 5 + i * (P.mirW - 10) / (d.topN - 1), H + P.mirH - 2);
+  for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); bulb(d.mx + 2, y); bulb(d.mx + P.mirW - 2, y); }
+  /* PC */
+  function rod(a, b, r, k) {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, va.distanceTo(vb), 14);
+    const m = new THREE.Mesh(g, mat(k)); m.position.copy(va).add(vb).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); grp.add(m);
+    if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edge); e.position.copy(m.position); e.quaternion.copy(m.quaternion); grp.add(e); }
+  }
+  const y0 = H + P.monY, ym = y0 + d.monH * .55, mX = P.monX, ex = mX / 2 + 1;
+  box(7, 1.5, 8, 0, H, d.zc - 4, 'black'); box(7, 1.5, 8, 0, H - T - 1.5, d.zc - 4, 'black'); box(1.5, T + 3, 8, 5.5, H - T - 1.5, d.zc - 4, 'black');
+  rod([3.5, H, d.zc], [3.5, ym + 6, d.zc], 1.6, 'black');
+  rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
+  box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
+  box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black');
+  if (!bp) box(.4, d.monH - 2, d.monW - 2, mX, y0 + 1, d.zc - d.monW / 2 + 1, 'screen', true);
+  box(14, 2, 44, d.kx, H, d.zc - 22, 'black');
+  /* cable hole: a dark grommet set into the top */
+  { const ring = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .5, 28), bp ? new THREE.MeshBasicMaterial({color: 0xffd27a}) : mat('black'));
+    ring.position.set(d.hx, H + .05, d.hz); grp.add(ring);
+    const pit = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .6, 24), new THREE.MeshBasicMaterial({color: 0x050508}));
+    pit.position.set(d.hx, H + .12, d.hz); grp.add(pit); }
+  /* bunk bed, twin size, head against the north wall */
+  { const bx = d.bx, BW = 100, BL = 200;
+    for (const [x, z] of [[bx, 0], [bx + BW - 6, 0], [bx, BL - 6], [bx + BW - 6, BL - 6]]) box(6, 165, 6, x, 0, z, 'bed');
+    for (const [y, blanket] of [[25, 'blanketL'], [118, 'blanketU']]) {
+      box(4, 12, BL - 12, bx + 1, y, 6, 'bed'); box(4, 12, BL - 12, bx + BW - 5, y, 6, 'bed');
+      box(BW - 12, 12, 4, bx + 6, y, 1, 'bed'); box(BW - 12, 12, 4, bx + 6, y, BL - 5, 'bed');
+      box(BW - 12, 16, BL - 12, bx + 6, y + 6, 6, 'mattress');
+      /* top bunk sleeps head to the north wall; bottom bunk sleeps the other way round */
+      const lower = y < 100;
+      box(BW - 14, 2.5, BL - 70, bx + 7, y + 22, lower ? 6 : 64, blanket);
+      box(46, 8, 28, bx + BW / 2 - 23, y + 22, lower ? BL - 38 : 10, 'pillow');
+    }
+    box(BW - 12, 30, 3, bx + 6, 132, 1.5, 'bed');                    /* headboard on the top bunk */
+    /* ladder on the left (desk-side) long side, at the foot end next to the bottom bunk's pillow;
+       the top bunk's guard rail on that side stops short of it */
+    box(4, 5, BL - 70, bx + 1, 154, 6, 'bed');                        /* guard rail, left side */
+    box(4, 5, BL - 12, bx + BW - 5, 154, 6, 'bed');                   /* guard rail, right side */
+    box(BW - 12, 5, 4, bx + 6, 154, BL - 5, 'bed');                   /* guard rail, foot end */
+    for (const z of [BL - 60, BL - 24]) box(3.5, 165, 3.5, bx - 4.5, 0, z, 'bed');
+    for (let y = 22; y < 160; y += 26) box(3, 3, 32.5, bx - 4.25, y, BL - 56.5, 'bed');
+  }
+  /* Bingsu: grey, fluffy, loafing on the counter and watching the room */
+  if (P.cat) {
+    const cx = d.catX, cz = d.catZ, y = H, V = (a, b, c) => new THREE.Vector3(a, b, c);
+    const fur = bp ? new THREE.MeshBasicMaterial({color: 0xc3cad4, transparent: true, opacity: .9}) : new THREE.MeshStandardMaterial({color: 0x7b818b, roughness: 1});
+    const furL = bp ? fur : new THREE.MeshStandardMaterial({color: 0x9ca3ad, roughness: 1});
+    const furD = bp ? new THREE.MeshBasicMaterial({color: 0x8c949f}) : new THREE.MeshStandardMaterial({color: 0x5b616b, roughness: 1});
+    const flat = c => new THREE.MeshBasicMaterial({color: c});
+    const blob = (sx, sy, sz, x, yy, z, m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), m); o.scale.set(sx, sy, sz); o.position.set(x, yy, z); grp.add(o); };
+    blob(13, 6.8, 8, cx, y + 5.6, cz, fur);
+    blob(5, 5, 6.2, cx - 9, y + 5.8, cz, furL);
+    blob(5.6, 5.2, 5.9, cx - 14, y + 11.6, cz, fur);
+    for (const sd of [-1, 1]) {
+      blob(3, 2.5, 3.1, cx - 16.2, y + 9.9, cz + sd * 2.6, furL);                              /* fluffy cheeks */
+      blob(2.4, 1.4, 2.2, cx - 11.5, y + 1.3, cz + sd * 3.2, furL);                            /* front paws */
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.6, 4), furD); ear.position.set(cx - 13.3, y + 17.4, cz + sd * 3.1); ear.rotation.x = sd * -.28; grp.add(ear);
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 4), flat(0xc9a3a6)); inner.position.set(cx - 14.2, y + 17, cz + sd * 3.1); inner.rotation.x = sd * -.28; grp.add(inner);
+      blob(.85, 1, .85, cx - 19.3, y + 12.4, cz + sd * 2.1, flat(0xc8d66a));                    /* green eyes */
+      blob(.35, .75, .4, cx - 20, y + 12.4, cz + sd * 2.1, flat(0x111111));
+    }
+    blob(.6, .45, .7, cx - 19.9, y + 10.6, cz, flat(0x9c6a72));
+    const tail = new THREE.CatmullRomCurve3([V(cx + 12, y + 2.2, cz), V(cx + 11, y + 1.8, cz + 7), V(cx + 1, y + 1.8, cz + 9.5), V(cx - 8, y + 1.8, cz + 8.5)]);
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(tail, 24, 1.7, 10), furD));
+  }
+  if (d.zc + 32 < L) box(6, 3, 10, d.kx + 4, H, d.zc + 24, 'black');
+  if (P.tower) box(20, 45, 45, 2, 0, L - 47, 'black');
+  /* light */
+  if (bp) return;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6a5a4a, .55));
+  const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(200, 300, 250); scene.add(sun);
+  for (const x of [d.mx + 4, d.mx + P.mirW - 4]) { const pl = new THREE.PointLight(0xffe2a8, .9, 160); pl.position.set(x, H + P.mirH * .6, 14); scene.add(pl); }
+}
+function size3() {
+  if (!ok3) return;
+  const w = box3.clientWidth, h = box3.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+const setMode = m => { mode = m; document.getElementById('mBp').setAttribute('aria-pressed', m === 'bp'); document.getElementById('mRe').setAttribute('aria-pressed', m !== 'bp'); build3D(); };
+document.getElementById('mBp').addEventListener('click', () => setMode('bp'));
+document.getElementById('mRe').addEventListener('click', () => setMode('re'));
+document.getElementById('mReset').addEventListener('click', () => ok3 && resetView());
+if (!ok3) box3.insertAdjacentHTML('beforeend', '<p class="note" style="position:absolute;top:40%;width:100%;text-align:center">The 3D model could not load here. The drawings in the dock still work.</p>');
+
+/* full screen: any of the four drawings can fill the window */
+let maxed = null;
+function toggleMax(sheet) {
+  const open = maxed !== sheet;
+  if (maxed) { maxed.classList.remove('max'); maxed.querySelector('.fs').textContent = 'Full screen'; }
+  maxed = open ? sheet : null;
+  if (open) { sheet.classList.add('max'); sheet.querySelector('.fs').textContent = 'Close'; }
+  document.body.classList.toggle('lock', !!maxed);
+}
+document.querySelectorAll('.fs').forEach(b => b.addEventListener('click', () => toggleMax(b.closest('.sheet'))));
+document.querySelectorAll('.sheet .fig').forEach(f => f.addEventListener('dblclick', () => toggleMax(f.closest('.sheet'))));
+
+/* pop-out windows: open from the dock, drag by the title bar, resize from the corner */
+let zTop = 30;
+const HOME = {  /* where each window first appears */
+  p_adjust: () => ({left: 20, top: 96}),
+  p_plan: () => ({left: innerWidth - 480, top: 96}),
+  p_north: () => ({left: innerWidth - 480, top: Math.max(96, innerHeight - 520)}),
+  p_west: () => ({left: 500, top: Math.max(96, innerHeight - 520)}),
+  p_parts: () => ({left: Math.max(20, innerWidth / 2 - 280), top: 96})
+};
+const front = w => { w.style.zIndex = ++zTop; };
+function showPop(id, on) {
+  const w = document.getElementById(id), b = document.querySelector(`[data-open="${id}"]`);
+  if (on && !w.dataset.placed) { const h = HOME[id](); w.style.left = Math.max(12, h.left) + 'px'; w.style.top = h.top + 'px'; w.dataset.placed = 1; }
+  w.hidden = !on; b.setAttribute('aria-pressed', on);
+  if (on) front(w); else if (maxed === w) toggleMax(w);
+}
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { const w = document.getElementById(b.dataset.open); showPop(b.dataset.open, w.hidden); }));
+document.querySelectorAll('.pop').forEach(w => {
+  w.addEventListener('pointerdown', () => front(w));
+  w.querySelector('.x').addEventListener('click', () => showPop(w.id, false));
+  const cap = w.querySelector('.cap');
+  let sx = 0, sy = 0, ox = 0, oy = 0, on = false;
+  cap.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || w.classList.contains('max') || innerWidth <= 600) return;
+    on = true; sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop;
+    try { cap.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  cap.addEventListener('pointermove', e => {
+    if (!on) return;
+    w.style.left = cl(ox + e.clientX - sx, 8 - w.offsetWidth + 80, innerWidth - 80) + 'px';
+    w.style.top = cl(oy + e.clientY - sy, 0, innerHeight - 50) + 'px';
+  });
+  const stop = () => { on = false; };
+  cap.addEventListener('pointerup', stop); cap.addEventListener('pointercancel', stop);
+});
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (maxed) return toggleMax(maxed);
+  const open = [...document.querySelectorAll('.pop:not([hidden])')].sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
+  if (open) showPop(open.id, false);
+});
+
+function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); }
+const ro = new ResizeObserver(() => { drawPlan(); drawNorth(); drawWest(); size3(); });
+for (const id of ['plan', 'north', 'west', 'threeBox']) ro.observe(document.getElementById(id));
+if (ok3) { resetView(); size3(); }
+update();
+if (ok3) { renderer.render(scene, camera); loop(); }
+}
+</script>
+
+</body>
+</html>
