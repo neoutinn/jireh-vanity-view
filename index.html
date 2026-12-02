@@ -8,8 +8,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vanity Desk">
 <meta name="theme-color" content="#1a1622">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>[hidden]{display:none!important}</style>
 <title>Jireh's Vanity Desk</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -40,6 +38,7 @@ h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spa
 .dock .sep{width:1.5px;align-self:stretch;background:rgba(220,235,255,.35);margin:0 4px}
 .dock button,.btn{font:600 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);padding:8px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
 .dock button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.dock #mPov[aria-pressed=true]{background:var(--bulb);border-color:var(--bulb)}
 .dock button:hover,.btn:hover{border-color:var(--bulb)}
 .sheet{background:var(--deep);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1.5px solid var(--line)}
 .pop{position:fixed;z-index:30;display:flex;flex-direction:column;width:min(460px,calc(100vw - 24px));height:min(420px,calc(100vh - 160px));resize:both;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
@@ -60,11 +59,15 @@ h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spa
 [data-k]:hover rect{stroke:var(--bulb)}
 #plan,#north{touch-action:pan-y}
 .ctl{padding:14px 16px;display:grid;gap:14px}
+.sec{font:700 19px/1.2 "Barlow Condensed",sans-serif;color:var(--bulb);margin:8px 0 -4px;padding-bottom:4px;border-bottom:1px solid rgba(220,235,255,.3)}
+.sec:first-child{margin-top:0}
 .row label{display:flex;justify-content:space-between;gap:10px;font:600 16px/1.2 "Barlow Condensed",sans-serif}
 .row output{color:var(--bulb);white-space:nowrap}
+.row.off{opacity:.4}
 input[type=range]{width:100%;accent-color:var(--bulb);height:28px}
 select{font:16px Barlow,sans-serif;background:var(--deep);color:var(--ink);border:1.5px solid var(--line);padding:6px 8px}
-.inline{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+select:disabled{opacity:.4}
+.inline{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
 .chk{display:flex;gap:8px;align-items:center;font:600 16px "Barlow Condensed",sans-serif}
 .chk input{width:20px;height:20px;accent-color:var(--bulb)}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -88,7 +91,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 <div id="threeBox"><canvas id="three" aria-label="3D model of the desk"></canvas></div>
 
 <div class="hud">
-  <div><h1>Jireh's Vanity Desk</h1><div class="hint">Drag to turn · pinch or scroll to zoom</div></div>
+  <div><h1>Jireh's Vanity Desk</h1><div class="hint" id="hint">Drag to turn · pinch or scroll to zoom</div></div>
   <div class="keys">
     <div><b>93.98</b>north run</div>
     <div><b>90</b>west arm</div>
@@ -97,7 +100,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 </div>
 
 <nav class="dock" aria-label="Views and tools">
-  <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button>
+  <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button><button id="mPov" aria-pressed="false">Sit down</button>
   <span class="sep"></span>
   <button data-open="p_adjust" aria-pressed="false">Adjust</button><button data-open="p_plan" aria-pressed="false">Plan</button><button data-open="p_north" aria-pressed="false">North wall</button><button data-open="p_west" aria-pressed="false">West wall</button><button data-open="p_parts" aria-pressed="false">Build sheet</button>
 </nav>
@@ -128,76 +131,200 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 <script>
 {
 /* ---------- the design, in cm. x runs east from the west wall, z runs south from the north wall ---------- */
-const FIX = {N: 93.98, D: 49, L: 90, H: 79, T: 2.5, gap: 2};
-const DEF = {A: 49, mirW: 50, mirH: 55, mirX: 21.99, shelfW: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 73.98, mon: 24, monY: 12, monX: 22, tower: true, bedGap: 2, cat: true};
+/* The bunk bed stands 2 from the desk and against the east wall, so that gap is fixed. */
+const FIX = {N: 93.98, D: 49, L: 90, H: 79, T: 2.5, gap: 2, bedGap: 2, BW: 100, BL: 200, RL: 230};
+FIX.EW = FIX.N + FIX.bedGap + FIX.BW;   /* east wall */
+const KB = {W: 29.5, D: 10};            /* 60% keyboard */
+const DEF = {A: 49, mirW: 50, mirH: 55, mirX: 21.99, shelfW: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98,
+  mirOn: true, sLOn: true, sROn: true,
+  mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0,
+  tower: true, cat: true,
+  ceil: 244, winX: 18, winW: 160, winSill: 88, winH: 105,
+  day: true, shade: false, lamp: true, bulbsOn: true,
+  chair: true, chairAt: 'pc', seatH: 46, jireh: true, jPose: 'stand'};
 const MON = {22: [48.7, 27.4], 24: [53.1, 29.9], 27: [59.8, 33.6]};
 let P = {...DEF};
+/* h: heading, c: checkbox, s: select, r: slider [key, label, min, max, step] */
 const CTL = [
-  ['A', 'West arm depth', 40, 70, 1],
-  ['mirW', 'Mirror width', 35, 60, 1],
-  ['mirH', 'Mirror height', 40, 75, 1],
-  ['mirX', 'Mirror position, from the west end', 0, 94, .5],
-  ['shelfW', 'Shelf width', 10, 25, 1],
-  ['shelfD', 'Shelf depth', 8, 20, 1],
-  ['shelfH', 'Shelf height', 25, 70, 1],
-  ['tiers', 'Shelf tiers', 2, 5, 1],
-  ['sLX', 'Left shelf position, from the west end', 0, 94, .5],
-  ['sRX', 'Right shelf position, from the west end', 0, 94, .5],
-  ['monY', 'Screen height above the desk', 0, 30, 1],
-  ['monX', 'Screen distance from the wall', 8, 40, 1],
-  ['bedGap', 'Gap between desk and bunk bed', 0, 30, 1]
+  ['h', 'Room and light'],
+  ['c', 'day', 'Daytime'], ['c', 'shade', 'Shades down'], ['c', 'lamp', 'Room light on'], ['c', 'bulbsOn', 'Mirror lights on'],
+  ['r', 'ceil', 'Ceiling height', 220, 300, 1],
+  ['r', 'winX', 'Window, from the west wall', 0, 190, 1],
+  ['r', 'winW', 'Window width', 40, 190, 1],
+  ['r', 'winSill', 'Window sill height', 30, 150, 1],
+  ['r', 'winH', 'Window height', 40, 180, 1],
+  ['h', 'Desk'],
+  ['r', 'A', 'West arm depth', 40, 70, 1],
+  ['c', 'tower', 'PC tower, in the corner by the bed'], ['c', 'cat', 'Bingsu the cat'],
+  ['h', 'Mirror and shelves'],
+  ['c', 'mirOn', 'Vanity mirror'], ['c', 'sLOn', 'Shelf 1'], ['c', 'sROn', 'Shelf 2'],
+  ['r', 'mirX', 'Mirror position, from the west end', 0, 94, .5],
+  ['r', 'sLX', 'Shelf 1 position, from the west end', 0, 94, .5],
+  ['r', 'sRX', 'Shelf 2 position, from the west end', 0, 94, .5],
+  ['r', 'mirW', 'Mirror width', 35, 60, 1],
+  ['r', 'mirH', 'Mirror height', 40, 75, 1],
+  ['r', 'shelfW', 'Shelf width', 10, 25, 1],
+  ['r', 'shelfD', 'Shelf depth', 8, 20, 1],
+  ['r', 'shelfH', 'Shelf height', 25, 70, 1],
+  ['r', 'tiers', 'Shelf tiers', 2, 5, 1],
+  ['h', 'Screen, keyboard and mouse'],
+  ['s', 'mon', 'Monitor', [[22, '22 inch'], [24, '24 inch'], [27, '27 inch']]],
+  ['r', 'monY', 'Screen height above the desk', 0, 30, 1],
+  ['r', 'monX', 'Screen distance from the wall', 8, 40, 1],
+  ['r', 'monZ', 'Screen position, from the north wall', 20, 70, .5],
+  ['r', 'kbX', 'Keyboard distance from the wall', 16, 65, .5],
+  ['r', 'kbZ', 'Keyboard position, from the north wall', 23, 74, .5],
+  ['r', 'msGap', 'Mouse gap, right of the keyboard', 2, 25, .5],
+  ['r', 'msDX', 'Mouse nearer the screen (−) or you (+)', -10, 10, .5],
+  ['h', 'Chair and Jireh'],
+  ['c', 'chair', 'Chair'], ['s', 'chairAt', 'Chair at', [['pc', 'the PC'], ['vanity', 'the vanity']]],
+  ['r', 'seatH', 'Seat height', 38, 62, 1],
+  ['c', 'jireh', 'Jireh (5′1″)'], ['s', 'jPose', 'Jireh is', [['stand', 'standing'], ['sit', 'sitting in the chair']]]
 ];
-const POS = ['mirX', 'sLX', 'sRX'];
 const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
-/* Keep left shelf, mirror and right shelf on the north run in that order, never overlapping.
-   Moving one pushes the next one along when it has to. */
+/* Mirror and shelves move freely along the north run and can be switched off.
+   They never overlap: the one you move pushes the others, and passes one once it is past its middle. */
 function fit(k) {
-  const N = FIX.N;
-  if (k === 'shelfW') P.shelfW = Math.min(P.shelfW, (N - P.mirW) / 2); else P.mirW = Math.min(P.mirW, N - 2 * P.shelfW);
-  const sW = P.shelfW, mW = P.mirW;
-  if (k === 'sRX') { P.sRX = cl(P.sRX, sW + mW, N - sW); P.mirX = Math.min(P.mirX, P.sRX - mW); P.sLX = Math.min(P.sLX, P.mirX - sW); }
-  if (k === 'mirX') { P.mirX = cl(P.mirX, sW, N - sW - mW); P.sLX = Math.min(P.sLX, P.mirX - sW); }
-  P.sLX = cl(P.sLX, 0, N - 2 * sW - mW);
-  P.mirX = cl(P.mirX, P.sLX + sW, N - sW - mW);
-  P.sRX = cl(P.sRX, P.mirX + mW, N - sW);
-  P.monX = cl(P.monX, 8, P.A - 25);   /* stays behind the keyboard */
+  const N = FIX.N, ns = (P.sLOn ? 1 : 0) + (P.sROn ? 1 : 0);
+  if (k === 'shelfW' && ns) P.shelfW = Math.min(P.shelfW, (N - (P.mirOn ? P.mirW : 0)) / ns);
+  else if (P.mirOn) P.mirW = Math.min(P.mirW, N - ns * P.shelfW);
+  const items = [['sLX', P.shelfW, P.sLOn], ['mirX', P.mirW, P.mirOn], ['sRX', P.shelfW, P.sROn]]
+    .filter(i => i[2]).map(([key, w]) => ({key, w, x: cl(P[key], 0, N - w)}));
+  const mv = items.find(i => i.key === k), sum = a => a.reduce((t, i) => t + i.w, 0);
+  if (mv) {
+    const c = mv.x + mv.w / 2;
+    const left = items.filter(i => i !== mv && i.x + i.w / 2 <= c).sort((a, b) => b.x - a.x);
+    const right = items.filter(i => i !== mv && i.x + i.w / 2 > c).sort((a, b) => a.x - b.x);
+    mv.x = cl(mv.x, sum(left), N - sum(right) - mv.w);
+    let lim = mv.x; for (const i of left) { i.x = Math.min(i.x, lim - i.w); lim = i.x; }
+    lim = mv.x + mv.w; for (const i of right) { i.x = Math.max(i.x, lim); lim = i.x + i.w; }
+  } else {
+    items.sort((a, b) => a.x - b.x);
+    let lim = 0; for (const i of items) { i.x = Math.max(i.x, lim); lim = i.x + i.w; }
+    lim = N; for (const i of [...items].reverse()) { i.x = Math.min(i.x, lim - i.w); lim = i.x; }
+  }
+  for (const i of items) P[i.key] = Math.round(i.x * 100) / 100;
+  /* screen stays behind the keyboard; keyboard and mouse stay on the west arm */
+  if (k === 'monX') { P.monX = cl(P.monX, 8, P.A - 13); P.kbX = Math.max(P.kbX, P.monX + 8); }
+  P.kbX = cl(P.kbX, 16, P.A - KB.D / 2); P.monX = cl(P.monX, 8, P.kbX - 8);
+  P.kbZ = cl(P.kbZ, 23, FIX.L - 16);
+  P.msGap = cl(P.msGap, 2, P.kbZ - KB.W / 2 - 6.5);
+  /* window stays inside the north wall and under the ceiling */
+  const EW = FIX.EW;
+  if (k === 'winW') P.winW = Math.min(P.winW, EW - P.winX); else P.winX = Math.min(P.winX, EW - P.winW);
+  P.winSill = cl(P.winSill, 30, P.ceil - 45);
+  P.winH = cl(P.winH, 40, P.ceil - P.winSill - 5);
 }
 
 function derive() {
-  const g = FIX.gap, mon = MON[P.mon];
-  const shelfW = P.shelfW, mx = P.mirX;
+  const g = FIX.gap, mon = MON[P.mon], {N, D, H} = FIX;
   const monW = mon[0], monH = mon[1];
-  const zc = Math.min(Math.max(FIX.L / 2, P.shelfD + g + monW / 2 + 2), FIX.L - monW / 2 - 1);
-  const kx = Math.max(8, P.A - 22);   /* keyboard sits 8 cm in from the front edge of the arm */
-  /* cable hole: in the north-west corner, or just in front of the left shelf when it covers the corner */
-  const hx = 5, hz = P.sLX < 9 ? P.shelfD + 6 : 5;
-  const bx = FIX.N + P.bedGap;
-  const catX = FIX.N - 16, catZ = P.shelfD + 14;
+  /* screen slides along the west wall, clear of anything standing in the corner */
+  const near = x => x < P.monX + 2;
+  const deep = Math.max((P.sLOn && near(P.sLX)) || (P.sROn && near(P.sRX)) ? P.shelfD : 0, P.mirOn && near(P.mirX) ? 10 : 0);
+  const zc = cl(P.monZ, monW / 2 + 1 + (deep ? deep + g : 0), FIX.L - monW / 2 - 1);
+  /* cable hole: in the north-west corner, or just in front of whatever stands in that corner */
+  let hz = 5;
+  if ((P.sLOn && P.sLX < 8) || (P.sROn && P.sRX < 8)) hz = P.shelfD + 6;
+  if (P.mirOn && P.mirX < 8) hz = Math.max(hz, 16);
+  const hx = 5;
+  const bx = N + FIX.bedGap;
+  const catX = N - 16, catZ = P.shelfD + 14;
   const topN = Math.max(3, Math.round((P.mirW - 10) / 9) + 1);
   const sideN = Math.max(2, Math.round((P.mirH - 14) / 10) + 1);
-  return {shelfW, mx, monW, monH, zc, kx, hx, hz, bx, catX, catZ, topN, sideN, bulbs: topN + 2 * sideN,
-    sL: P.sLX, sR: P.sRX, tierGap: (P.shelfH - 1.5) / P.tiers};
+  const msX = P.kbX + P.msDX, msZ = P.kbZ - KB.W / 2 - P.msGap - 3.2;
+  /* desk mat under the keyboard and mouse */
+  const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(P.A, P.kbX + 10), z0: Math.max(0, msZ - 7), z1: Math.min(FIX.L, P.kbZ + KB.W / 2 + 4)};
+  /* chair: facing the screen (west) or the mirror (north) */
+  const {chX, chZ, chYaw, fits} = placeChair();
+  const sit = P.chair && P.jPose === 'sit';
+  return {monW, monH, zc, hx, hz, bx, catX, catZ, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, chX, chZ, chYaw, fits, sit,
+    tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: {x: N - 26, z: 2}};
+}
+/* Where the chair goes: facing the keyboard (or the mirror), as close to square-on as the room allows.
+   The seat, its base and her legs can go under the desk top but not through a desk leg, the tower, the bed or a wall;
+   her body (above the desk top) can't be over the desk at all. */
+let chairMemo = {key: '', v: null};
+function placeChair() {
+  const key = [P.chairAt, P.kbX, P.kbZ, P.A, P.tower, P.mirOn, P.mirX, P.mirW].join();
+  if (chairMemo.key === key) return chairMemo.v;
+  const {N, D, L, EW, BL} = FIX, bx = N + FIX.bedGap;
+  const walls = [[-999, 0, -999, 999], [-999, 999, -999, 0], [EW, 999, -999, 999]], bed = [bx - 5, EW, 0, BL];
+  const low = [...walls, bed];
+  for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) low.push([x, x + 5, z, z + 5]);
+  if (P.tower) low.push([N - 26, N - 6, 2, 47]);
+  const high = [...walls, bed, [0, N, 0, D], [0, P.A, D, L]];
+  const hit = (rs, x, z) => rs.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3]);
+  const pc = P.chairAt !== 'vanity';
+  const T = pc ? [P.kbX, P.kbZ] : [P.mirOn ? P.mirX + P.mirW / 2 : (P.A + N) / 2, D - 10];
+  const home = pc ? -Math.PI / 2 : Math.PI;   /* square-on to the screen wall or the mirror wall */
+  const test = (chX, chZ, chYaw) => {
+    const c = Math.cos(chYaw), s = Math.sin(chYaw), w = (lx, lz) => [chX + lx * c + lz * s, chZ - lx * s + lz * c];
+    const clear = (rs, x0, x1, dx, z0, z1, dz) => { for (let lx = x0; lx <= x1; lx += dx) for (let lz = z0; lz <= z1; lz += dz) if (hit(rs, ...w(lx, lz))) return false; return true; };
+    const fits = clear(low, -23, 23, 5.75, -24, 22, 4.6) && clear(low, -12, 12, 6, 22, 44, 5.5) && clear(high, -16, 16, 4, -12, 6, 4.5);
+    return {chX, chZ, chYaw, fits};
+  };
+  /* slide sideways from straight in front of the keyboard (or mirror), turning toward it as far as there is room */
+  let v = null;
+  const sides = pc ? [1] : [1, -1];
+  search: for (let off = 0; off <= 48; off += 1.5) for (const sd of sides) for (const R of [34, 31, 37, 28, 40]) for (const t of [1, .6, .3, 0]) {
+    const chX = pc ? T[0] + R : T[0] + sd * off, chZ = pc ? T[1] + off : T[1] + R;
+    const face = Math.atan2(T[0] - chX, T[1] - chZ);
+    let dy = face - home; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const r = test(chX, chZ, home + dy * t);
+    if (r.fits) { v = r; break search; }
+    if (!off) break;   /* straight on: turning changes nothing */
+  }
+  chairMemo = {key, v: v || test(pc ? T[0] + 34 : T[0], pc ? T[1] : T[1] + 30, home)};
+  return chairMemo.v;
+}
+/* Jireh's eye, sitting in the chair: what "Sit down" looks from */
+const J = {stand: 82, hip: 9, eye: 62.2, eyeZ: 8};
+function eyeWorld(d) {
+  const lx = 0, lz = -4 + J.eyeZ, c = Math.cos(d.chYaw), s = Math.sin(d.chYaw);
+  return {x: d.chX + lx * c + lz * s, y: P.seatH + J.hip + J.eye, z: d.chZ - lx * s + lz * c};
 }
 
 /* ---------- controls ---------- */
 const ctl = document.getElementById('ctl');
-ctl.innerHTML = CTL.map(([k, lab, lo, hi, st]) =>
-  `<div class="row"><label for="c_${k}">${lab}<output id="o_${k}"></output></label><input type="range" id="c_${k}" min="${lo}" max="${hi}" step="${st}"></div>`).join('') +
-  `<div class="inline"><label class="chk" for="c_mon">Monitor <select id="c_mon"><option value="22">22 inch</option><option value="24">24 inch</option><option value="27">27 inch</option></select></label>
-   <label class="chk"><input type="checkbox" id="c_tower"> PC tower under the arm</label>
-   <label class="chk"><input type="checkbox" id="c_cat"> Bingsu the cat</label></div>`;
-function syncInputs() {
-  const mx = {mirX: FIX.N - P.mirW, sLX: FIX.N - P.shelfW, sRX: FIX.N - P.shelfW, monX: P.A - 25};
-  for (const [k] of CTL) {
-    const i = document.getElementById('c_' + k);
-    if (mx[k] != null) i.max = mx[k];
-    i.value = P[k]; document.getElementById('o_' + k).textContent = k === 'tiers' ? P[k] : f1(P[k]) + ' cm';
+{
+  let h = '', chk = [];
+  const flush = () => { if (chk.length) h += `<div class="inline">${chk.join('')}</div>`; chk = []; };
+  for (const c of CTL) {
+    if (c[0] === 'c') { chk.push(`<label class="chk"><input type="checkbox" id="c_${c[1]}"> ${c[2]}</label>`); continue; }
+    flush();
+    if (c[0] === 'h') h += `<div class="sec">${c[1]}</div>`;
+    else if (c[0] === 's') h += `<div class="inline"><label class="chk" for="c_${c[1]}">${c[2]} <select id="c_${c[1]}">${c[3].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>`;
+    else h += `<div class="row" id="w_${c[1]}"><label for="c_${c[1]}">${c[2]}<output id="o_${c[1]}"></output></label><input type="range" id="c_${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`;
   }
-  document.getElementById('c_mon').value = P.mon;
-  document.getElementById('c_tower').checked = P.tower;
-  document.getElementById('c_cat').checked = P.cat;
+  flush(); ctl.innerHTML = h;
 }
-for (const [k] of CTL) document.getElementById('c_' + k).addEventListener('input', e => { P[k] = +e.target.value; fit(k); update(); });
+const ftin = cm => { const i = Math.round(cm / 2.54); return `${Math.floor(i / 12)}′${i % 12}″`; };
+function syncInputs() {
+  const mx = {mirX: FIX.N - P.mirW, sLX: FIX.N - P.shelfW, sRX: FIX.N - P.shelfW, monX: P.A - 13, kbX: P.A - KB.D / 2, kbZ: FIX.L - 16,
+    winX: FIX.EW - 40, winSill: P.ceil - 45, winH: P.ceil - P.winSill - 5, winW: FIX.EW};
+  const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, sLX: !P.sLOn, sRX: !P.sROn,
+    shelfW: !P.sLOn && !P.sROn, shelfD: !P.sLOn && !P.sROn, shelfH: !P.sLOn && !P.sROn, tiers: !P.sLOn && !P.sROn, seatH: !P.chair};
+  for (const c of CTL) {
+    const k = c[1], i = document.getElementById('c_' + k);
+    if (c[0] === 'c') i.checked = P[k];
+    else if (c[0] === 's') i.value = P[k];
+    else if (c[0] === 'r') {
+      if (mx[k] != null) i.max = mx[k];
+      i.value = P[k]; i.disabled = !!off[k]; document.getElementById('w_' + k).classList.toggle('off', !!off[k]);
+      document.getElementById('o_' + k).textContent = k === 'tiers' ? P[k] : (k === 'ceil' ? `${f1(P[k])} cm (${ftin(P[k])})` : f1(P[k]) + ' cm');
+    }
+  }
+  document.getElementById('c_chairAt').disabled = !P.chair;
+  document.getElementById('c_jPose').disabled = !P.chair || !P.jireh;
+  if (!P.chair) document.getElementById('c_jPose').value = 'stand';
+}
+for (const c of CTL) {
+  const k = c[1];
+  if (c[0] === 'r') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = +e.target.value; fit(k); update(); });
+  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; fit(k); update(); });
+  if (c[0] === 's') document.getElementById('c_' + k).addEventListener('change', e => { const v = e.target.value; P[k] = isNaN(+v) ? v : +v; update(); if (pov) aimPOV(); });
+}
 /* drag the mirror and shelves sideways in the plan or the north elevation */
 const SC = {};
 let queued = false;
@@ -214,10 +341,7 @@ for (const id of ['plan', 'north']) {
   const end = () => { k = null; };
   fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
 }
-document.getElementById('c_mon').addEventListener('change', e => { P.mon = +e.target.value; update(); });
-document.getElementById('c_tower').addEventListener('change', e => { P.tower = e.target.checked; update(); });
-document.getElementById('c_cat').addEventListener('change', e => { P.cat = e.target.checked; update(); });
-document.getElementById('reset').addEventListener('click', () => { P = {...DEF}; fit(); update(); });
+document.getElementById('reset').addEventListener('click', () => { P = {...DEF}; fit(); update(); if (pov) aimPOV(); });
 
 /* ---------- SVG drafting helpers ---------- */
 const f1 = v => (Math.round(v * 100) / 100).toString();
@@ -252,6 +376,11 @@ function frame(box, x0, x1, y0, y1, flipY) {
   const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
   return {W, H, s, X: x => ox + (x - x0) * s, Y: y => flipY ? oy + (y1 - y) * s : oy + (y - y0) * s};
 }
+/* corners of a box given in the chair's own frame (facing +z), in room x/z */
+function chairPts(d, x0, x1, z0, z1) {
+  const c = Math.cos(d.chYaw), s = Math.sin(d.chYaw);
+  return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [d.chX + x * c + z * s, d.chZ - x * s + z * c]);
+}
 
 /* ---------- plan, looking down ---------- */
 function drawPlan() {
@@ -259,24 +388,32 @@ function drawPlan() {
   const f = frame(box, -34, d.bx + 48, -26, L + 22, false), {X, Y, s} = f; SC.plan = s;
   let o = hatch('hp');
   o += rect(X(-6), Y(-6), (d.bx + 50) * s, 6 * s, {fill: 'url(#hp)', sw: 1}) + rect(X(-6), Y(0), 6 * s, (L + 10) * s, {fill: 'url(#hp)', sw: 1});
-  o += txt(X(N / 2 + 18), Y(-3), 'north wall') + txt(X(-3), Y(L - 6), 'west wall', {rot: true});
+  /* window in the north wall, as far as the drawing goes */
+  { const x0 = P.winX, x1 = Math.min(P.winX + P.winW, d.bx + 44);
+    if (x1 > x0) o += rect(X(x0), Y(-6), (x1 - x0) * s, 6 * s, {fill: 'var(--deep)', sw: 1.2}) + ln(X(x0), Y(-3), X(x1), Y(-3), {sw: 1}) + txt(X((x0 + x1) / 2), Y(-12), 'window', {fill: 'var(--soft)'}); }
+  o += txt(X(-3), Y(L - 6), 'west wall', {rot: true});
   const poly = [[0, 0], [N, 0], [N, D], [P.A, D], [P.A, L], [0, L]].map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
   o += el('polygon', {points: poly, fill: 'rgba(220,235,255,.06)', stroke: S.line, 'stroke-width': 2.2});
   /* legs and tower sit under the top: hidden lines */
   for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) o += rect(X(x), Y(z), 5 * s, 5 * s, {dash: '3 3', sw: 1});
-  if (P.tower) o += rect(X(2), Y(L - 47), 20 * s, 45 * s, {dash: '5 4', sw: 1}) + txt(X(12), Y(L - 7), 'tower');
+  if (P.tower) o += rect(X(d.tower.x), Y(d.tower.z), 20 * s, 45 * s, {dash: '5 4', sw: 1}) + txt(X(d.tower.x + 10), Y(d.tower.z + 26), 'tower');
   /* shelves */
-  for (const [k, sx] of [['sLX', d.sL], ['sRX', d.sR]]) o += `<g data-k="${k}">` + rect(X(sx), Y(1), d.shelfW * s, P.shelfD * s, {fill: 'rgba(127,216,255,.12)'}) + txt(X(sx + d.shelfW / 2), Y(1 + P.shelfD / 2), 'shelf') + '</g>';
+  for (const [k, on, lab] of [['sLX', P.sLOn, 'shelf 1'], ['sRX', P.sROn, 'shelf 2']]) if (on)
+    o += `<g data-k="${k}">` + rect(X(P[k]), Y(1), P.shelfW * s, P.shelfD * s, {fill: 'rgba(127,216,255,.12)'}) + txt(X(P[k] + P.shelfW / 2), Y(1 + P.shelfD / 2), lab) + '</g>';
   /* mirror and its top row of bulbs */
-  o += '<g data-k="mirX">' + rect(X(d.mx), Y(0), P.mirW * s, 12 * s, {fill: 'rgba(255,255,255,.01)', stroke: 'none'}) + rect(X(d.mx), Y(0), P.mirW * s, 5.5 * s, {fill: 'rgba(220,235,255,.25)', sw: 2});
-  for (let i = 0; i < d.topN; i++) { const bx = d.mx + 5 + i * (P.mirW - 10) / (d.topN - 1); o += el('circle', {cx: X(bx), cy: Y(7.5), r: Math.max(2, 2.2 * s), fill: S.bulb}); }
-  o += txt(X(d.mx + P.mirW / 2), Y(16), 'mirror') + '</g>';
-  /* PC: monitor on a clamp-on arm, keyboard, mouse */
+  if (P.mirOn) {
+    o += '<g data-k="mirX">' + rect(X(P.mirX), Y(0), P.mirW * s, 12 * s, {fill: 'rgba(255,255,255,.01)', stroke: 'none'}) + rect(X(P.mirX), Y(0), P.mirW * s, 5.5 * s, {fill: 'rgba(220,235,255,.25)', sw: 2});
+    for (let i = 0; i < d.topN; i++) { const bx = P.mirX + 5 + i * (P.mirW - 10) / (d.topN - 1); o += el('circle', {cx: X(bx), cy: Y(7.5), r: Math.max(2, 2.2 * s), fill: S.bulb}); }
+    o += txt(X(P.mirX + P.mirW / 2), Y(16), 'mirror') + '</g>';
+  }
+  /* PC: monitor on a clamp-on arm, desk mat, keyboard, mouse */
   const mX = P.monX, ex = mX / 2 + 1, ez = d.zc + 9;
   o += rect(X(0), Y(d.zc - 4), 7 * s, 8 * s, {sw: 1.2}) + el('circle', {cx: X(3.5), cy: Y(d.zc), r: 1.6 * s, fill: 'none', stroke: S.line, 'stroke-width': 1.5});
   o += el('polyline', {points: `${X(3.5)},${Y(d.zc)} ${X(ex)},${Y(ez)} ${X(mX - 4)},${Y(d.zc)}`, fill: 'none', stroke: S.line, 'stroke-width': 2.5});
   o += rect(X(mX - 3), Y(d.zc - d.monW / 2), 3 * s, d.monW * s, {fill: 'rgba(220,235,255,.3)', sw: 2});
-  o += rect(X(d.kx), Y(d.zc - 22), 14 * s, 44 * s, {sw: 1.2}) + txt(X(d.kx + 7), Y(d.zc), 'keyboard', {rot: true});
+  o += rect(X(d.mat.x0), Y(d.mat.z0), (d.mat.x1 - d.mat.x0) * s, (d.mat.z1 - d.mat.z0) * s, {sw: 1, dash: '2 3'});
+  o += rect(X(P.kbX - KB.D / 2), Y(P.kbZ - KB.W / 2), KB.D * s, KB.W * s, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + txt(X(P.kbX), Y(P.kbZ), 'keyboard', {rot: true});
+  o += el('ellipse', {cx: X(d.msX), cy: Y(d.msZ), rx: 5.8 * s, ry: 3.1 * s, fill: 'rgba(220,235,255,.1)', stroke: S.line, 'stroke-width': 1.2});
   /* cable hole */
   o += el('circle', {cx: X(d.hx), cy: Y(d.hz), r: 3 * s, fill: 'none', stroke: S.bulb, 'stroke-width': 1.5}) + el('circle', {cx: X(d.hx), cy: Y(d.hz), r: 2 * s, fill: '#041d3d', stroke: 'none'});
   o += txt(X(d.hx + 4.5), Y(d.hz), 'cables', {a: 'start', fill: 'var(--bulb)'});
@@ -287,7 +424,7 @@ function drawPlan() {
   o += rect(X(bx), Y(0), 6 * s, 6 * s, {sw: 1.5}) + rect(X(bx + 14), Y(8), 48 * s, 26 * s, {sw: 1.2, fill: 'rgba(220,235,255,.12)'});
   o += '</g>' + brk(X(cutX), Y(-2), X(cutX), Y(cutZ)) + brk(X(bx - 2), Y(cutZ), X(cutX), Y(cutZ));
   o += txt(X(bx + 22), Y(L / 2 + 8), 'bunk bed');
-  if (P.bedGap >= 1) o += dim(X(N), Y(-16), X(bx), Y(-16), f1(P.bedGap));
+  o += dim(X(N), Y(-16), X(bx), Y(-16), f1(FIX.bedGap));
   /* Bingsu, loafing on the counter, facing the room */
   if (P.cat) {
     const cx = d.catX, cz = d.catZ;
@@ -296,7 +433,12 @@ function drawPlan() {
     for (const sd of [-1, 1]) o += el('polygon', {points: [[cx - 13, cz + sd * 1.5], [cx - 15.5, cz + sd * 6], [cx - 17, cz + sd * 2.5]].map(([x, z]) => X(x) + ',' + Y(z)).join(' '), fill: CAT.s});
     o += el('circle', {cx: X(cx - 15), cy: Y(cz), r: 5.2 * s, fill: CAT.h, stroke: S.line, 'stroke-width': 1});
   }
-  if (d.zc + 32 < L) o += el('ellipse', {cx: X(d.kx + 7), cy: Y(d.zc + 29), rx: 3 * s, ry: 5 * s, fill: 'none', stroke: S.line, 'stroke-width': 1.2});
+  /* chair, seen from above */
+  if (P.chair) {
+    const pg = pts => el('polygon', {points: pts.map(([x, z]) => `${X(x)},${Y(z)}`).join(' '), fill: 'rgba(255,210,122,.08)', stroke: S.bulb, 'stroke-width': 1.2});
+    o += pg(chairPts(d, -23, 23, -21, 23)) + pg(chairPts(d, -21, 21, -26, -21));
+    o += txt(X(d.chX), Y(d.chZ), 'chair', {fill: 'var(--bulb)'});
+  }
   o += txt(X(mX - 7), Y(d.zc + 21), 'monitor', {rot: true});
   /* the open counter in front of the mirror */
   o += txt(X((P.A + 10 + N) / 2), Y(D - 4.5), 'vanity counter', {fill: 'var(--soft)'});
@@ -312,37 +454,51 @@ function drawPlan() {
 /* ---------- north wall elevation: x across, height up ---------- */
 function drawNorth() {
   const box = document.getElementById('north'), d = derive(), {N, H, T} = FIX;
-  const topY = Math.max(H + Math.max(P.mirH, P.shelfH) + 6, 168);
+  const topY = Math.max(H + Math.max(P.mirH, P.shelfH) + 6, 168, P.winSill + P.winH + 6);
   const f = frame(box, -36, d.bx + 46, -4, topY + 14, true), {X, Y, s} = f; SC.north = s;
   let o = hatch('hn');
   o += rect(X(-8), Y(0), (d.bx + 52) * s, 4 * s, {fill: 'url(#hn)', sw: 1});
+  const bx = d.bx, cut = bx + 40;
+  /* window behind everything, cut off where the drawing stops */
+  { const x0 = P.winX, x1 = Math.min(P.winX + P.winW, cut), wt = P.winSill + P.winH;
+    if (x1 > x0) {
+      o += rect(X(x0), Y(wt), (x1 - x0) * s, P.winH * s, {dash: '6 4', sw: 1.3, fill: 'rgba(127,216,255,.05)'});
+      if (P.winX + P.winW / 2 < cut) o += ln(X(P.winX + P.winW / 2), Y(wt), X(P.winX + P.winW / 2), Y(P.winSill), {dash: '6 4', sw: 1});
+      o += txt(X((x0 + x1) / 2), Y(wt - 6), 'window', {fill: 'var(--soft)'});
+      o += dim(X(x0 - 6), Y(0), X(x0 - 6), Y(P.winSill), f1(P.winSill) + ' sill', {right: true});
+    } }
   o += rect(X(0), Y(H), N * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
   o += rect(X(0), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(N - 5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(P.A - 5), Y(H - T), 5 * s, (H - T) * s, {dash: '3 3', sw: 1});
+  if (P.tower) o += rect(X(d.tower.x), Y(45), 20 * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.x + 10), Y(22), 'tower');
   /* shelves */
-  for (const [k, sx] of [['sLX', d.sL], ['sRX', d.sR]]) {
-    o += `<g data-k="${k}">` + rect(X(sx), Y(H + P.shelfH), d.shelfW * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
-    for (let i = 1; i < P.tiers; i++) o += ln(X(sx), Y(H + i * d.tierGap), X(sx + d.shelfW), Y(H + i * d.tierGap), {sw: 1.5});
+  for (const [k, on] of [['sLX', P.sLOn], ['sRX', P.sROn]]) if (on) {
+    const sx = P[k];
+    o += `<g data-k="${k}">` + rect(X(sx), Y(H + P.shelfH), P.shelfW * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
+    for (let i = 1; i < P.tiers; i++) o += ln(X(sx), Y(H + i * d.tierGap), X(sx + P.shelfW), Y(H + i * d.tierGap), {sw: 1.5});
     o += '</g>';
   }
   /* mirror with bulbs */
   const mT = H + P.mirH;
-  o += '<g data-k="mirX">' + rect(X(d.mx), Y(mT), P.mirW * s, P.mirH * s, {sw: 2}) + rect(X(d.mx + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
-  const r = Math.max(2, 2.1 * s);
-  for (let i = 0; i < d.topN; i++) o += el('circle', {cx: X(d.mx + 5 + i * (P.mirW - 10) / (d.topN - 1)), cy: Y(mT - 2), r, fill: S.bulb});
-  for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); o += el('circle', {cx: X(d.mx + 2), cy: Y(y), r, fill: S.bulb}) + el('circle', {cx: X(d.mx + P.mirW - 2), cy: Y(y), r, fill: S.bulb}); }
-  o += '</g>';
+  if (P.mirOn) {
+    o += '<g data-k="mirX">' + rect(X(P.mirX), Y(mT), P.mirW * s, P.mirH * s, {sw: 2, fill: 'var(--deep)'}) + rect(X(P.mirX + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
+    const r = Math.max(2, 2.1 * s);
+    for (let i = 0; i < d.topN; i++) o += el('circle', {cx: X(P.mirX + 5 + i * (P.mirW - 10) / (d.topN - 1)), cy: Y(mT - 2), r, fill: S.bulb});
+    for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); o += el('circle', {cx: X(P.mirX + 2), cy: Y(y), r, fill: S.bulb}) + el('circle', {cx: X(P.mirX + P.mirW - 2), cy: Y(y), r, fill: S.bulb}); }
+    o += '</g>';
+  }
   /* dimensions */
   const dy = Y(topY + 8);
-  o += dim(X(d.sL), dy, X(d.sL + d.shelfW), dy, f1(d.shelfW)) + dim(X(d.mx), dy, X(d.mx + P.mirW), dy, f1(P.mirW)) + dim(X(d.sR), dy, X(d.sR + d.shelfW), dy, f1(d.shelfW));
+  if (P.sLOn) o += dim(X(P.sLX), dy, X(P.sLX + P.shelfW), dy, f1(P.shelfW));
+  if (P.mirOn) o += dim(X(P.mirX), dy, X(P.mirX + P.mirW), dy, f1(P.mirW));
+  if (P.sROn) o += dim(X(P.sRX), dy, X(P.sRX + P.shelfW), dy, f1(P.shelfW));
   o += dim(X(-29), Y(0), X(-29), Y(H), f1(H), {ext: [[X(0), Y(H), X(-32), Y(H)]]});
-  o += dim(X(-18), Y(H), X(-18), Y(mT), f1(P.mirH), {ext: [[X(d.mx), Y(mT), X(-21), Y(mT)]]});
-  o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(d.sL), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
+  if (P.mirOn) o += dim(X(-18), Y(H), X(-18), Y(mT), f1(P.mirH), {ext: [[X(P.mirX), Y(mT), X(-21), Y(mT)]]});
+  if (P.sLOn || P.sROn) o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(P.sLOn ? P.sLX : P.sRX), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
   /* bunk bed seen end-on, cut off with a break line */
-  const bx = d.bx, cut = bx + 40;
   o += rect(X(bx), Y(165), 6 * s, 165 * s, {fill: 'rgba(220,235,255,.1)'});
   for (const [y0, y1, fill] of [[25, 37, 'none'], [37, 53, 'rgba(220,235,255,.16)'], [118, 130, 'none'], [130, 146, 'rgba(220,235,255,.16)'], [156, 162, 'none']])
     o += rect(X(bx + 6), Y(y1), (cut - bx - 6) * s, (y1 - y0) * s, {fill, sw: 1.3});
-  o += brk(X(cut), Y(-1), X(cut), Y(167)) + txt(X(bx + 23), Y(88), 'bunk bed');
+  o += brk(X(cut), Y(-1), X(cut), Y(topY)) + txt(X(bx + 23), Y(88), 'bunk bed');
   /* Bingsu in profile, facing west */
   if (P.cat) {
     const cx = d.catX, hx = cx - 14, hy = H + 11.5;
@@ -352,28 +508,33 @@ function drawNorth() {
     o += el('circle', {cx: X(hx), cy: Y(hy), r: 5.4 * s, fill: CAT.h, stroke: S.line, 'stroke-width': 1});
     o += el('circle', {cx: X(hx - 2.6), cy: Y(hy + .8), r: .95 * s, fill: CAT.eye}) + el('circle', {cx: X(hx - 4.9), cy: Y(hy - 1.2), r: .6 * s, fill: CAT.nose});
   }
-  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="North wall elevation with mirror and shelves">${o}</svg>`;
+  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="North wall elevation with mirror, shelves and window">${o}</svg>`;
 }
 
 /* ---------- west wall elevation: facing west, north is on the right ---------- */
 function drawWest() {
   const box = document.getElementById('west'), d = derive(), {L, H, T} = FIX;
-  const topY = H + Math.max(P.monY + d.monH, P.mirH, P.shelfH) + 6;
+  const topY = H + Math.max(P.monY + d.monH, P.mirOn ? P.mirH : 0, P.sLOn || P.sROn ? P.shelfH : 0) + 6;
   const f = frame(box, -26, L + 22, -4, topY + 18, true), {s} = f, X = z => f.X(L - z), Y = f.Y;
   let o = hatch('hw');
   o += rect(X(L + 8), Y(0), (L + 30) * s, 4 * s, {fill: 'url(#hw)', sw: 1});
   o += rect(X(L), Y(H), L * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
   o += rect(X(5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(L), Y(H - T), 5 * s, (H - T) * s, {});
-  if (P.tower) o += rect(X(L - 2), Y(45), 45 * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(L - 24.5), Y(22), 'tower');
+  if (P.tower) o += rect(X(d.tower.z + 45), Y(45), 45 * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.z + 22.5), Y(22), 'tower (far end)');
   /* shelf and mirror seen side-on at the north end */
-  o += rect(X(1 + P.shelfD), Y(H + P.shelfH), P.shelfD * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
-  for (let i = 1; i < P.tiers; i++) o += ln(X(1 + P.shelfD), Y(H + i * d.tierGap), X(1), Y(H + i * d.tierGap));
-  o += rect(X(5.5), Y(H + P.mirH), 4 * s, P.mirH * s, {dash: '4 3', sw: 1});
+  if (P.sLOn || P.sROn) {
+    o += rect(X(1 + P.shelfD), Y(H + P.shelfH), P.shelfD * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
+    for (let i = 1; i < P.tiers; i++) o += ln(X(1 + P.shelfD), Y(H + i * d.tierGap), X(1), Y(H + i * d.tierGap));
+  }
+  if (P.mirOn) o += rect(X(5.5), Y(H + P.mirH), 4 * s, P.mirH * s, {dash: '4 3', sw: 1});
   /* monitor face-on */
   const mb = H + P.monY, mt = mb + d.monH, pt = mb + d.monH * 0.7;
   o += rect(X(d.zc + 4), Y(H + 2), 8 * s, (T + 8) * s, {sw: 1.2});   /* clamp around the desktop */
   o += rect(X(d.zc + 1.6), Y(pt), 3.2 * s, (pt - H - 2) * s, {sw: 1.2, dash: '4 3'}) + rect(X(d.zc + 1.6), Y(mb), 3.2 * s, Math.max(0, mb - H - 2) * s, {sw: 1.5});
   o += rect(X(d.zc + d.monW / 2), Y(mt), d.monW * s, d.monH * s, {fill: 'rgba(220,235,255,.18)', sw: 2});
+  /* keyboard and mouse on the desk, in front of the screen */
+  o += rect(X(P.kbZ + KB.W / 2), Y(H + 3), KB.W * s, 3 * s, {sw: 1.2, fill: 'var(--deep)'});
+  o += el('ellipse', {cx: X(d.msZ), cy: Y(H + 1.8), rx: 3.1 * s, ry: 1.8 * s, fill: 'var(--deep)', stroke: S.line, 'stroke-width': 1.2});
   if (P.monY >= 4) o += dim(X(d.zc + d.monW / 2 + 5), Y(H), X(d.zc + d.monW / 2 + 5), Y(mb), f1(P.monY));
   o += txt(X(d.zc), Y((mb + mt) / 2), `${P.mon}" monitor`);
   /* dimensions */
@@ -388,27 +549,38 @@ function drawWest() {
 function drawParts() {
   const d = derive(), {N, D, L, H} = FIX;
   const rows = [
+    ['Room', `ceiling ${f1(P.ceil)} (${ftin(P.ceil)})`, `west wall to east wall ${f1(FIX.EW)}; the bunk bed stands against the east wall, ${FIX.bedGap} from the desk`],
+    ['Window, north wall', `${f1(P.winW)} × ${f1(P.winH)}`, `sill ${f1(P.winSill)} from the floor, left edge ${f1(P.winX)} from the west wall; roller shade ${P.shade ? 'down' : 'up'}`],
     ['Desktop, north run', `${f1(N)} × ${D}`, `top at ${H} from the floor`],
-    ['Desktop, west arm', `${L} × ${P.A}`, `${f1(L - D)} sticks out past the north run`],
-    ['Vanity mirror', `${P.mirW} × ${P.mirH}`, `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side); left edge ${f1(P.mirX)} from the west end`],
-    ['Side shelves (2)', `${f1(d.shelfW)} × ${P.shelfD} × ${P.shelfH}`, `${P.tiers} tiers, about ${f1(d.tierGap)} apart; left one at ${f1(P.sLX)}, right one at ${f1(P.sRX)} from the west end`],
-    ['Vanity counter', `${f1(D - 5.5)} deep`, 'clear space in front of the mirror'],
+    ['Desktop, west arm', `${L} × ${P.A}`, `${f1(L - D)} sticks out past the north run`]
+  ];
+  if (P.mirOn) rows.push(['Vanity mirror', `${P.mirW} × ${P.mirH}`, `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side); left edge ${f1(P.mirX)} from the west end`]);
+  const ns = (P.sLOn ? 1 : 0) + (P.sROn ? 1 : 0);
+  if (ns) rows.push([ns === 2 ? 'Side shelves (2)' : 'Side shelf', `${f1(P.shelfW)} × ${P.shelfD} × ${P.shelfH}`, `${P.tiers} tiers, about ${f1(d.tierGap)} apart; ` + [P.sLOn && `shelf 1 at ${f1(P.sLX)}`, P.sROn && `shelf 2 at ${f1(P.sRX)}`].filter(Boolean).join(', ') + ' from the west end']);
+  rows.push(
     ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} from the north wall`],
     ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp, or a grommet hole'],
-    ['Keyboard and mouse', `8 from the front edge`, 'they follow the arm depth; the screen always stays behind them'],
+    ['60% keyboard', `${KB.W} × ${KB.D}`, `centre ${f1(P.kbX)} from the west wall, ${f1(P.kbZ)} from the north wall`],
+    ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard, on a desk mat about ${f1(d.mat.x1 - d.mat.x0)} × ${f1(d.mat.z1 - d.mat.z0)}`],
     ['Cable hole', '6 round', `grommet ${f1(d.hz)} from the north wall, ${d.hx} from the west wall, for cords to drop behind the desk`],
-    ['Bunk bed', 'about 100 × 200 × 165', `${P.bedGap} to the right of the desk (twin size; only its corner is drawn)`]
-  ];
-  if (P.tower) rows.push(['PC tower', 'about 20 × 45 × 45', 'on the floor under the south end of the arm']);
+    ['Bunk bed', 'about 100 × 200 × 165', `${FIX.bedGap} to the right of the desk, against the east wall (twin size)`]
+  );
+  if (P.tower) rows.push(['PC tower', 'about 20 × 45 × 45', 'on the floor under the east end of the north run, in the corner by the bunk bed']);
+  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high`, `armless with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'PC' : 'vanity'}` + (d.fits ? '' : '. There is no clear spot for it here: something is in the way')]);
+  if (P.jireh) {
+    const elbow = Math.round(P.seatH + 24), gap = H - elbow;
+    rows.push(['Jireh', '155 tall (5′1″)', gap > 3
+      ? `for scale. Sitting on a ${P.seatH} seat her elbows are about ${elbow} high, ${gap} below the desk top; a seat near ${H - 24} puts the keyboard at elbow height (her feet would then want a footrest)`
+      : `for scale. Sitting on a ${P.seatH} seat her elbows are about level with the desk top`]);
+  }
   if (P.cat) rows.push(['Bingsu', 'about 40 long', 'grey and fluffy, loafing on the counter (decoration only)']);
   document.getElementById('parts').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
-  const w = ' Drag the mirror or a shelf in the plan or north wall drawing to move it.';
-  document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change above.' + w;
+  document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or north wall drawing to move it.';
 }
 
 /* ---------- 3D ---------- */
 const box3 = document.getElementById('threeBox'), cv = document.getElementById('three');
-let renderer, scene, camera, controls, grp, mode = 're', ok3 = !!window.THREE;
+let renderer, scene, camera, controls, grp, tgt, cutList = [], mode = 're', ok3 = !!window.THREE;
 if (ok3) try {
   renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -417,45 +589,115 @@ if (ok3) try {
   controls = new THREE.OrbitControls(camera, cv);
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
 } catch (e) { ok3 = false; }
-function resetView() { camera.position.set(215, 185, 290); controls.target.set(70, 75, 55); controls.update(); }
-const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0xf2a7c3, pillow: 0xffffff, hole: 0x0b0b0e, wood: 0xe4cfae, leg: 0xf4f1ec, wall: 0xefe7f3, floor: 0xb9a184, frame: 0xffffff, glass: 0xbfd8f2, black: 0x1d1f24, screen: 0x23375e, shelf: 0xf7f3ee};
+function resetView() { camera.position.set(40, 205, 335); controls.target.set(60, 92, 45); controls.update(); }
+const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0xf2a7c3, pillow: 0xffffff, hole: 0x0b0b0e, wood: 0xe4cfae, leg: 0xf4f1ec,
+  wall: 0xefe7f3, ceiling: 0xf7f3f8, floor: 0xb9a184, base: 0xfbf8fb, frame: 0xffffff, glass: 0xbfd8f2, black: 0x1d1f24, shelf: 0xf7f3ee,
+  winFrame: 0xf8f6f2, winGlass: 0xcfe6f7, shade: 0xf1eadf, kbcase: 0xeeeaf3, key: 0xfbfaff, keyA: 0xf2a7c3, keyB: 0xc5b4ef, mouse: 0xf4f2f7, wheel: 0x8a8d96,
+  deskmat: 0xc9bfe0, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, dark: 0x1b1416, lip: 0xc27b74, fixture: 0xfffaf0};
+const SPEC = {glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
+  hair: {roughness: .5}, dark: {roughness: .4}};
+/* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
+const texCache = {};
+function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
+function skyTex(day) {
+  const key = 'sky' + day; if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = 512; c.height = 300; const g = c.getContext('2d'), rnd = rng(11);
+  const gr = g.createLinearGradient(0, 0, 0, 300);
+  if (day) { gr.addColorStop(0, '#6aa6dc'); gr.addColorStop(1, '#d8ecf8'); } else { gr.addColorStop(0, '#03061a'); gr.addColorStop(1, '#1c2654'); }
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 300);
+  if (day) { g.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 6; i++) { const x = rnd() * 512, y = 20 + rnd() * 70; for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(x + j * 15, y + (j % 2) * 4, 22, 9, 0, 0, 7); g.fill(); } } }
+  else { for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${.3 + rnd() * .7})`; g.fillRect(rnd() * 512, rnd() * 160, 1.6, 1.6); } g.fillStyle = '#f4f1e0'; g.beginPath(); g.arc(410, 50, 14, 0, 7); g.fill(); }
+  const mtn = (col, base, amp, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, 300); for (let x = 0; x <= 512; x += 8) g.lineTo(x, base - amp * (.55 + .45 * Math.sin(x / 70 + ph)) * (.7 + .3 * Math.sin(x / 23 + ph * 2))); g.lineTo(512, 300); g.fill(); };
+  mtn(day ? '#a5bad0' : '#111a38', 175, 75, 1); mtn(day ? '#8099b1' : '#0c1431', 200, 45, 3);
+  for (let x = 0; x < 512;) {
+    const w = 18 + rnd() * 26, h = 30 + rnd() * 80; g.fillStyle = day ? '#8f9db0' : '#090e20'; g.fillRect(x, 300 - h, w, h);
+    for (let wy = 300 - h + 5; wy < 292; wy += 7) for (let wx = x + 3; wx < x + w - 4; wx += 6) if (rnd() < (day ? .12 : .38)) { g.fillStyle = day ? '#b4c4d6' : '#ffd88a'; g.fillRect(wx, wy, 3, 3); }
+    x += w + 2 + rnd() * 10;
+  }
+  g.fillStyle = day ? '#4b6a50' : '#05080f'; for (let x = 0; x < 520; x += 10) { g.beginPath(); g.arc(x, 296 - rnd() * 10, 12 + rnd() * 8, 0, 7); g.fill(); }
+  return (texCache[key] = new THREE.CanvasTexture(c));
+}
+function screenTex() {
+  if (texCache.scr) return texCache.scr;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 288; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 512, 288); gr.addColorStop(0, '#c9b8f2'); gr.addColorStop(1, '#f5b9cf'); g.fillStyle = gr; g.fillRect(0, 0, 512, 288);
+  g.fillStyle = 'rgba(255,255,255,.55)'; for (const [x, y, r] of [[90, 70, 40], [420, 220, 60], [300, 60, 22]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  g.fillStyle = '#fbf9ff'; g.fillRect(150, 70, 260, 160); g.fillStyle = '#e7defa'; g.fillRect(150, 70, 260, 18);
+  g.fillStyle = '#cfc4ea'; for (let i = 0; i < 6; i++) g.fillRect(168, 104 + i * 18, 120 + (i * 37) % 90, 7);
+  g.fillStyle = 'rgba(20,16,30,.55)'; g.fillRect(0, 270, 512, 18);
+  g.fillStyle = '#fff'; g.font = '600 12px sans-serif'; g.fillText('♥', 10, 283);
+  return (texCache.scr = new THREE.CanvasTexture(c));
+}
 function build3D() {
   if (!ok3) return;
   if (grp) { scene.remove(grp); grp.traverse(o => { o.geometry && o.geometry.dispose(); }); }
-  grp = new THREE.Group(); scene.add(grp);
+  grp = new THREE.Group(); scene.add(grp); tgt = grp; cutList = [];
   for (const l of [...scene.children]) if (l.isLight || l.userData.grid) scene.remove(l);
-  const bp = mode === 'bp', d = derive(), {N, D, L, H, T} = FIX;
+  const bp = mode === 'bp', d = derive(), {N, D, L, H, T, RL} = FIX, EW = d.EW, CH = P.ceil, WT = 8;
   scene.background = new THREE.Color(bp ? 0x082d5c : 0x1a1622);
   const face = new THREE.MeshBasicMaterial({color: 0x2f6fc0, transparent: true, opacity: .28, depthWrite: false});
   const edge = new THREE.LineBasicMaterial({color: 0xdcebff});
   const mats = {};
-  const mat = k => mats[k] || (mats[k] = bp ? face : new THREE.MeshStandardMaterial({color: COL[k], roughness: k === 'glass' ? .08 : .7, metalness: k === 'glass' ? .6 : 0, emissive: k === 'screen' ? 0x16284a : 0}));
+  const mat = k => mats[k] || (mats[k] = bp ? face : new THREE.MeshStandardMaterial(Object.assign({color: COL[k], roughness: .7, metalness: 0}, SPEC[k] || {})));
+  const add = o => { tgt.add(o); return o; };
+  const edges = (g, o) => { if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edge); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); } };
   function box(w, h, dd, x, y, z, k, noEdge) {
-    const g = new THREE.BoxGeometry(w, h, dd), m = new THREE.Mesh(g, mat(k));
-    m.position.set(x + w / 2, y + h / 2, z + dd / 2); grp.add(m);
-    if (bp && !noEdge) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), edge); e.position.copy(m.position); grp.add(e); }
+    const g = new THREE.BoxGeometry(w, h, dd), m = add(new THREE.Mesh(g, typeof k === 'string' ? mat(k) : k));
+    m.position.set(x + w / 2, y + h / 2, z + dd / 2);
+    if (!noEdge) edges(g, m);
+    return m;
   }
-  /* room */
-  const RW = d.bx + 130, RL = 230;
-  box(RW, 150, 2, -2, 0, -2, 'wall', true); box(2, 150, RL, -2, 0, -2, 'wall', true);
-  if (bp) { const gh = new THREE.GridHelper(340, 34, 0x4f8fd8, 0x2a63a8); gh.position.set(RW / 2, 0, RL / 2); gh.userData.grid = true; scene.add(gh); }
-  else box(RW, 1, RL, -2, -1, -2, 'floor', true);
-  if (bp) { /* wall outlines */
-    const pts = [[-2, 0, 0], [RW - 2, 0, 0], [RW - 2, 150, 0], [0, 150, 0], [0, 150, RL - 2], [0, 0, RL - 2], [0, 0, 0], [0, 150, 0]];
-    const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p)));
-    grp.add(new THREE.Line(g, new THREE.LineBasicMaterial({color: 0x7fd8ff, transparent: true, opacity: .5})));
-  }
-  /* desk */
+  /* a group of the room that hides itself whenever it would stand between the camera and the room */
+  const sect = (vis, fn) => { const g = new THREE.Group(); grp.add(g); cutList.push({g, vis}); tgt = g; fn(g); tgt = grp; return g; };
+  const inside = c => c.x > 0 && c.x < EW && c.z > 0 && c.z < RL && c.y < CH;
+
+  /* ---------- room ---------- */
+  if (bp) { const gh = new THREE.GridHelper(420, 42, 0x4f8fd8, 0x2a63a8); gh.position.set(EW / 2, 0, RL / 2); gh.userData.grid = true; scene.add(gh); }
+  else box(EW + 2 * WT, 1, RL + WT, -WT, -1, -WT, 'floor', true);
+  /* baseboards stay, so a hidden wall still shows where it is */
+  box(EW, 7, 1.2, 0, 0, 0, 'base', true); box(1.2, 7, RL, 0, 0, 0, 'base', true); box(1.2, 7, RL, EW - 1.2, 0, 0, 'base', true);
+  const wx = P.winX, ww = P.winW, ws = P.winSill, wh = P.winH, wt = ws + wh;
+  sect(c => c.z > 0, () => {   /* north wall, with the window */
+    box(wx + WT, CH, WT, -WT, 0, -WT, 'wall', true);
+    box(EW + WT - (wx + ww), CH, WT, wx + ww, 0, -WT, 'wall', true);
+    box(ww, ws, WT, wx, 0, -WT, 'wall', true);
+    box(ww, CH - wt, WT, wx, wt, -WT, 'wall', true);
+    /* frame, sash bar and glass */
+    box(ww, 3, WT, wx, ws, -WT, 'winFrame'); box(ww, 3, WT, wx, wt - 3, -WT, 'winFrame');
+    box(3, wh, WT, wx, ws, -WT, 'winFrame'); box(3, wh, WT, wx + ww - 3, ws, -WT, 'winFrame');
+    box(2.5, wh - 6, 2, wx + ww / 2 - 1.25, ws + 3, -WT / 2 - 1, 'winFrame');
+    if (!bp) {
+      box(ww - 6, wh - 6, .3, wx + 3, ws + 3, -WT / 2, 'winGlass', true);
+      const sky = add(new THREE.Mesh(new THREE.PlaneGeometry(ww + 6, wh + 6), new THREE.MeshBasicMaterial({map: skyTex(P.day)})));
+      sky.position.set(wx + ww / 2, ws + wh / 2, -WT - .5);
+    }
+    /* roller shade: pulled down, or rolled up under the top of the window */
+    const shadeM = bp ? face : new THREE.MeshStandardMaterial({color: COL.shade, roughness: .9, emissive: P.day ? 0x5a554a : 0x000000});
+    if (P.shade) { box(ww - 6, wh - 7, .6, wx + 3, ws + 4, -1.4, shadeM); box(ww - 6, 1.2, 1.4, wx + 3, ws + 3.4, -1.8, 'winFrame'); }
+    const roll = add(new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, ww - 6, 18), shadeM));
+    roll.rotation.z = Math.PI / 2; roll.position.set(wx + ww / 2, wt - 5.5, -2.6); edges(roll.geometry, roll);
+  });
+  sect(c => c.x > 0, () => box(WT, CH, RL + WT, -WT, 0, -WT, 'wall', true));             /* west wall */
+  sect(c => c.x < EW, () => box(WT, CH, RL + WT, EW, 0, -WT, 'wall', true));             /* east wall, by the bed */
+  sect(inside, () => {                                                                      /* ceiling and its light */
+    box(EW + 2 * WT, WT, RL + WT, -WT, CH, -WT, 'ceiling', true);
+    const fx = add(new THREE.Mesh(new THREE.CylinderGeometry(17, 19, 5, 32), bp ? face : (P.lamp ? new THREE.MeshBasicMaterial({color: 0xfff6e2}) : mat('fixture'))));
+    fx.position.set(EW / 2, CH - 2.5, 105);
+  });
+
+  /* ---------- desk ---------- */
   box(N, T, D, 0, H - T, 0, 'wood'); box(P.A, T, L - D, 0, H - T, D, 'wood');
   for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) box(5, H - T, 5, x, 0, z, 'leg');
   /* shelves */
-  for (const sx of [d.sL, d.sR]) {
-    box(1.5, P.shelfH, P.shelfD, sx, H, 1, 'shelf'); box(1.5, P.shelfH, P.shelfD, sx + d.shelfW - 1.5, H, 1, 'shelf');
-    box(d.shelfW, P.shelfH, .6, sx, H, .4, 'shelf', true);
-    for (let i = 0; i <= P.tiers; i++) box(d.shelfW - 3, 1.5, P.shelfD, sx + 1.5, H + i * d.tierGap, 1, 'shelf');
+  for (const [sx, on] of [[P.sLX, P.sLOn], [P.sRX, P.sROn]]) {
+    if (!on) continue;
+    const sw = P.shelfW;
+    box(1.5, P.shelfH, P.shelfD, sx, H, 1, 'shelf'); box(1.5, P.shelfH, P.shelfD, sx + sw - 1.5, H, 1, 'shelf');
+    box(sw, P.shelfH, .6, sx, H, .4, 'shelf', true);
+    for (let i = 0; i <= P.tiers; i++) box(sw - 3, 1.5, P.shelfD, sx + 1.5, H + i * d.tierGap, 1, 'shelf');
     if (!bp) { /* a few bottles on each tier */
-      let seed = Math.round(sx * 97) + 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3; x < sx + d.shelfW - 4; x += 3 + rnd() * 2.5) {
+      const rnd = rng(Math.round(sx * 97) + 7);
+      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3; x < sx + sw - 4; x += 3 + rnd() * 2.5) {
         const h = 4 + rnd() * Math.min(9, d.tierGap - 4), c = new THREE.Color().setHSL(rnd(), .55, .6);
         const m = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, h, 10), new THREE.MeshStandardMaterial({color: c, roughness: .4}));
         m.position.set(x + 1, H + i * d.tierGap + 1.5 + h / 2, 1 + P.shelfD / 2 + (rnd() - .5) * 3); grp.add(m);
@@ -463,18 +705,21 @@ function build3D() {
     }
   }
   /* mirror */
-  box(P.mirW, 2, 10, d.mx, H, 0, 'frame'); box(P.mirW, P.mirH, 3, d.mx, H, 1.5, 'frame');
-  box(P.mirW - 8, P.mirH - 8, .5, d.mx + 4, H + 4, 4.5, 'glass', true);
-  const bulbMat = new THREE.MeshBasicMaterial({color: bp ? 0xffd27a : 0xfff4d6});
-  const bulb = (x, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat); m.position.set(x, y, 5.6); grp.add(m); };
-  for (let i = 0; i < d.topN; i++) bulb(d.mx + 5 + i * (P.mirW - 10) / (d.topN - 1), H + P.mirH - 2);
-  for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); bulb(d.mx + 2, y); bulb(d.mx + P.mirW - 2, y); }
+  const lit = P.bulbsOn && P.mirOn;
+  if (P.mirOn) {
+    const mx = P.mirX;
+    box(P.mirW, 2, 10, mx, H, 0, 'frame'); box(P.mirW, P.mirH, 3, mx, H, 1.5, 'frame');
+    box(P.mirW - 8, P.mirH - 8, .5, mx + 4, H + 4, 4.5, 'glass', true);
+    const bulbMat = bp ? new THREE.MeshBasicMaterial({color: 0xffd27a}) : lit ? new THREE.MeshBasicMaterial({color: 0xfff4d6}) : new THREE.MeshStandardMaterial({color: 0xe2ded6, roughness: .3});
+    const bulb = (x, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat); m.position.set(x, y, 5.6); grp.add(m); };
+    for (let i = 0; i < d.topN; i++) bulb(mx + 5 + i * (P.mirW - 10) / (d.topN - 1), H + P.mirH - 2);
+    for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); bulb(mx + 2, y); bulb(mx + P.mirW - 2, y); }
+  }
   /* PC */
   function rod(a, b, r, k) {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, va.distanceTo(vb), 14);
-    const m = new THREE.Mesh(g, mat(k)); m.position.copy(va).add(vb).multiplyScalar(.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); grp.add(m);
-    if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edge); e.position.copy(m.position); e.quaternion.copy(m.quaternion); grp.add(e); }
+    const m = add(new THREE.Mesh(g, mat(k))); m.position.copy(va).add(vb).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); edges(g, m);
   }
   const y0 = H + P.monY, ym = y0 + d.monH * .55, mX = P.monX, ex = mX / 2 + 1;
   box(7, 1.5, 8, 0, H, d.zc - 4, 'black'); box(7, 1.5, 8, 0, H - T - 1.5, d.zc - 4, 'black'); box(1.5, T + 3, 8, 5.5, H - T - 1.5, d.zc - 4, 'black');
@@ -482,15 +727,40 @@ function build3D() {
   rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
   box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
   box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black');
-  if (!bp) box(.4, d.monH - 2, d.monW - 2, mX, y0 + 1, d.zc - d.monW / 2 + 1, 'screen', true);
-  box(14, 2, 44, d.kx, H, d.zc - 22, 'black');
+  if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: screenTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
+    scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); }
+  /* desk mat, 60% keyboard (rows run along the desk, the number row nearest the screen) and the mouse on the right */
+  const mt = .3, ky = H + mt;
+  box(d.mat.x1 - d.mat.x0, mt, d.mat.z1 - d.mat.z0, d.mat.x0, H, d.mat.z0, 'deskmat', true);
+  const kx0 = P.kbX - KB.D / 2, kz0 = P.kbZ - KB.W / 2;
+  box(KB.D, 1.8, KB.W, kx0, ky, kz0, 'kbcase');
+  { const U = 1.905, rows = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+      [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25], [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75], [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25]];
+    const pad = (KB.W - 15 * U) / 2;
+    rows.forEach((row, r) => {
+      let z = kz0 + KB.W - pad;   /* her left is south (+z) when she faces the screen */
+      row.forEach((w, i) => {
+        const len = w * U, acc = (r === 0 && i === 0) || (r === 2 && i === row.length - 1) ? 'keyA' : (r === 4 && i === 3) ? 'keyB' : 'key';
+        box(U * .8, 1.1, len - U * .2, kx0 + .45 + r * U + U * .1, ky + 1.8, z - len + U * .1, acc, true);
+        z -= len;
+      });
+    });
+  }
+  { const g = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m = add(new THREE.Mesh(g, mat('mouse')));
+    m.scale.set(5.8, 3.4, 3.1); m.position.set(d.msX + .4, ky + .3, d.msZ); edges(g, m);
+    const base = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .4, 28), mat('wheel'))); base.scale.set(5.8, 1, 3.1); base.position.set(d.msX + .4, ky + .2, d.msZ);
+    const wh2 = add(new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .55, 16), mat('wheel'))); wh2.rotation.x = Math.PI / 2; wh2.position.set(d.msX - 2.3, ky + 3.2, d.msZ);
+  }
   /* cable hole: a dark grommet set into the top */
-  { const ring = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .5, 28), bp ? new THREE.MeshBasicMaterial({color: 0xffd27a}) : mat('black'));
-    ring.position.set(d.hx, H + .05, d.hz); grp.add(ring);
-    const pit = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .6, 24), new THREE.MeshBasicMaterial({color: 0x050508}));
-    pit.position.set(d.hx, H + .12, d.hz); grp.add(pit); }
-  /* bunk bed, twin size, head against the north wall */
-  { const bx = d.bx, BW = 100, BL = 200;
+  { const ring = add(new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .5, 28), bp ? new THREE.MeshBasicMaterial({color: 0xffd27a}) : mat('black')));
+    ring.position.set(d.hx, H + .05, d.hz);
+    const pit = add(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .6, 24), new THREE.MeshBasicMaterial({color: 0x050508})));
+    pit.position.set(d.hx, H + .12, d.hz); }
+  /* PC tower in the corner under the north run, by the bed; its front faces the room */
+  if (P.tower) { box(20, 45, 45, d.tower.x, 0, d.tower.z, 'black');
+    if (!bp) { box(.4, 2, .2, d.tower.x + 15, 41, d.tower.z + 45.05, new THREE.MeshBasicMaterial({color: 0xc5b4ef}), true); box(12, 30, .2, d.tower.x + 4, 6, d.tower.z + 45.05, new THREE.MeshStandardMaterial({color: 0x2a2c33, roughness: .3}), true); } }
+  /* bunk bed, twin size, head against the north wall, long side against the east wall */
+  { const bx = d.bx, BW = FIX.BW, BL = FIX.BL;
     for (const [x, z] of [[bx, 0], [bx + BW - 6, 0], [bx, BL - 6], [bx + BW - 6, BL - 6]]) box(6, 165, 6, x, 0, z, 'bed');
     for (const [y, blanket] of [[25, 'blanketL'], [118, 'blanketU']]) {
       box(4, 12, BL - 12, bx + 1, y, 6, 'bed'); box(4, 12, BL - 12, bx + BW - 5, y, 6, 'bed');
@@ -533,24 +803,164 @@ function build3D() {
     const tail = new THREE.CatmullRomCurve3([V(cx + 12, y + 2.2, cz), V(cx + 11, y + 1.8, cz + 7), V(cx + 1, y + 1.8, cz + 9.5), V(cx - 8, y + 1.8, cz + 8.5)]);
     grp.add(new THREE.Mesh(new THREE.TubeGeometry(tail, 24, 1.7, 10), furD));
   }
-  if (d.zc + 32 < L) box(6, 3, 10, d.kx + 4, H, d.zc + 24, 'black');
-  if (P.tower) box(20, 45, 45, 2, 0, L - 47, 'black');
-  /* light */
+
+  /* ---------- chair: armless, low back that tucks under the desk; built facing +z ---------- */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  function holder(x, z, yaw) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; grp.add(g); return g; }
+  if (P.chair) {
+    tgt = holder(d.chX, d.chZ, d.chYaw); const sh = P.seatH;
+    const put = (geo, k, x, y, z, ry = 0) => { const o = add(new THREE.Mesh(geo, mat(k))); o.position.set(x, y, z); o.rotation.y = ry; edges(geo, o); return o; };
+    for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5; put(new THREE.BoxGeometry(2.6, 2.2, 26), 'chairBase', Math.sin(a) * 13, 5, Math.cos(a) * 13, a); put(new THREE.SphereGeometry(2.3, 12, 8), 'chairBase', Math.sin(a) * 26, 2.3, Math.cos(a) * 26); }
+    put(new THREE.CylinderGeometry(2.4, 2.4, sh - 10, 14), 'chairBase', 0, 5 + (sh - 10) / 2, 0);
+    put(new THREE.BoxGeometry(30, 2, 30), 'chairBase', 0, sh - 6.5, 0);
+    put(new THREE.BoxGeometry(46, 6, 44), 'chair', 0, sh - 3, 1);
+    put(new THREE.BoxGeometry(5, 18, 2.5), 'chairBase', 0, sh + 4, -23);
+    put(new THREE.BoxGeometry(42, 21, 5), 'chair', 0, sh + 19.5, -23.5);
+    tgt = grp;
+  }
+
+  /* ---------- Jireh, 155 cm (5'1"), for scale. Hidden when you are seeing through her eyes ---------- */
+  if (P.jireh && !pov) {
+    const sit = d.sit, cx = sit ? d.chX : 74, cz = sit ? d.chZ : 160, yaw = sit ? d.chYaw : -.22;
+    tgt = holder(cx, cz, yaw);
+    const cs = Math.cos(yaw), sn = Math.sin(yaw), loc = (x, y, z) => { const dx = x - cx, dz = z - cz; return V(dx * cs - dz * sn, y, dx * sn + dz * cs); };
+    const put = (geo, k, p, sc, rot) => { const o = add(new THREE.Mesh(geo, typeof k === 'string' ? mat(k) : k)); o.position.copy(p); if (sc) o.scale.set(...sc); if (rot) o.rotation.set(...rot); return o; };
+    const ball = (r, k, p, sc) => put(new THREE.SphereGeometry(r, 18, 12), k, p, sc);
+    const cap = (a, b, r1, r2, k) => {
+      const o = add(new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, a.distanceTo(b), 14), mat(k)));
+      o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+      ball(r1, k, a); ball(r2, k, b);
+    };
+    /* two-bone reach: elbow or knee bends toward the pole */
+    const ik = (S, T, a, b, pole) => {
+      const v = T.clone().sub(S), dd = Math.min(v.length(), a + b - .01), dir = v.normalize();
+      const al = Math.acos(cl((a * a + dd * dd - b * b) / (2 * a * dd), -1, 1));
+      const u = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+      const E = S.clone().add(dir.clone().multiplyScalar(a * Math.cos(al))).add(u.multiplyScalar(a * Math.sin(al)));
+      return [E, E.clone().add(T.clone().sub(E).normalize().multiplyScalar(b))];
+    };
+    const py = sit ? P.seatH + J.hip : J.stand, pz = sit ? -4 : 0;
+    /* body */
+    ball(1, 'pants', V(0, py + 1, pz), [14, 9.5, 10.5]);
+    put(new THREE.CylinderGeometry(11.4, 13.4, 22, 20), 'top', V(0, py + 12, pz), [1, 1, .7]);
+    ball(1, 'top', V(0, py + 31, pz + .5), [15, 13.5, 9.6]);
+    ball(1, 'top', V(0, py + 41.5, pz), [17.5, 5.5, 8.5]);
+    cap(V(0, py + 44, pz), V(0, py + 52, pz + .6), 4.2, 3.9, 'skin');
+    /* head: long dark hair with a middle part and curtain bangs, thin glasses */
+    const hc = V(0, py + 61, pz + .8);
+    ball(9.4, 'skin', hc, [.88, 1.06, .98]);
+    const gap = .62 * Math.PI;
+    put(new THREE.SphereGeometry(10.2, 26, 16, Math.PI / 2 + gap / 2, 2 * Math.PI - gap, 0, .64 * Math.PI), bp ? 'hair' : new THREE.MeshStandardMaterial({color: COL.hair, roughness: .5, side: THREE.DoubleSide}), V(0, py + 61.4, pz + .2), [.9, 1.07, 1]);
+    put(new THREE.SphereGeometry(10.35, 26, 8, 0, 2 * Math.PI, 0, .3 * Math.PI), 'hair', V(0, py + 61.6, pz + .6), [.9, 1.07, 1]);
+    put(new THREE.CylinderGeometry(9, 12.5, 42, 22, 1, true, .36 * Math.PI, 1.28 * Math.PI), bp ? 'hair' : new THREE.MeshStandardMaterial({color: COL.hair, roughness: .5, side: THREE.DoubleSide}), V(0, py + 40.5, pz - .5), [1, 1, .9]);
+    for (const sd of [-1, 1]) {
+      cap(V(sd * 7.6, py + 57, pz + 3.5), V(sd * 10.2, py + 40, pz + 7.2), 2.6, 2.3, 'hair');   /* locks falling over the shoulders */
+      cap(V(sd * 10.2, py + 40, pz + 7.2), V(sd * 9.6, py + 27, pz + 8.6), 2.3, 1.2, 'hair');
+      cap(V(sd * 2.5, py + 70, pz + 7.6), V(sd * 7.8, py + 63.5, pz + 8), 1.5, 1.1, 'hair');    /* curtain bangs, parted in the middle */
+      ball(.75, 'dark', V(sd * 3.1, py + 62.2, pz + 9.2));
+      put(new THREE.TorusGeometry(2.3, .2, 6, 20), 'dark', V(sd * 3.3, py + 62.2, pz + 10));
+      put(new THREE.BoxGeometry(.3, .3, 8.5), 'dark', V(sd * 8.5, py + 62.8, pz + 5.6));
+    }
+    put(new THREE.BoxGeometry(1.8, .3, .3), 'dark', V(0, py + 62.6, pz + 10.2));
+    ball(1, 'skin', V(0, py + 59.4, pz + 9.6), [.8, .9, .9]);
+    ball(1, 'lip', V(0, py + 56.5, pz + 8.9), [1.5, .45, .6]);
+    /* arms: at the PC her left hand is on the keyboard and her right on the mouse; at the vanity both rest on the counter */
+    let hands = null;
+    if (sit) hands = P.chairAt === 'pc'
+      ? {1: V(P.kbX + 1, ky + 3, P.kbZ + 6.5), '-1': V(d.msX + 1, ky + 3.6, d.msZ)}
+      : {1: V(d.chX - 11, H + 1.5, D - 14), '-1': V(d.chX + 11, H + 1.5, D - 14)};
+    for (const sd of [-1, 1]) {   /* sd = 1 is her left (+x in her own frame), -1 her right */
+      const Sh = V(sd * 15.5, py + 41.5, pz);
+      const T = hands ? loc(hands[sd].x, hands[sd].y, hands[sd].z).add(V(0, .5, -6.5)) : V(sd * 19, py + 41.5 - 48, pz + 2);
+      const [E, W] = ik(Sh, T, 27, 23, hands ? V(sd * .7, -1, -.5) : V(sd * .3, -.2, -1));
+      cap(Sh, E, 3.7, 3.1, 'top'); cap(E, W, 3.1, 2.5, 'top');
+      const dir = W.clone().sub(E).normalize();
+      cap(W, W.clone().add(dir.multiplyScalar(7)).add(V(0, hands ? -1.2 : 0, 0)), 2.2, 1.8, 'skin');
+    }
+    /* legs: knees bend forward; sitting, her feet reach the floor if the seat is low enough */
+    for (const sd of [-1, 1]) {
+      const Hp = V(sd * 8, py, pz), A = sit ? V(sd * 9.5, 6, pz + 40) : V(sd * 8.5, 6, pz + 1);
+      const [K, F] = ik(Hp, A, 39, 38, sit ? V(0, 1, 1) : V(0, 0, 1));
+      cap(Hp, K, 7, 5, 'pants'); cap(K, F, 5, 3.6, 'pants');
+      cap(F.clone().add(V(0, -2, -1)), V(F.x, F.y - 3.2, F.z + 16), 3.2, 2.8, 'sock');
+    }
+    tgt = grp;
+  }
+
+  /* ---------- light ---------- */
   if (bp) return;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x6a5a4a, .55));
-  const sun = new THREE.DirectionalLight(0xffffff, .55); sun.position.set(200, 300, 250); scene.add(sun);
-  for (const x of [d.mx + 4, d.mx + P.mirW - 4]) { const pl = new THREE.PointLight(0xffe2a8, .9, 160); pl.position.set(x, H + P.mirH * .6, 14); scene.add(pl); }
+  const day = P.day, shut = P.shade;
+  const hemi = new THREE.HemisphereLight(day ? 0xffffff : 0x8a9ccc, day ? 0x6a5a4a : 0x1c1c2a, day ? (shut ? .22 : .32) : .05);
+  scene.add(hemi);
+  const win = V(wx + ww / 2, ws + wh / 2, 0);
+  if (day && !shut) {
+    const sun = new THREE.DirectionalLight(0xfff3dc, .22); sun.position.set(win.x - 60, wt + 220, -260); sun.target.position.set(70, 60, 110); scene.add(sun); scene.add(sun.target);
+    const glow = new THREE.PointLight(0xdbeaff, .22, 240); glow.position.set(win.x, win.y, 45); scene.add(glow);
+  } else if (day) { const glow = new THREE.PointLight(0xfff0dc, .25, 240); glow.position.set(win.x, win.y, 20); scene.add(glow); }
+  else if (!shut) { const moon = new THREE.DirectionalLight(0x7f95d6, .14); moon.position.set(win.x, wt + 200, -260); scene.add(moon); }
+  if (P.lamp) { hemi.intensity += day ? .06 : .2; const pl = new THREE.PointLight(0xffe6c4, day ? .35 : .6, 600); pl.position.set(EW / 2, CH - 14, 105); scene.add(pl); }
+  if (lit) for (const x of [P.mirX + 4, P.mirX + P.mirW - 4]) { const pl = new THREE.PointLight(0xffe2a8, day ? .45 : .8, 150); pl.position.set(x, H + P.mirH * .6, 14); scene.add(pl); }
+  { const pl = new THREE.PointLight(0xc9b8ff, day ? .1 : .4, 110); pl.position.set(P.monX + 14, y0 + d.monH / 2, d.zc); scene.add(pl); }
 }
 function size3() {
   if (!ok3) return;
   const w = box3.clientWidth, h = box3.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
 }
-function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+
+/* ---------- sit down: first person from the chair, drag to look around ---------- */
+let pov = false, yaw = 0, pitch = 0, saved = null;
+function aimPOV() {
+  const d = derive(), e = eyeWorld(d);
+  const t = P.chairAt === 'vanity'
+    ? (P.mirOn ? {x: P.mirX + P.mirW / 2, y: FIX.H + P.mirH / 2, z: 3} : {x: e.x, y: FIX.H + 20, z: 0})
+    : {x: P.monX, y: FIX.H + P.monY + d.monH / 2, z: d.zc};
+  const vx = t.x - e.x, vy = t.y - e.y, vz = t.z - e.z;
+  yaw = Math.atan2(vx, vz); pitch = Math.atan2(vy, Math.hypot(vx, vz));
+}
+function povCam() {
+  const e = eyeWorld(derive());
+  camera.position.set(e.x, e.y, e.z);
+  camera.lookAt(e.x + Math.sin(yaw) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(yaw) * Math.cos(pitch));
+}
+function setPOV(on) {
+  if (!ok3 || on === pov) return;
+  pov = on;
+  if (on) {
+    if (!P.chair) P.chair = true;
+    saved = {p: camera.position.clone(), t: controls.target.clone()};
+    controls.enabled = false; camera.fov = 70; aimPOV();
+  } else {
+    controls.enabled = true; camera.fov = 40;
+    if (saved) { camera.position.copy(saved.p); controls.target.copy(saved.t); camera.lookAt(saved.t); }
+  }
+  camera.updateProjectionMatrix();
+  const b = document.getElementById('mPov'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Stand up' : 'Sit down';
+  document.getElementById('hint').textContent = on ? 'Jireh’s view from the chair · drag to look around · scroll to zoom · Esc to stand up' : 'Drag to turn · pinch or scroll to zoom';
+  update();
+}
+{
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { if (!pov) return; drag = {x: e.clientX, y: e.clientY}; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => {
+    if (!pov || !drag) return;
+    yaw += (e.clientX - drag.x) * .005; pitch = cl(pitch + (e.clientY - drag.y) * .005, -1.35, 1.35);
+    drag = {x: e.clientX, y: e.clientY};
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('wheel', e => { if (!pov) return; e.preventDefault(); camera.fov = cl(camera.fov + e.deltaY * .03, 30, 90); camera.updateProjectionMatrix(); }, {passive: false});
+}
+function loop() {
+  if (pov) povCam(); else controls.update();
+  const c = camera.position; for (const w of cutList) w.g.visible = w.vis(c);
+  renderer.render(scene, camera); requestAnimationFrame(loop);
+}
 const setMode = m => { mode = m; document.getElementById('mBp').setAttribute('aria-pressed', m === 'bp'); document.getElementById('mRe').setAttribute('aria-pressed', m !== 'bp'); build3D(); };
 document.getElementById('mBp').addEventListener('click', () => setMode('bp'));
 document.getElementById('mRe').addEventListener('click', () => setMode('re'));
-document.getElementById('mReset').addEventListener('click', () => ok3 && resetView());
+document.getElementById('mReset').addEventListener('click', () => { if (!ok3) return; setPOV(false); resetView(); });
+document.getElementById('mPov').addEventListener('click', () => setPOV(!pov));
 if (!ok3) box3.insertAdjacentHTML('beforeend', '<p class="note" style="position:absolute;top:40%;width:100%;text-align:center">The 3D model could not load here. The drawings in the dock still work.</p>');
 
 /* full screen: any of the four drawings can fill the window */
@@ -603,6 +1013,7 @@ document.querySelectorAll('.pop').forEach(w => {
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (maxed) return toggleMax(maxed);
+  if (pov) return setPOV(false);
   const open = [...document.querySelectorAll('.pop:not([hidden])')].sort((a, b) => b.style.zIndex - a.style.zIndex)[0];
   if (open) showPop(open.id, false);
 });
