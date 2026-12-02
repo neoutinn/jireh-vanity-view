@@ -138,7 +138,7 @@ const KB = {W: 29.5, D: 10};            /* 60% keyboard */
 const DEF = {A: 49, mirW: 50, mirH: 55, mirX: 21.99, shelfW: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98,
   mirOn: true, sLOn: true, sROn: true,
   mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0,
-  tower: true, cat: true,
+  towerAt: 'arm', cat: true, topM: 125.4,
   ceil: 244, winX: 18, winW: 160, winSill: 88, winH: 105,
   day: true, shade: false, lamp: true, bulbsOn: true,
   chair: true, chairAt: 'pc', seatH: 46, jireh: true, jPose: 'stand'};
@@ -149,15 +149,18 @@ const CTL = [
   ['h', 'Room and light'],
   ['c', 'day', 'Daytime'], ['c', 'shade', 'Shades down'], ['c', 'lamp', 'Room light on'], ['c', 'bulbsOn', 'Mirror lights on'],
   ['r', 'ceil', 'Ceiling height', 220, 300, 1],
+  ['r', 'topM', 'Top bunk mattress, from the floor', 100, 160, .5],
   ['r', 'winX', 'Window, from the west wall', 0, 190, 1],
   ['r', 'winW', 'Window width', 40, 190, 1],
   ['r', 'winSill', 'Window sill height', 30, 150, 1],
   ['r', 'winH', 'Window height', 40, 180, 1],
   ['h', 'Desk'],
   ['r', 'A', 'West arm depth', 40, 70, 1],
-  ['c', 'tower', 'PC tower, in the corner by the bed'], ['c', 'cat', 'Bingsu the cat'],
+  ['s', 'towerAt', 'PC tower', [['arm', 'under the west arm, by the wall'], ['corner', 'in the corner by the bed'], ['none', 'none']]],
+  ['c', 'cat', 'Bingsu the cat'],
   ['h', 'Mirror and shelves'],
   ['c', 'mirOn', 'Vanity mirror'], ['c', 'sLOn', 'Shelf 1'], ['c', 'sROn', 'Shelf 2'],
+  ['b', [['split', 'Shelves either side'], ['left', 'Both shelves left'], ['right', 'Both shelves right']]],
   ['r', 'mirX', 'Mirror position, from the west end', 0, 94, .5],
   ['r', 'sLX', 'Shelf 1 position, from the west end', 0, 94, .5],
   ['r', 'sRX', 'Shelf 2 position, from the west end', 0, 94, .5],
@@ -195,7 +198,9 @@ function fit(k) {
     const c = mv.x + mv.w / 2;
     const left = items.filter(i => i !== mv && i.x + i.w / 2 <= c).sort((a, b) => b.x - a.x);
     const right = items.filter(i => i !== mv && i.x + i.w / 2 > c).sort((a, b) => a.x - b.x);
-    mv.x = cl(mv.x, sum(left), N - sum(right) - mv.w);
+    const lo = Math.max(0, ...left.map(i => i.x + i.w)), hi = Math.min(N, ...right.map(i => i.x));
+    if (hi - lo >= mv.w) { mv.x = cl(mv.x, lo, hi - mv.w); left.length = right.length = 0; }   /* room between neighbours: stop against them */
+    else mv.x = cl(mv.x, sum(left), N - sum(right) - mv.w);                                       /* just hopped past one: push to make room */
     let lim = mv.x; for (const i of left) { i.x = Math.min(i.x, lim - i.w); lim = i.x; }
     lim = mv.x + mv.w; for (const i of right) { i.x = Math.max(i.x, lim); lim = i.x + i.w; }
   } else {
@@ -236,50 +241,76 @@ function derive() {
   /* desk mat under the keyboard and mouse */
   const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(P.A, P.kbX + 10), z0: Math.max(0, msZ - 7), z1: Math.min(FIX.L, P.kbZ + KB.W / 2 + 4)};
   /* chair: facing the screen (west) or the mirror (north) */
-  const {chX, chZ, chYaw, fits} = placeChair();
+  const {chX, chZ, chYaw, fits, far} = placeChair();
   const sit = P.chair && P.jPose === 'sit';
-  return {monW, monH, zc, hx, hz, bx, catX, catZ, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, chX, chZ, chYaw, fits, sit,
-    tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: {x: N - 26, z: 2}};
+  return {monW, monH, zc, hx, hz, bx, catX, catZ, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, chX, chZ, chYaw, fits, far, sit,
+    tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(), ub: P.topM - 22, post: P.topM + 25};
+}
+/* PC tower footprint (20 wide, 45 deep, 45 high), its front facing south into the room */
+function towerBox() {
+  if (P.towerAt === 'none') return null;
+  return P.towerAt === 'corner' ? {x: FIX.N - 26, z: 2, w: 20, d: 45} : {x: 2, z: FIX.L - 47, w: 20, d: 45};
 }
 /* Where the chair goes: facing the keyboard (or the mirror), as close to square-on as the room allows.
    The seat, its base and her legs can go under the desk top but not through a desk leg, the tower, the bed or a wall;
    her body (above the desk top) can't be over the desk at all. */
 let chairMemo = {key: '', v: null};
 function placeChair() {
-  const key = [P.chairAt, P.kbX, P.kbZ, P.A, P.tower, P.mirOn, P.mirX, P.mirW].join();
+  const key = [P.chairAt, P.kbX, P.kbZ, P.A, P.towerAt, P.mirOn, P.mirX, P.mirW].join();
   if (chairMemo.key === key) return chairMemo.v;
-  const {N, D, L, EW, BL} = FIX, bx = N + FIX.bedGap;
-  const walls = [[-999, 0, -999, 999], [-999, 999, -999, 0], [EW, 999, -999, 999]], bed = [bx - 5, EW, 0, BL];
-  const low = [...walls, bed];
-  for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) low.push([x, x + 5, z, z + 5]);
-  if (P.tower) low.push([N - 26, N - 6, 2, 47]);
-  const high = [...walls, bed, [0, N, 0, D], [0, P.A, D, L]];
-  const hit = (rs, x, z) => rs.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3]);
+  const {N, D, L, EW, BL} = FIX, bx = N + FIX.bedGap, tw = towerBox();
+  const walls = [[-999, 0, -999, 999], [-999, 999, -999, 0], [EW, 999, -999, 999]], bed = [bx, EW, 0, BL], ladder = [bx - 4.5, bx, BL - 60, BL - 20.5];
+  const legs = [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]].map(([x, z]) => [x, x + 5, z, z + 5]);
+  if (tw) legs.push([tw.x, tw.x + tw.w, tw.z, tw.z + tw.d]);
+  /* the base rolls under the bed rails, but not through a post */
+  const base = [...walls, ...legs, [bx, bx + 6, 0, 6], [bx, bx + 6, BL - 6, BL], [bx - 4.5, bx - 1, BL - 60, BL - 56.5], [bx - 4.5, bx - 1, BL - 24, BL - 20.5]];
+  const low = [...walls, bed, ladder, ...legs];                       /* seat, her legs: may tuck under the desk top */
+  const high = [...walls, bed, ladder, [0, N, 0, D], [0, P.A, D, L]]; /* backrest and her body: may not */
+  const polyHit = (p, r) => {
+    const q = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
+    for (const [ax, az] of [[1, 0], [0, 1], [p[1][0] - p[0][0], p[1][1] - p[0][1]], [p[3][0] - p[0][0], p[3][1] - p[0][1]]]) {
+      const pa = p.map(([x, z]) => x * ax + z * az), qa = q.map(([x, z]) => x * ax + z * az);
+      if (Math.max(...pa) <= Math.min(...qa) || Math.max(...qa) <= Math.min(...pa)) return false;
+    }
+    return true;
+  };
+  const circleHit = (x, z, rad, r) => { const dx = Math.max(r[0] - x, 0, x - r[1]), dz = Math.max(r[2] - z, 0, z - r[3]); return dx * dx + dz * dz < rad * rad; };
   const pc = P.chairAt !== 'vanity';
   const T = pc ? [P.kbX, P.kbZ] : [P.mirOn ? P.mirX + P.mirW / 2 : (P.A + N) / 2, D - 10];
   const home = pc ? -Math.PI / 2 : Math.PI;   /* square-on to the screen wall or the mirror wall */
   const test = (chX, chZ, chYaw) => {
     const c = Math.cos(chYaw), s = Math.sin(chYaw), w = (lx, lz) => [chX + lx * c + lz * s, chZ - lx * s + lz * c];
-    const clear = (rs, x0, x1, dx, z0, z1, dz) => { for (let lx = x0; lx <= x1; lx += dx) for (let lz = z0; lz <= z1; lz += dz) if (hit(rs, ...w(lx, lz))) return false; return true; };
-    const fits = clear(low, -23, 23, 5.75, -24, 22, 4.6) && clear(low, -12, 12, 6, 22, 44, 5.5) && clear(high, -16, 16, 4, -12, 6, 4.5);
+    const box = (x0, x1, z0, z1) => [w(x0, z0), w(x1, z0), w(x1, z1), w(x0, z1)];
+    const clear = (rs, p) => !rs.some(r => polyHit(p, r));
+    const fits = !base.some(r => circleHit(chX, chZ, 23, r))
+      && clear(low, box(-21.5, 21.5, -20.5, 22.5))    /* seat */
+      && clear(high, box(-19.5, 19.5, -25, -19.5))    /* backrest */
+      && clear(low, box(-13, 13, 23, 36))             /* her shins, feet tucked */
+      && clear(high, box(-15.5, 15.5, -14, 8));       /* her body */
     return {chX, chZ, chYaw, fits};
   };
-  /* slide sideways from straight in front of the keyboard (or mirror), turning toward it as far as there is room */
+  /* every spot within reach of the keyboard (or mirror) and every turn toward it, nearest to straight-on first */
   let v = null;
-  const sides = pc ? [1] : [1, -1];
-  search: for (let off = 0; off <= 48; off += 1.5) for (const sd of sides) for (const R of [34, 31, 37, 28, 40]) for (const t of [1, .6, .3, 0]) {
-    const chX = pc ? T[0] + R : T[0] + sd * off, chZ = pc ? T[1] + off : T[1] + R;
-    const face = Math.atan2(T[0] - chX, T[1] - chZ);
-    let dy = face - home; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-    const r = test(chX, chZ, home + dy * t);
-    if (r.fits) { v = r; break search; }
-    if (!off) break;   /* straight on: turning changes nothing */
+  const ix = pc ? T[0] + 34 : T[0], iz = pc ? T[1] : T[1] + 30, cands = [];
+  for (let x = T[0] - 56; x <= T[0] + 56; x += 2) for (let z = T[1] - 56; z <= T[1] + 56; z += 2) {
+    const dist = Math.hypot(x - T[0], z - T[1]); if (dist < 26 || dist > 52) continue;
+    const face = Math.atan2(T[0] - x, T[1] - z);
+    for (let k = -4; k <= 4; k++) { const yaw = face + k * Math.PI / 24; cands.push([Math.hypot(x - ix, z - iz) + Math.abs(k) * 4, x, z, yaw]); }
+  }
+  cands.sort((p, q) => p[0] - q[0]);
+  for (const [, x, z, yaw] of cands) { const r = test(x, z, yaw); if (r.fits) { v = r; break; } }
+  /* nothing close fits: take the clear spot nearest to where she'd want to sit, still turned toward it */
+  if (!v) {
+    const ix = pc ? T[0] + 34 : T[0], iz = pc ? T[1] : T[1] + 30, spots = [];
+    for (let x = 0; x <= EW; x += 3) for (let z = 0; z <= FIX.RL; z += 3) spots.push([Math.hypot(x - ix, z - iz), x, z]);
+    spots.sort((a, b) => a[0] - b[0]);
+    for (const [, x, z] of spots) { const r = test(x, z, Math.atan2(T[0] - x, T[1] - z)); if (r.fits) { v = r; v.far = true; break; } }
   }
   chairMemo = {key, v: v || test(pc ? T[0] + 34 : T[0], pc ? T[1] : T[1] + 30, home)};
   return chairMemo.v;
 }
 /* Jireh's eye, sitting in the chair: what "Sit down" looks from */
-const J = {stand: 82, hip: 9, eye: 62.2, eyeZ: 8};
+const J = {stand: 82, hip: 9, eye: 62.2, eyeZ: 8, chin: 82 + 61 - 9.4 * 1.06};
 function eyeWorld(d) {
   const lx = 0, lz = -4 + J.eyeZ, c = Math.cos(d.chYaw), s = Math.sin(d.chYaw);
   return {x: d.chX + lx * c + lz * s, y: P.seatH + J.hip + J.eye, z: d.chZ - lx * s + lz * c};
@@ -294,6 +325,7 @@ const ctl = document.getElementById('ctl');
     if (c[0] === 'c') { chk.push(`<label class="chk"><input type="checkbox" id="c_${c[1]}"> ${c[2]}</label>`); continue; }
     flush();
     if (c[0] === 'h') h += `<div class="sec">${c[1]}</div>`;
+    else if (c[0] === 'b') h += `<div class="inline">${c[1].map(([v, t]) => `<button class="btn" type="button" data-arr="${v}">${t}</button>`).join('')}</div>`;
     else if (c[0] === 's') h += `<div class="inline"><label class="chk" for="c_${c[1]}">${c[2]} <select id="c_${c[1]}">${c[3].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>`;
     else h += `<div class="row" id="w_${c[1]}"><label for="c_${c[1]}">${c[2]}<output id="o_${c[1]}"></output></label><input type="range" id="c_${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`;
   }
@@ -306,6 +338,7 @@ function syncInputs() {
   const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, sLX: !P.sLOn, sRX: !P.sROn,
     shelfW: !P.sLOn && !P.sROn, shelfD: !P.sLOn && !P.sROn, shelfH: !P.sLOn && !P.sROn, tiers: !P.sLOn && !P.sROn, seatH: !P.chair};
   for (const c of CTL) {
+    if (c[0] === 'b' || c[0] === 'h') continue;
     const k = c[1], i = document.getElementById('c_' + k);
     if (c[0] === 'c') i.checked = P[k];
     else if (c[0] === 's') i.value = P[k];
@@ -325,6 +358,16 @@ for (const c of CTL) {
   if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; fit(k); update(); });
   if (c[0] === 's') document.getElementById('c_' + k).addEventListener('change', e => { const v = e.target.value; P[k] = isNaN(+v) ? v : +v; update(); if (pov) aimPOV(); });
 }
+/* one-tap arrangements of the mirror and both shelves along the north run */
+function arrange(kind) {
+  const N = FIX.N; P.sLOn = P.sROn = P.mirOn = true; fit('shelfW');
+  const sw = P.shelfW, mw = P.mirW, free = N - 2 * sw - mw;
+  if (kind === 'split') { P.sLX = 0; P.mirX = sw + free / 2; P.sRX = N - sw; }
+  if (kind === 'left') { P.sLX = 0; P.sRX = sw; P.mirX = 2 * sw + free / 2; }
+  if (kind === 'right') { P.mirX = free / 2; P.sLX = N - 2 * sw; P.sRX = N - sw; }
+  update(); if (pov) aimPOV();
+}
+document.querySelectorAll('[data-arr]').forEach(b => b.addEventListener('click', () => arrange(b.dataset.arr)));
 /* drag the mirror and shelves sideways in the plan or the north elevation */
 const SC = {};
 let queued = false;
@@ -396,7 +439,7 @@ function drawPlan() {
   o += el('polygon', {points: poly, fill: 'rgba(220,235,255,.06)', stroke: S.line, 'stroke-width': 2.2});
   /* legs and tower sit under the top: hidden lines */
   for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) o += rect(X(x), Y(z), 5 * s, 5 * s, {dash: '3 3', sw: 1});
-  if (P.tower) o += rect(X(d.tower.x), Y(d.tower.z), 20 * s, 45 * s, {dash: '5 4', sw: 1}) + txt(X(d.tower.x + 10), Y(d.tower.z + 26), 'tower');
+  if (d.tower) { const t = d.tower; o += rect(X(t.x), Y(t.z), t.w * s, t.d * s, {dash: '5 4', sw: 1}) + txt(X(t.x + t.w / 2), Y(P.towerAt === 'corner' ? t.z + 26 : t.z + t.d - 6), 'tower'); }
   /* shelves */
   for (const [k, on, lab] of [['sLX', P.sLOn, 'shelf 1'], ['sRX', P.sROn, 'shelf 2']]) if (on)
     o += `<g data-k="${k}">` + rect(X(P[k]), Y(1), P.shelfW * s, P.shelfD * s, {fill: 'rgba(127,216,255,.12)'}) + txt(X(P[k] + P.shelfW / 2), Y(1 + P.shelfD / 2), lab) + '</g>';
@@ -436,7 +479,7 @@ function drawPlan() {
   /* chair, seen from above */
   if (P.chair) {
     const pg = pts => el('polygon', {points: pts.map(([x, z]) => `${X(x)},${Y(z)}`).join(' '), fill: 'rgba(255,210,122,.08)', stroke: S.bulb, 'stroke-width': 1.2});
-    o += pg(chairPts(d, -23, 23, -21, 23)) + pg(chairPts(d, -21, 21, -26, -21));
+    o += pg(chairPts(d, -21, 21, -20, 22)) + pg(chairPts(d, -19, 19, -24.5, -19.5));
     o += txt(X(d.chX), Y(d.chZ), 'chair', {fill: 'var(--bulb)'});
   }
   o += txt(X(mX - 7), Y(d.zc + 21), 'monitor', {rot: true});
@@ -454,7 +497,7 @@ function drawPlan() {
 /* ---------- north wall elevation: x across, height up ---------- */
 function drawNorth() {
   const box = document.getElementById('north'), d = derive(), {N, H, T} = FIX;
-  const topY = Math.max(H + Math.max(P.mirH, P.shelfH) + 6, 168, P.winSill + P.winH + 6);
+  const topY = Math.max(H + Math.max(P.mirH, P.shelfH) + 6, d.post + 3, P.winSill + P.winH + 6);
   const f = frame(box, -36, d.bx + 46, -4, topY + 14, true), {X, Y, s} = f; SC.north = s;
   let o = hatch('hn');
   o += rect(X(-8), Y(0), (d.bx + 52) * s, 4 * s, {fill: 'url(#hn)', sw: 1});
@@ -469,7 +512,7 @@ function drawNorth() {
     } }
   o += rect(X(0), Y(H), N * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
   o += rect(X(0), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(N - 5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(P.A - 5), Y(H - T), 5 * s, (H - T) * s, {dash: '3 3', sw: 1});
-  if (P.tower) o += rect(X(d.tower.x), Y(45), 20 * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.x + 10), Y(22), 'tower');
+  if (d.tower) o += rect(X(d.tower.x), Y(45), d.tower.w * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.x + d.tower.w / 2), Y(22), 'tower');
   /* shelves */
   for (const [k, on] of [['sLX', P.sLOn], ['sRX', P.sROn]]) if (on) {
     const sx = P[k];
@@ -495,10 +538,10 @@ function drawNorth() {
   if (P.mirOn) o += dim(X(-18), Y(H), X(-18), Y(mT), f1(P.mirH), {ext: [[X(P.mirX), Y(mT), X(-21), Y(mT)]]});
   if (P.sLOn || P.sROn) o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(P.sLOn ? P.sLX : P.sRX), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
   /* bunk bed seen end-on, cut off with a break line */
-  o += rect(X(bx), Y(165), 6 * s, 165 * s, {fill: 'rgba(220,235,255,.1)'});
-  for (const [y0, y1, fill] of [[25, 37, 'none'], [37, 53, 'rgba(220,235,255,.16)'], [118, 130, 'none'], [130, 146, 'rgba(220,235,255,.16)'], [156, 162, 'none']])
+  o += rect(X(bx), Y(d.post), 6 * s, d.post * s, {fill: 'rgba(220,235,255,.1)'});
+  for (const [y0, y1, fill] of [[25, 37, 'none'], [37, 53, 'rgba(220,235,255,.16)'], [d.ub, d.ub + 12, 'none'], [d.ub + 12, d.ub + 28, 'rgba(220,235,255,.16)'], [d.ub + 38, d.ub + 44, 'none']])
     o += rect(X(bx + 6), Y(y1), (cut - bx - 6) * s, (y1 - y0) * s, {fill, sw: 1.3});
-  o += brk(X(cut), Y(-1), X(cut), Y(topY)) + txt(X(bx + 23), Y(88), 'bunk bed');
+  o += brk(X(cut), Y(-1), X(cut), Y(topY)) + txt(X(bx + 23), Y((53 + d.ub) / 2), 'bunk bed');
   /* Bingsu in profile, facing west */
   if (P.cat) {
     const cx = d.catX, hx = cx - 14, hy = H + 11.5;
@@ -520,7 +563,7 @@ function drawWest() {
   o += rect(X(L + 8), Y(0), (L + 30) * s, 4 * s, {fill: 'url(#hw)', sw: 1});
   o += rect(X(L), Y(H), L * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
   o += rect(X(5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(L), Y(H - T), 5 * s, (H - T) * s, {});
-  if (P.tower) o += rect(X(d.tower.z + 45), Y(45), 45 * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.z + 22.5), Y(22), 'tower (far end)');
+  if (d.tower) o += rect(X(d.tower.z + d.tower.d), Y(45), d.tower.d * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.z + d.tower.d / 2), Y(22), P.towerAt === 'corner' ? 'tower (far end)' : 'tower');
   /* shelf and mirror seen side-on at the north end */
   if (P.sLOn || P.sROn) {
     o += rect(X(1 + P.shelfD), Y(H + P.shelfH), P.shelfD * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
@@ -563,10 +606,10 @@ function drawParts() {
     ['60% keyboard', `${KB.W} × ${KB.D}`, `centre ${f1(P.kbX)} from the west wall, ${f1(P.kbZ)} from the north wall`],
     ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard, on a desk mat about ${f1(d.mat.x1 - d.mat.x0)} × ${f1(d.mat.z1 - d.mat.z0)}`],
     ['Cable hole', '6 round', `grommet ${f1(d.hz)} from the north wall, ${d.hx} from the west wall, for cords to drop behind the desk`],
-    ['Bunk bed', 'about 100 × 200 × 165', `${FIX.bedGap} to the right of the desk, against the east wall (twin size)`]
+    ['Bunk bed', `about 100 × 200 × ${f1(d.post)}`, `${FIX.bedGap} to the right of the desk, against the east wall (twin size); top mattress ${f1(P.topM)} from the floor` + (Math.abs(P.topM - J.chin + 7.62) < .6 ? ', 3 in below Jireh’s chin' : '')]
   );
-  if (P.tower) rows.push(['PC tower', 'about 20 × 45 × 45', 'on the floor under the east end of the north run, in the corner by the bunk bed']);
-  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high`, `armless with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'PC' : 'vanity'}` + (d.fits ? '' : '. There is no clear spot for it here: something is in the way')]);
+  if (d.tower) rows.push(['PC tower', 'about 20 × 45 × 45', P.towerAt === 'corner' ? 'on the floor under the east end of the north run, in the corner by the bunk bed' : 'on the floor under the south end of the west arm, against the west wall, front facing the room']);
+  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high, 42 × 42`, `compact, armless, with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'PC' : 'vanity'}` + (!d.fits ? '. There is no clear spot for it here: something is in the way' : d.far ? '. There is no room to sit right at it, so it stands at the nearest clear spot' : '')]);
   if (P.jireh) {
     const elbow = Math.round(P.seatH + 24), gap = H - elbow;
     rows.push(['Jireh', '155 tall (5′1″)', gap > 3
@@ -757,28 +800,29 @@ function build3D() {
     const pit = add(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .6, 24), new THREE.MeshBasicMaterial({color: 0x050508})));
     pit.position.set(d.hx, H + .12, d.hz); }
   /* PC tower in the corner under the north run, by the bed; its front faces the room */
-  if (P.tower) { box(20, 45, 45, d.tower.x, 0, d.tower.z, 'black');
+  if (d.tower) { box(20, 45, 45, d.tower.x, 0, d.tower.z, 'black');
     if (!bp) { box(.4, 2, .2, d.tower.x + 15, 41, d.tower.z + 45.05, new THREE.MeshBasicMaterial({color: 0xc5b4ef}), true); box(12, 30, .2, d.tower.x + 4, 6, d.tower.z + 45.05, new THREE.MeshStandardMaterial({color: 0x2a2c33, roughness: .3}), true); } }
   /* bunk bed, twin size, head against the north wall, long side against the east wall */
   { const bx = d.bx, BW = FIX.BW, BL = FIX.BL;
-    for (const [x, z] of [[bx, 0], [bx + BW - 6, 0], [bx, BL - 6], [bx + BW - 6, BL - 6]]) box(6, 165, 6, x, 0, z, 'bed');
-    for (const [y, blanket] of [[25, 'blanketL'], [118, 'blanketU']]) {
+    const ub = d.ub, post = d.post;
+    for (const [x, z] of [[bx, 0], [bx + BW - 6, 0], [bx, BL - 6], [bx + BW - 6, BL - 6]]) box(6, post, 6, x, 0, z, 'bed');
+    for (const [y, blanket] of [[25, 'blanketL'], [ub, 'blanketU']]) {
       box(4, 12, BL - 12, bx + 1, y, 6, 'bed'); box(4, 12, BL - 12, bx + BW - 5, y, 6, 'bed');
       box(BW - 12, 12, 4, bx + 6, y, 1, 'bed'); box(BW - 12, 12, 4, bx + 6, y, BL - 5, 'bed');
       box(BW - 12, 16, BL - 12, bx + 6, y + 6, 6, 'mattress');
       /* top bunk sleeps head to the north wall; bottom bunk sleeps the other way round */
-      const lower = y < 100;
+      const lower = y < 60;
       box(BW - 14, 2.5, BL - 70, bx + 7, y + 22, lower ? 6 : 64, blanket);
       box(46, 8, 28, bx + BW / 2 - 23, y + 22, lower ? BL - 38 : 10, 'pillow');
     }
-    box(BW - 12, 30, 3, bx + 6, 132, 1.5, 'bed');                    /* headboard on the top bunk */
+    box(BW - 12, 30, 3, bx + 6, ub + 14, 1.5, 'bed');                    /* headboard on the top bunk */
     /* ladder on the left (desk-side) long side, at the foot end next to the bottom bunk's pillow;
        the top bunk's guard rail on that side stops short of it */
-    box(4, 5, BL - 70, bx + 1, 154, 6, 'bed');                        /* guard rail, left side */
-    box(4, 5, BL - 12, bx + BW - 5, 154, 6, 'bed');                   /* guard rail, right side */
-    box(BW - 12, 5, 4, bx + 6, 154, BL - 5, 'bed');                   /* guard rail, foot end */
-    for (const z of [BL - 60, BL - 24]) box(3.5, 165, 3.5, bx - 4.5, 0, z, 'bed');
-    for (let y = 22; y < 160; y += 26) box(3, 3, 32.5, bx - 4.25, y, BL - 56.5, 'bed');
+    box(4, 5, BL - 70, bx + 1, ub + 36, 6, 'bed');                        /* guard rail, left side */
+    box(4, 5, BL - 12, bx + BW - 5, ub + 36, 6, 'bed');                   /* guard rail, right side */
+    box(BW - 12, 5, 4, bx + 6, ub + 36, BL - 5, 'bed');                   /* guard rail, foot end */
+    for (const z of [BL - 60, BL - 24]) box(3.5, post, 3.5, bx - 4.5, 0, z, 'bed');
+    for (let y = 22; y < post - 5; y += 26) box(3, 3, 32.5, bx - 4.25, y, BL - 56.5, 'bed');
   }
   /* Bingsu: grey, fluffy, loafing on the counter and watching the room */
   if (P.cat) {
@@ -810,12 +854,12 @@ function build3D() {
   if (P.chair) {
     tgt = holder(d.chX, d.chZ, d.chYaw); const sh = P.seatH;
     const put = (geo, k, x, y, z, ry = 0) => { const o = add(new THREE.Mesh(geo, mat(k))); o.position.set(x, y, z); o.rotation.y = ry; edges(geo, o); return o; };
-    for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5; put(new THREE.BoxGeometry(2.6, 2.2, 26), 'chairBase', Math.sin(a) * 13, 5, Math.cos(a) * 13, a); put(new THREE.SphereGeometry(2.3, 12, 8), 'chairBase', Math.sin(a) * 26, 2.3, Math.cos(a) * 26); }
+    for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5; put(new THREE.BoxGeometry(2.6, 2.2, 21), 'chairBase', Math.sin(a) * 10.5, 5, Math.cos(a) * 10.5, a); put(new THREE.SphereGeometry(2.2, 12, 8), 'chairBase', Math.sin(a) * 21, 2.2, Math.cos(a) * 21); }
     put(new THREE.CylinderGeometry(2.4, 2.4, sh - 10, 14), 'chairBase', 0, 5 + (sh - 10) / 2, 0);
     put(new THREE.BoxGeometry(30, 2, 30), 'chairBase', 0, sh - 6.5, 0);
-    put(new THREE.BoxGeometry(46, 6, 44), 'chair', 0, sh - 3, 1);
-    put(new THREE.BoxGeometry(5, 18, 2.5), 'chairBase', 0, sh + 4, -23);
-    put(new THREE.BoxGeometry(42, 21, 5), 'chair', 0, sh + 19.5, -23.5);
+    put(new THREE.BoxGeometry(42, 6, 42), 'chair', 0, sh - 3, 1);
+    put(new THREE.BoxGeometry(5, 18, 2.5), 'chairBase', 0, sh + 4, -21);
+    put(new THREE.BoxGeometry(38, 21, 5), 'chair', 0, sh + 19.5, -22);
     tgt = grp;
   }
 
