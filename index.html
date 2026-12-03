@@ -86,6 +86,11 @@ th{font:600 16px "Barlow Condensed",sans-serif;color:var(--soft)}
 td.n{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
 td.m{color:var(--soft)}
 .note{color:var(--soft);font-size:14px;padding:10px 12px;margin:0}
+.shr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center}
+.shr .lab{grid-column:1/-1;font:600 16px "Barlow Condensed",sans-serif;margin-bottom:-2px}
+.shr input,.shr textarea{width:100%;font:14px/1.4 Barlow,sans-serif;background:var(--deep);color:var(--ink);border:1.5px solid var(--line);padding:8px;resize:none}
+.shr textarea{height:76px;overflow-wrap:anywhere}
+#shMsg{color:var(--bulb);font:600 15px "Barlow Condensed",sans-serif;min-height:1.2em}
 svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--deep);stroke-width:4px}
 @media(max-width:600px){
   .pop,.pop.tall{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto!important;height:62vh!important;resize:none;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -113,7 +118,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 <nav class="dock" aria-label="Views and tools">
   <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button><button id="mPov" aria-pressed="false">Sit down</button>
   <span class="sep"></span>
-  <button data-open="p_adjust" aria-pressed="false">Adjust</button><button data-open="p_plan" aria-pressed="false">Plan</button><button data-open="p_north" aria-pressed="false">North wall</button><button data-open="p_west" aria-pressed="false">West wall</button><button data-open="p_parts" aria-pressed="false">Build sheet</button>
+  <button data-open="p_adjust" aria-pressed="false">Adjust</button><button data-open="p_plan" aria-pressed="false">Plan</button><button data-open="p_north" aria-pressed="false">North wall</button><button data-open="p_west" aria-pressed="false">West wall</button><button data-open="p_parts" aria-pressed="false">Build sheet</button><button data-open="p_share" aria-pressed="false">Share</button>
 </nav>
 
 <section class="sheet pop tall" id="p_adjust" hidden>
@@ -137,6 +142,19 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   <div class="body"><table><thead><tr><th>Part</th><th>Size</th><th>Notes</th></tr></thead><tbody id="parts"></tbody></table><p class="note" id="note"></p></div>
 </section>
 
+<section class="sheet pop tall" id="p_share" hidden>
+  <div class="cap">Share this design <div class="capr"><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="body"><div class="ctl">
+    <p class="note" style="padding:0">Everything set in Adjust travels in these links. Open one on any device to pick up the same design. This device also remembers the last design by itself.</p>
+    <div class="shr"><span class="lab">Link on claude.ai</span><input id="shA" readonly aria-label="claude.ai link"><button class="btn" type="button" data-copy="shA">Copy</button></div>
+    <div class="shr"><span class="lab">Link for the iPad (no sign-in)</span><input id="shB" readonly aria-label="iPad link"><button class="btn" type="button" data-copy="shB">Copy</button></div>
+    <div class="shr"><span class="lab">Design code (to paste or text)</span><textarea id="shC" readonly aria-label="Design code"></textarea><button class="btn" type="button" data-copy="shC">Copy</button></div>
+    <div class="sec">Open a design</div>
+    <div class="shr"><input id="shIn" placeholder="Paste a link or a code" aria-label="Link or code to open"><button class="btn" type="button" id="shLoad">Open</button></div>
+    <div id="shMsg" role="status"></div>
+  </div></div>
+</section>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
@@ -154,8 +172,8 @@ const RISER = {h: 12, d: 18};           /* the little shelf the mirror can stand
 const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   A: 49, deskCol: '#e4cfae', finish: 'matte', panel: true, panelUp: 0,
   drawers: 'none', drawerN: 3, drOpen: false,
-  mirOn: true, riser: false, glow: false, mirW: 50, mirH: 55, mirX: 21.99, bTop: 5, bSide: 5,
-  shelfN: 2, shelfW: 18, sw1: 30, sw2: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98, shelfStyle: 'cubby', led: false, ledCol: 'warm',
+  mirOn: true, riser: false, mirLight: 'bulbs', mirW: 50, mirH: 55, mirX: 21.99, bTop: 5, bSide: 5,
+  shelfN: 2, shelfW: 18, sw1: 30, sw2: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98, shelfStyle: 'cubby', curve: 'out', led: false, ledCol: 'warm',
   mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0,
   towerAt: 'arm', cat: true, topM: 125.4,
   ceil: 244, winX: 18, winW: 160, winSill: 88, winH: 105,
@@ -195,7 +213,8 @@ const CTL = [
   ['r', 'drawerN', 'Drawers in the stack', 2, 5, 1],
   ['c', 'drOpen', 'Drawers open (or tap one in 3D)'],
   ['h', 'Mirror'],
-  ['c', 'mirOn', 'Vanity mirror'], ['c', 'riser', 'Shelf under the mirror'], ['c', 'glow', 'Glow bar'], ['c', 'bulbsOn', 'Lights on'],
+  ['c', 'mirOn', 'Vanity mirror'], ['c', 'riser', 'Shelf under the mirror'], ['c', 'bulbsOn', 'Lights on'],
+  ['g', 'mirLight', 'Lights', [['bulbs', 'Bulbs'], ['glow', 'Glow bar all around']]],
   ['r', 'mirX', () => 'Mirror position, from the ' + endL(), 0, 94, .5],
   ['r', 'mirW', 'Mirror width', 35, 60, 1],
   ['r', 'mirH', 'Mirror height', 40, 75, 1],
@@ -204,6 +223,7 @@ const CTL = [
   ['h', 'Shelves'],
   ['g', 'shelfN', 'How many', [[0, 'None'], [1, 'One'], [2, 'Two']]],
   ['g', 'shelfStyle', 'Style', [['cubby', 'Cubby'], ['open', 'Open'], ['curved', 'Curved open']]],
+  ['g', 'curve', 'Curved side', [['out', 'Outside'], ['left', 'Left'], ['right', 'Right'], ['both', 'Both']]],
   ['c', 'led', 'LED strip glow'], ['s', 'ledCol', 'LED colour', [['warm', 'warm white'], ['cool', 'cool white'], ['pink', 'pink'], ['purple', 'purple'], ['blue', 'blue']]],
   ['b', [['split', 'Either side of the mirror'], ['left', 'Shelves left'], ['right', 'Shelves right']]],
   ['r', 'sLX', () => 'Shelf 1 position, from the ' + endL(), 0, 94, .5],
@@ -236,8 +256,8 @@ const CTL = [
 ];
 /* what lights up while a control is being adjusted */
 const HLP = {vanAt: 'vanity', setup: 'setup', deskCol: 'desk', finish: 'desk', panel: 'panel', panelUp: 'panel', cat: 'cat', A: 'arm', L: 'arm', towerAt: 'tower',
-  drawers: 'drawers', drawerN: 'drawers', drOpen: 'drawers', mirOn: 'mirror', riser: 'riser', glow: 'glow', bulbsOn: 'lights', mirX: 'mirror', mirW: 'mirror', mirH: 'mirror',
-  bTop: 'bulbs', bSide: 'bulbs', shelfN: 'shelves', shelfStyle: 'shelves', led: 'led', ledCol: 'led', arr: 'vanity', sLX: 'shelf1', sRX: 'shelf2',
+  drawers: 'drawers', drawerN: 'drawers', drOpen: 'drawers', mirOn: 'mirror', riser: 'riser', mirLight: 'lights', bulbsOn: 'lights', mirX: 'mirror', mirW: 'mirror', mirH: 'mirror',
+  bTop: 'bulbs', bSide: 'bulbs', shelfN: 'shelves', shelfStyle: 'shelves', curve: 'shelves', led: 'led', ledCol: 'led', arr: 'vanity', sLX: 'shelf1', sRX: 'shelf2',
   shelfW: 'shelves', shelfD: 'shelves', shelfH: 'shelves', tiers: 'shelves', mon: 'monitor', monY: 'monitor', monX: 'monitor', monZ: 'monitor',
   kbX: 'kb', kbZ: 'kb', msGap: 'mouse', msDX: 'mouse', chair: 'chair', chairAt: 'chair', seatH: 'chair', jireh: 'jireh', jPose: 'jireh',
   day: 'window', shade: 'window', winX: 'window', winW: 'window', winSill: 'window', winH: 'window', lamp: 'lamp', ceil: 'ceiling', topM: 'bed'};
@@ -319,33 +339,43 @@ function derive() {
   const mc = P.mirOn ? P.mirX + P.mirW / 2 : VL / 2;
   const shelves = [['sLX', 'shelf1', P.sLOn], ['sRX', 'shelf2', P.sROn]].filter(s => s[2]).map(([k, id]) => {
     const x = P[k], w = P.shelfW, exposed = vA ? !shut && x + w >= VL - 3 : x <= 3;
-    return {k, id, x, w, exposed, outer: exposed ? (vA ? 1 : -1) : (x + w / 2 < mc ? -1 : 1)};
+    const side = exposed ? (vA ? 1 : -1) : 0, outer = side || (x + w / 2 < mc ? -1 : 1);
+    /* curved shelves: the rounded front corner is on the outside (away from the mirror), the left, the right, or both */
+    const cL = P.curve === 'left' || P.curve === 'both' || (P.curve === 'out' && outer < 0), cR = P.curve === 'right' || P.curve === 'both' || (P.curve === 'out' && outer > 0);
+    return {k, id, x, w, exposed, side, cL, cR, r: Math.min(P.shelfD - .5, w * (cL && cR ? .48 : .6))};
   });
-  /* drawers: a slim one under the counter, centred under the mirror; a stack under the open end of the vanity */
-  const drs = [];
-  let stack = null, stackW = null;
+  /* drawers: only under the stretch of the vanity whose front edge is open (never buried in the corner of the L),
+     with their fronts flush with that edge. A stack goes at the open end, a slim drawer under the mirror */
+  const drs = [], oLo = vA ? P.A : 0, oHi = vA ? VL : L - D;
+  const eLo = vA ? .5 : 5.5, eHi = vA ? (P.panel ? 2.5 : 5.5) : .5;   /* clear of the legs */
+  let stack = null, stackW = null, noStack = '';
   if (P.drawers === 'stack' || P.drawers === 'both') {
-    const w = 40, dep = Math.min(45, VD - 4), e = vA && P.panel ? 2.5 : 5.5, v0 = VD - 1 - dep;
-    let u0 = vA ? VL - e - w : e;
+    const dep = Math.min(45, VD - 2), v0 = VD - dep;
+    let lo = oLo + eLo, hi = oHi - eHi, blocked = false;
     const tw = towerBox(L);
     if (tw) {
       const [a, b] = vA ? [tw.x, tw.x + tw.w] : [L - tw.z - tw.d, L - tw.z], [va, vb] = vA ? [tw.z, tw.z + tw.d] : [tw.x, tw.x + tw.w];
-      if (va < v0 + dep && vb > v0 && u0 < b && u0 + w > a) u0 = vA ? a - 1 - w : b + 1;
+      if (va < VD && vb > v0 && a < hi && b > lo) { blocked = true; if (a - lo >= hi - b) hi = a - 1; else lo = b + 1; }
     }
-    stack = {u0, w, v0, dep};
-    const n = P.drawerN, fh = (H - T - 3) / n;
-    for (let i = 0; i < n; i++) drs.push({id: 'k' + i, kind: 'stack', u0: u0 + 1.8, w: w - 3.6, y0: 2 + i * fh, h: fh - .6, v0: v0 + 1, dep: dep - 1});
-    const [p, q] = [TV(u0, v0), TV(u0 + w, v0 + dep)];
-    stackW = [Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[1], q[1])];
+    const w = Math.min(40, hi - lo);
+    if (w < 25) noStack = blocked ? 'the PC tower takes the open front of the vanity, so there is no room for it' : 'the open front of the vanity is too short for it';
+    else {
+      const u0 = vA ? hi - w : lo;
+      stack = {u0, w, v0, dep};
+      const n = P.drawerN, fh = (H - T - 3) / n;
+      for (let i = 0; i < n; i++) drs.push({id: 'k' + i, kind: 'stack', u0: u0 + 1.8, w: w - 3.6, y0: 2 + i * fh, h: fh - .6, v0: v0 + 1, dep: dep - 1});
+      const [p, q] = [TV(u0, v0), TV(u0 + w, v0 + dep)];
+      stackW = [Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[1], q[1])];
+    }
   }
   if (P.drawers === 'slim' || P.drawers === 'both') {
-    const w = cl(P.mirOn ? P.mirW : 50, 30, 60);
-    let u0 = cl(mc - w / 2, 6, VL - 6 - w);
-    if (stack && u0 < stack.u0 + stack.w && u0 + w > stack.u0) u0 = vA ? stack.u0 - w - 1 : stack.u0 + stack.w + 1;
-    drs.push({id: 's0', kind: 'slim', u0, w, y0: H - T - 11, h: 10, v0: VD - 41, dep: 40});
+    let lo = oLo + eLo, hi = oHi - eHi;
+    if (stack) { if (vA) hi = Math.min(hi, stack.u0 - 1); else lo = Math.max(lo, stack.u0 + stack.w + 1); }
+    const w = Math.min(cl(P.mirOn ? P.mirW : 50, 30, 60), hi - lo);
+    if (w >= 20) drs.push({id: 's0', kind: 'slim', u0: cl(mc - w / 2, lo, hi - w), w, y0: H - T - 11, h: 10, v0: VD - 40, dep: 40});
   }
   const cat = {u: vA ? VL - 16 : 16, v: P.shelfD + 14};
-  const topN = P.bTop, sideN = P.bSide;
+  const glow = P.mirOn && P.mirLight === 'glow', topN = glow ? 0 : P.bTop, sideN = glow ? 0 : P.bSide;
   const kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
   const msX = P.kbX + P.msDX, msZ = P.kbZ - kw / 2 - P.msGap - half;
   /* desk mat under the keyboard and mouse */
@@ -353,7 +383,7 @@ function derive() {
   const ctx = {L, TV, TP, VL, VD, nV: vA ? [0, 1] : [1, 0], nP: vA ? [1, 0] : [0, 1], stackW};
   const {chX, chZ, chYaw, fits, far} = placeChair(ctx);
   const sit = P.chair && P.jPose === 'sit';
-  return {vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, kw,
+  return {vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, noStack, glow, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, kw,
     chX, chZ, chYaw, fits, far, sit, tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(L), ub: P.topM - 22, post: P.topM + 25};
 }
 /* Where the chair goes: facing the keyboard (or the mirror), as close to square-on as the room allows.
@@ -450,7 +480,7 @@ function syncInputs() {
     shelfW: P.shelfN === 1 ? 45 : 25, bTop: Math.floor((P.mirW - 10) / 4.4) + 1, bSide: Math.floor((P.mirH - 14) / 4.4) + 1,
     winX: FIX.EW - 40, winSill: P.ceil - 45, winH: P.ceil - P.winSill - 5, winW: FIX.EW};
   const mn = {kbZ: kw / 2 + 8};
-  const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, bTop: !P.mirOn, bSide: !P.mirOn, riser: !P.mirOn, glow: !P.mirOn, bulbsOn: !P.mirOn,
+  const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, bTop: !P.mirOn || P.mirLight === 'glow', bSide: !P.mirOn || P.mirLight === 'glow', riser: !P.mirOn, mirLight: !P.mirOn, bulbsOn: !P.mirOn, curve: noSh || P.shelfStyle !== 'curved',
     sLX: !P.sLOn, sRX: !P.sROn, shelfW: noSh, shelfD: noSh, shelfH: noSh, tiers: noSh, shelfStyle: noSh, led: noSh, ledCol: noSh || !P.led,
     seatH: !P.chair, chairAt: !P.chair, jPose: !P.chair || !P.jireh, L: P.vanAt !== 'left', panelUp: !P.panel,
     mon: P.setup !== 'pc', monY: P.setup !== 'pc', monX: P.setup !== 'pc', monZ: P.setup !== 'pc', drawerN: !stack, drOpen: P.drawers === 'none'};
@@ -595,12 +625,12 @@ function chairPts(d, x0, x1, z0, z1) {
   const c = Math.cos(d.chYaw), s = Math.sin(d.chYaw);
   return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [d.chX + x * c + z * s, d.chZ - x * s + z * c]);
 }
-/* outline of a curved shelf board: the front corner on its outer side is rounded */
+/* outline of a curved shelf board: its chosen front corners are rounded */
 function curvePts(sh, z0, sd) {
-  const x0 = sh.x, x1 = sh.x + sh.w, z1 = z0 + sd, r = Math.min(sd - .5, sh.w * .6), pts = [];
+  const x0 = sh.x, x1 = sh.x + sh.w, z1 = z0 + sd, r = sh.r, pts = [[x0, z0], [x1, z0]];
   const arc = (cx, cz, a0, a1) => { for (let i = 0; i <= 10; i++) { const a = a0 + (a1 - a0) * i / 10; pts.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); } };
-  if (sh.outer > 0) { pts.push([x0, z0], [x1, z0]); arc(x1 - r, z1 - r, 0, Math.PI / 2); pts.push([x0, z1]); }
-  else { pts.push([x0, z0], [x1, z0], [x1, z1]); arc(x0 + r, z1 - r, Math.PI / 2, Math.PI); }
+  if (sh.cR) arc(x1 - r, z1 - r, 0, Math.PI / 2); else pts.push([x1, z1]);
+  if (sh.cL) arc(x0 + r, z1 - r, Math.PI / 2, Math.PI); else pts.push([x0, z1]);
   return pts;
 }
 
@@ -647,7 +677,7 @@ function drawPlan() {
     o += `<g data-k="mirX" data-p="mirror">${VG}` + rect(mx, 0, P.mirW, 12, {fill: 'rgba(255,255,255,.01)', stroke: 'none'});
     if (P.riser) o += rect(mx, 0, P.mirW, RISER.d, {dash: '4 3', sw: 1, fill: 'rgba(220,235,255,.05)'});
     o += rect(mx, 0, P.mirW, 5.5, {fill: 'rgba(220,235,255,.25)', sw: 2});
-    if (P.glow) o += rect(mx + 2, 1.4, P.mirW - 4, 3.2, {fill: S.bulb, stroke: 'none'});
+    if (d.glow) o += rect(mx + 1.2, 4.5, P.mirW - 2.4, 1, {fill: S.bulb, stroke: 'none'});
     for (const bx of topBulbs(d)) o += circ(bx, 7.5, Math.max(2 * r1, 2.2), {fill: S.bulb});
     o += '</g>' + lab(d.TV, mx + P.mirW / 2, P.riser ? 22 : 16, 'mirror') + '</g>';
   }
@@ -712,7 +742,7 @@ const sideBulbs = (d, base) => d.sideN === 1 ? [base + P.mirH / 2] : Array.from(
 function drawElev(id) {
   const box = document.getElementById(id), d = derive(), {N, H, T} = FIX, L = d.L, isN = id === 'north';
   const len = isN ? N : L, vHere = isN === d.vA, rz = d.rz, Hm = H + rz;
-  const vTop = Math.max(P.mirOn ? rz + P.mirH + (P.glow ? 3 : 0) : 0, P.shelfN ? P.shelfH : 0, isN && P.panel ? P.panelUp : 0);
+  const vTop = Math.max(P.mirOn ? rz + P.mirH : 0, P.shelfN ? P.shelfH : 0, isN && P.panel ? P.panelUp : 0);
   const pTop = Math.max(P.setup === 'pc' ? P.monY + d.monH : P.setup === 'laptop' ? 24 : 40, isN && P.panel ? P.panelUp : 0);
   const topY = Math.max(H + (vHere ? vTop : pTop) + 6, isN ? Math.max(d.post + 3, P.winSill + P.winH + 6) : 0);
   const x1 = isN ? d.bx + 46 : len + 22;
@@ -762,7 +792,7 @@ function drawElev(id) {
       o += `<g data-k="mirX" data-p="mirror">`;
       if (P.riser) o += rect(X(P.mirX), Y(Hm), P.mirW * s, 1.5 * s, {fill: 'var(--deep)'}) + rect(X(P.mirX), Y(Hm), 1.5 * s, rz * s) + rect(X(P.mirX + P.mirW - 1.5), Y(Hm), 1.5 * s, rz * s);
       o += rect(X(P.mirX), Y(mT), P.mirW * s, P.mirH * s, {sw: 2, fill: 'var(--deep)'}) + rect(X(P.mirX + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
-      if (P.glow) o += rect(X(P.mirX + 2), Y(mT + 2.4), (P.mirW - 4) * s, 2.4 * s, {fill: S.bulb, stroke: 'none'});
+      if (d.glow) o += rect(X(P.mirX + 2), Y(mT - 2), (P.mirW - 4) * s, (P.mirH - 4) * s, {stroke: S.bulb, sw: 3.5});
       const r = Math.max(2, 2.1 * s);
       for (const x of topBulbs(d)) o += circ(X(x), Y(mT - 2), r, {fill: S.bulb});
       for (const y of sideBulbs(d, Hm)) o += circ(X(P.mirX + 2), Y(y), r, {fill: S.bulb}) + circ(X(P.mirX + P.mirW - 2), Y(y), r, {fill: S.bulb});
@@ -837,16 +867,18 @@ function drawParts() {
     ['Finish', `${col}, ${P.finish === 'gloss' ? 'glossy' : 'matte'}`, P.finish === 'gloss' ? 'high-gloss lacquer or gloss laminate on the tops, panel and drawer fronts' : 'matte laminate or satin paint on the tops, panel and drawer fronts']
   ];
   if (P.panel) rows.push(['Bed-side panel', `2 × ${D} × ${f1(H + P.panelUp)}`, `solid wood (or the desk finish) closing the east end of the north run, in place of its two legs` + (P.panelUp ? `; rises ${f1(P.panelUp)} above the desk between it and the bunk bed` : '')]);
-  if (P.mirOn) rows.push(['Vanity mirror', `${P.mirW} × ${P.mirH}`, (d.bulbs ? `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side)` : 'no bulbs') + (P.glow ? ', LED glow bar along the top' : '') + `; left edge ${f1(P.mirX)} from the ${endL()}` + (vA ? '' : ' of the west arm')]);
+  if (P.mirOn) rows.push(['Vanity mirror', `${P.mirW} × ${P.mirH}`, (d.glow ? 'LED glow bar all the way round the frame, in place of bulbs' : d.bulbs ? `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side)` : 'no bulbs') + `; left edge ${f1(P.mirX)} from the ${endL()}` + (vA ? '' : ' of the west arm')]);
   if (P.mirOn && P.riser) rows.push(['Shelf under the mirror', `${P.mirW} × ${RISER.d} × ${RISER.h}`, 'open-fronted riser the mirror stands on, with room for brushes and palettes underneath']);
   if (P.shelfN) {
-    const st = {cubby: 'enclosed cubbies', open: 'open shelves', curved: 'curved open shelves, the outer front corner rounded'}[P.shelfStyle];
+    const st = {cubby: 'enclosed cubbies', open: 'open shelves', curved: `curved open shelves, rounded on the ${{out: 'outside front corner', left: 'left front corner', right: 'right front corner', both: 'both front corners'}[P.curve]}`}[P.shelfStyle];
     const ex = d.shelves.filter(s => s.exposed).length && P.shelfStyle !== 'cubby' ? `; the one at the open end of the desk is walled in like a cubby so nothing falls off` : '';
     rows.push([P.shelfN === 2 ? 'Side shelves (2)' : 'Side shelf', `${f1(P.shelfW)} × ${P.shelfD} × ${P.shelfH}`, `${st}, ${P.tiers} tiers about ${f1(d.tierGap)} apart${ex}; ` + d.shelves.map(s => `${s.id === 'shelf1' ? 'shelf 1' : 'shelf 2'} at ${f1(s.x)}`).join(', ') + ` from the ${endL()}`]);
     if (P.led) rows.push(['LED strips', `${f1(P.shelfW - 3)} long × ${P.tiers * P.shelfN}`, `${P.ledCol === 'warm' ? 'warm white' : P.ledCol === 'cool' ? 'cool white' : P.ledCol} adhesive strip under the front edge of each tier`]);
   }
+  if (d.noStack) rows.push(['Drawer stack', 'no room', d.noStack]);
   if (d.stack) rows.push(['Drawer stack', `${d.stack.w} × ${f1(d.stack.dep)} × ${H - FIX.T}`, `${P.drawerN} drawers under the ${vA ? 'east end of the north run' : 'south end of the west arm'}, ${f1(d.stack.u0)} from the ${endL()}`]);
-  if (d.drs.some(q => q.kind === 'slim')) { const q = d.drs.find(q => q.kind === 'slim'); rows.push(['Slim drawer', `${f1(q.w)} × 40 × 10`, 'hangs under the vanity counter, centred under the mirror, for makeup']); }
+  if ((P.drawers === 'slim' || P.drawers === 'both') && !d.drs.some(q => q.kind === 'slim')) rows.push(['Slim drawer', 'no room', 'the open front of the vanity has no room left for it' + (d.stack ? ' beside the drawer stack' : '')]);
+  if (d.drs.some(q => q.kind === 'slim')) { const q = d.drs.find(q => q.kind === 'slim'); rows.push(['Slim drawer', `${f1(q.w)} × 40 × 10`, 'hangs under the open front of the vanity counter, under the mirror, front flush with the desk edge, for makeup']); }
   if (P.setup === 'pc') rows.push(
     ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} ${pcFrom()}`],
     ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp'],
@@ -1040,14 +1072,18 @@ function build3D() {
   for (const sh of d.shelves) {
     part = sh.id;
     const sx = sh.x, sw = sh.w, sd = P.shelfD, z0 = 1, gap = d.tierGap, st = P.shelfStyle;
-    const sides = st === 'cubby' || (st === 'open' && sh.exposed), r = st === 'curved' ? Math.min(sd - .5, sw * .6) : 0;
+    const sides = st === 'cubby' || (st === 'open' && sh.exposed), r = st === 'curved' ? sh.r : 0;
+    const cL = st === 'curved' && sh.cL, cR = st === 'curved' && sh.cR;
     box(sw, P.shelfH, .6, sx, H, .4, 'shelf', true);
     if (sides) { box(1.5, P.shelfH, sd, sx, H, z0, 'shelf'); box(1.5, P.shelfH, sd, sx + sw - 1.5, H, z0, 'shelf'); }
-    if (st === 'curved' && sh.exposed) {   /* the open end gets a curved wall that follows the rounded corner */
-      const o = sh.outer, g = new THREE.CylinderGeometry(r, r, P.shelfH, 18, 1, true, o > 0 ? 0 : 1.5 * Math.PI, Math.PI / 2);
-      const m = add(new THREE.Mesh(g, bp ? mat('shelf') : reg(new THREE.MeshStandardMaterial({color: COL.shelf, roughness: .7, side: THREE.DoubleSide}))));
-      m.position.set(o > 0 ? sx + sw - r : sx + r, H + P.shelfH / 2, z0 + sd - r); edges(g, m);
-      box(1.5, P.shelfH, sd - r, o > 0 ? sx + sw - 1.5 : sx, H, z0, 'shelf');
+    if (st === 'curved' && sh.exposed) {   /* the open end gets a wall: curved if that corner is rounded, flat if not */
+      const o = sh.side;
+      if (o > 0 ? cR : cL) {
+        const g = new THREE.CylinderGeometry(r, r, P.shelfH, 18, 1, true, o > 0 ? 0 : 1.5 * Math.PI, Math.PI / 2);
+        const m = add(new THREE.Mesh(g, bp ? mat('shelf') : reg(new THREE.MeshStandardMaterial({color: COL.shelf, roughness: .7, side: THREE.DoubleSide}))));
+        m.position.set(o > 0 ? sx + sw - r : sx + r, H + P.shelfH / 2, z0 + sd - r); edges(g, m);
+        box(1.5, P.shelfH, sd - r, o > 0 ? sx + sw - 1.5 : sx, H, z0, 'shelf');
+      } else box(1.5, P.shelfH, sd, o > 0 ? sx + sw - 1.5 : sx, H, z0, 'shelf');
     }
     for (let i = 0; i <= P.tiers; i++) {
       const y = H + i * gap;
@@ -1060,13 +1096,13 @@ function build3D() {
     }
     if (P.led) {   /* LED strip under the front edge of every tier */
       part = 'led';
-      const lm = bp ? basic(0xffd27a) : basic(ledHex), a = sx + (sides ? 1.5 : 0) + (st === 'curved' && sh.outer < 0 ? r : 0), b = sx + sw - (sides ? 1.5 : 0) - (st === 'curved' && sh.outer > 0 ? r : 0);
+      const lm = bp ? basic(0xffd27a) : basic(ledHex), a = sx + (sides ? 1.5 : 0) + (cL ? r : 0), b = sx + sw - (sides ? 1.5 : 0) - (cR ? r : 0);
       for (let i = 1; i <= P.tiers; i++) box(b - a, .5, .9, a, H + i * gap - .5, z0 + sd - 2, lm, true);
       part = sh.id;
     }
     if (!bp) { /* a few bottles on each tier */
       const rnd = rng(Math.round(sx * 97) + 7), cut = st === 'curved' ? r * .7 : 0;
-      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3 + (sh.outer < 0 ? cut : 0); x < sx + sw - 4 - (sh.outer > 0 ? cut : 0); x += 3 + rnd() * 2.5) {
+      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3 + (cL ? cut : 0); x < sx + sw - 4 - (cR ? cut : 0); x += 3 + rnd() * 2.5) {
         const h = 4 + rnd() * Math.min(9, gap - 4), c = new THREE.Color().setHSL(rnd(), .55, .6);
         const m = add(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, h, 10), reg(new THREE.MeshStandardMaterial({color: c, roughness: .4}))));
         m.position.set(x + 1, H + i * gap + 1.5 + h / 2, 1 + sd / 2 + (rnd() - .5) * 3);
@@ -1091,7 +1127,12 @@ function build3D() {
     const bulb = (x, y) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat)); m.position.set(x, y, 5.6); };
     for (const x of topBulbs(d)) bulb(x, Hm + P.mirH - 2);
     for (const y of sideBulbs(d, Hm)) { bulb(mx + 2, y); bulb(mx + P.mirW - 2, y); }
-    if (P.glow) { part = 'glow'; box(P.mirW - 4, 2.4, 3.2, mx + 2, Hm + P.mirH, 1.4, bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : mat('frame')); }
+    if (d.glow) {   /* LED glow bar all the way round the frame, in place of the bulbs */
+      part = 'glow';
+      const gm = bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : reg(new THREE.MeshStandardMaterial({color: 0xf1ede6, roughness: .4})), t = 1.6, i = 1.2, W2 = P.mirW, H2 = P.mirH;
+      box(W2 - 2 * i, t, 1, mx + i, Hm + H2 - i - t, 4.5, gm, true); box(W2 - 2 * i, t, 1, mx + i, Hm + i, 4.5, gm, true);
+      box(t, H2 - 2 * i - 2 * t, 1, mx + i, Hm + i + t, 4.5, gm, true); box(t, H2 - 2 * i - 2 * t, 1, mx + W2 - i - t, Hm + i + t, 4.5, gm, true);
+    }
   }
   /* drawers: tap one to pull it out */
   if (d.drs.length) {
@@ -1350,8 +1391,7 @@ function build3D() {
   else if (!shut) { const moon = new THREE.DirectionalLight(0x7f95d6, .14); moon.position.set(win.x, wt + 200, -260); scene.add(moon); }
   if (P.lamp) { hemi.intensity += day ? .06 : .2; const pl = new THREE.PointLight(0xffe6c4, day ? .35 : .6, 600); pl.position.set(EW / 2, CH - 14, 105); scene.add(pl); }
   const pt = (c, i, r, p) => { const l = new THREE.PointLight(c, i, r); l.position.copy(p); scene.add(l); };
-  if (lit && (d.bulbs || P.glow)) for (const x of [mx + 4, mx + P.mirW - 4]) pt(0xffe2a8, (day ? .45 : .8) * (d.bulbs ? 1 : .7), 150, wv(x, Hm + P.mirH * .6, 14));
-  if (lit && P.glow) pt(0xfff1da, day ? .2 : .45, 110, wv(mx + P.mirW / 2, Hm + P.mirH + 3, 12));
+  if (lit && (d.bulbs || d.glow)) for (const x of [mx + 4, mx + P.mirW - 4]) pt(d.glow ? 0xfff0dc : 0xffe2a8, day ? .45 : .8, 150, wv(x, Hm + P.mirH * .6, 14));
   if (P.led) for (const sh of d.shelves) pt(ledHex, day ? .3 : .7, 75, wv(sh.x + sh.w / 2, H + P.shelfH * .55, P.shelfD + 7));
   if (P.setup === 'pc') pt(0xc9b8ff, day ? .1 : .4, 110, wp(P.monX + 14, y0 + d.monH / 2, d.zc));
   else if (P.setup === 'laptop') pt(0xc9b8ff, day ? .06 : .25, 70, wp(P.kbX + 4, H + 14, P.kbZ));
@@ -1454,14 +1494,15 @@ const HOME = {  /* where each window first appears */
   p_plan: () => ({left: innerWidth - 480, top: 96}),
   p_north: () => ({left: innerWidth - 480, top: Math.max(96, innerHeight - 520)}),
   p_west: () => ({left: 500, top: Math.max(96, innerHeight - 520)}),
-  p_parts: () => ({left: Math.max(20, innerWidth / 2 - 280), top: 96})
+  p_parts: () => ({left: Math.max(20, innerWidth / 2 - 280), top: 96}),
+  p_share: () => ({left: Math.max(20, innerWidth / 2 - 230), top: 120})
 };
 const front = w => { w.style.zIndex = ++zTop; };
 function showPop(id, on) {
   const w = document.getElementById(id), b = document.querySelector(`[data-open="${id}"]`);
   if (on && !w.dataset.placed) { const h = HOME[id](); w.style.left = Math.max(12, h.left) + 'px'; w.style.top = h.top + 'px'; w.dataset.placed = 1; }
   w.hidden = !on; b.setAttribute('aria-pressed', on);
-  if (on) front(w); else if (maxed === w) toggleMax(w);
+  if (on) { front(w); if (id === 'p_share') shareRefresh(); } else if (maxed === w) toggleMax(w);
 }
 document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { const w = document.getElementById(b.dataset.open); showPop(b.dataset.open, w.hidden); }));
 document.querySelectorAll('.pop').forEach(w => {
@@ -1490,8 +1531,65 @@ addEventListener('keydown', e => {
   if (open) showPop(open.id, false);
 });
 
+/* ---------- share: the whole design travels as a short code, in a link or on its own ---------- */
+const B32 = 'abcdefghijklmnopqrstuvwxyz234567', STORE = 'jireh-vanity-design';
+const LINKS = {shA: 'https://claude.ai/artifact/33viEcMGaHd2uG8BAhMgy4', shB: 'https://neoutinn.github.io/jireh-vanity-view/'};
+function enc(str) {
+  let v = 0, bits = 0, o = '';
+  for (const x of new TextEncoder().encode(str)) { v = (v << 8) | x; bits += 8; while (bits >= 5) { o += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= (1 << bits) - 1; }
+  return bits ? o + B32[(v << (5 - bits)) & 31] : o;
+}
+function dec(str) {
+  let v = 0, bits = 0; const out = [];
+  for (const c of str) { const i = B32.indexOf(c); if (i < 0) throw new Error('bad'); v = (v << 5) | i; bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 255); bits -= 8; v &= (1 << bits) - 1; } }
+  return new TextDecoder().decode(new Uint8Array(out));
+}
+/* only what differs from the starting design goes in the code */
+function designCode() { const o = {}; for (const k in DEF) if (P[k] !== DEF[k]) o[k] = P[k]; return 'd-' + enc(JSON.stringify(o)); }
+/* a code from anywhere is checked key by key: only known settings, of the right kind, with allowed values */
+const ENUM = {}; for (const c of CTL) if (c[0] === 's' || c[0] === 'g') ENUM[c[1]] = c[3].map(o => String(o[0]));
+function readCode(str) {
+  const m = /d-([a-z2-7]+)/.exec(String(str || '')); if (!m) return null;
+  let o; try { o = JSON.parse(dec(m[1])); } catch (_) { return null; }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const out = {};
+  for (const k in DEF) if (Object.prototype.hasOwnProperty.call(o, k)) {
+    const v = o[k], t = typeof DEF[k];
+    if (ENUM[k]) { if (ENUM[k].includes(String(v))) out[k] = t === 'number' ? +v : String(v); }
+    else if (k === 'deskCol') { if (/^#[0-9a-fA-F]{6}$/.test(v)) out[k] = v.toLowerCase(); }
+    else if (t === 'number' ? typeof v === 'number' && Number.isFinite(v) : typeof v === t) out[k] = v;
+  }
+  return out;
+}
+function loadDesign(o) { P = {...DEF, ...o}; flip.clear(); fit(); update(); after(); }
+function shareRefresh() {
+  if (document.getElementById('p_share').hidden) return;
+  const c = designCode();
+  for (const id in LINKS) document.getElementById(id).value = LINKS[id] + '#' + c;
+  document.getElementById('shC').value = c;
+}
+function remember() { try { localStorage.setItem(STORE, designCode()); } catch (_) {} }
+const shMsg = document.getElementById('shMsg');
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const f = document.getElementById(b.dataset.copy); f.focus(); f.select();
+  try { await navigator.clipboard.writeText(f.value); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Selected'; shMsg.textContent = 'Copy it from the box (it is selected).'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+}));
+document.getElementById('shLoad').addEventListener('click', () => {
+  const o = readCode(document.getElementById('shIn').value.trim());
+  if (!o) { shMsg.textContent = 'That doesn’t look like a design link or code.'; return; }
+  loadDesign(o); shMsg.textContent = 'Opened. Everything in Adjust now matches that design.';
+});
+document.getElementById('shIn').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('shLoad').click(); });
+addEventListener('hashchange', () => { const o = readCode(location.hash); if (o) loadDesign(o); });
+{ /* start from a design in the link, or else the last one on this device */
+  let o = readCode(location.hash);
+  if (!o) try { o = readCode(localStorage.getItem(STORE)); } catch (_) {}
+  if (o) P = {...DEF, ...o};
+}
+
 const drawNorth = () => drawElev('north'), drawWest = () => drawElev('west');
-function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); document.getElementById('hint').textContent = HINT(); }
+function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); document.getElementById('hint').textContent = HINT(); remember(); shareRefresh(); }
 const ro = new ResizeObserver(() => { drawPlan(); drawNorth(); drawWest(); size3(); });
 for (const id of ['plan', 'north', 'west', 'threeBox']) ro.observe(document.getElementById(id));
 if (ok3) { resetView(); size3(); }
