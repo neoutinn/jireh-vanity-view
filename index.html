@@ -16,7 +16,7 @@
 /* VOICE everyday: a drafting-table blueprint for a room project
    IDEA the finished room first: the rendered 3D desk fills the screen, and the drafting sheets (plan, elevations, controls, cut list) pop out over it like loose blueprint pages
    PICTURE the full-screen 3D model; plan and elevations as floating blueprint sheets, all driven by the same dimensions
-   COLOUR blueprint blue sheets, white linework, cyan dimension lines, warm bulb yellow as the one accent
+   COLOUR blueprint blue sheets, white linework, cyan dimension lines, warm bulb yellow as the one accent (also the highlight for whatever is being adjusted)
    TYPE Barlow Condensed (drafting labels, titles) + Barlow (text)
    LAYOUT 3D model full-bleed; title top-left; dock of buttons along the bottom; panels float and drag on a laptop, slide up as sheets on a phone */
 :root{color-scheme:dark;--bg:#0b3a75;--deep:#082d5c;--ink:#eef6ff;--soft:#a9c8ec;--line:#dcebff;--dim:#7fd8ff;--bulb:#ffd27a;--grid:rgba(160,205,255,.13)}
@@ -37,9 +37,10 @@ h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spa
   background:rgba(8,45,92,.92);border:1.5px solid var(--line);padding:6px;max-width:calc(100vw - 24px);overflow-x:auto;backdrop-filter:blur(6px)}
 .dock .sep{width:1.5px;align-self:stretch;background:rgba(220,235,255,.35);margin:0 4px}
 .dock button,.btn{font:600 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);padding:8px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
-.dock button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.dock button[aria-pressed=true],.segb .btn[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 .dock #mPov[aria-pressed=true]{background:var(--bulb);border-color:var(--bulb)}
 .dock button:hover,.btn:hover{border-color:var(--bulb)}
+.btn:disabled{opacity:.35;cursor:default}
 .sheet{background:var(--deep);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1.5px solid var(--line)}
 .pop{position:fixed;z-index:30;display:flex;flex-direction:column;width:min(460px,calc(100vw - 24px));height:min(420px,calc(100vh - 160px));resize:both;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .pop.tall{height:min(640px,calc(100vh - 160px))}
@@ -50,26 +51,35 @@ h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spa
 .cap .btn{min-height:32px;padding:6px 10px;font-size:14px;cursor:pointer}
 .x{font-size:18px!important;padding:4px 10px!important}
 .body{flex:1;min-height:0;overflow:auto}
-.fig{position:relative;flex:1;min-height:0}
+.fig{position:relative;flex:1;min-height:0;touch-action:none}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig svg *{vector-effect:non-scaling-stroke}
 .sheet.max{inset:0!important;width:auto!important;height:auto!important;z-index:60;resize:none;border:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .sheet.max .cap{cursor:default}
 .sheet.max .fs{border-color:var(--bulb);color:var(--bulb)}
-[data-k]{cursor:ew-resize}
-[data-k]:hover rect{stroke:var(--bulb)}
-#plan,#north{touch-action:pan-y}
+[data-k]{cursor:grab}
+[data-k]:hover rect,[data-k]:hover polygon{stroke:var(--bulb)}
 .ctl{padding:14px 16px;display:grid;gap:14px}
 .sec{font:700 19px/1.2 "Barlow Condensed",sans-serif;color:var(--bulb);margin:8px 0 -4px;padding-bottom:4px;border-bottom:1px solid rgba(220,235,255,.3)}
 .sec:first-child{margin-top:0}
 .row label{display:flex;justify-content:space-between;gap:10px;font:600 16px/1.2 "Barlow Condensed",sans-serif}
 .row output{color:var(--bulb);white-space:nowrap}
-.row.off{opacity:.4}
+.row.off,.chk.off,.seg.off{opacity:.4}
+[data-hl]{transition:box-shadow .2s}
+[data-hl].on{box-shadow:-10px 0 0 -6px var(--bulb)}
 input[type=range]{width:100%;accent-color:var(--bulb);height:28px}
 select{font:16px Barlow,sans-serif;background:var(--deep);color:var(--ink);border:1.5px solid var(--line);padding:6px 8px}
 select:disabled{opacity:.4}
 .inline{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}
 .chk{display:flex;gap:8px;align-items:center;font:600 16px "Barlow Condensed",sans-serif}
 .chk input{width:20px;height:20px;accent-color:var(--bulb)}
+.seg{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.seg .lab{font:600 16px "Barlow Condensed",sans-serif;min-width:5.5em}
+.segb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.segb .btn{min-height:34px;padding:6px 11px}
+.sw{width:30px;height:30px;border:1.5px solid var(--line);padding:0;cursor:pointer}
+.sw[aria-pressed=true]{outline:2.5px solid var(--bulb);outline-offset:2px}
+input[type=color]{width:38px;height:32px;border:1.5px solid var(--line);background:var(--deep);padding:2px;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 12px;border-bottom:1px solid rgba(220,235,255,.25);vertical-align:top}
 th{font:600 16px "Barlow Condensed",sans-serif;color:var(--soft)}
@@ -87,6 +97,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 </style>
 </head>
 <body>
+<style id="hlcss"></style>
 
 <div id="threeBox"><canvas id="three" aria-label="3D model of the desk"></canvas></div>
 
@@ -94,7 +105,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   <div><h1>Jireh's Vanity Desk</h1><div class="hint" id="hint">Drag to turn · pinch or scroll to zoom</div></div>
   <div class="keys">
     <div><b>93.98</b>north run</div>
-    <div><b>90</b>west arm</div>
+    <div><b id="kArm">90</b>west arm</div>
     <div><b>79</b>desk height</div>
   </div>
 </div>
@@ -114,11 +125,11 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   <div class="fig" id="plan"></div>
 </section>
 <section class="sheet pop" id="p_north" hidden>
-  <div class="cap">North wall <div class="capr"><span>drag to move</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="cap">North wall <div class="capr"><span id="capN">drag to move</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
   <div class="fig" id="north"></div>
 </section>
 <section class="sheet pop" id="p_west" hidden>
-  <div class="cap">West wall <div class="capr"><span>PC arm</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="cap">West wall <div class="capr"><span id="capW">desk setup</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
   <div class="fig" id="west"></div>
 </section>
 <section class="sheet pop tall" id="p_parts" hidden>
@@ -128,69 +139,122 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
 {
 /* ---------- the design, in cm. x runs east from the west wall, z runs south from the north wall ---------- */
 /* The bunk bed stands 2 from the desk and against the east wall, so that gap is fixed. */
-const FIX = {N: 93.98, D: 49, L: 90, H: 79, T: 2.5, gap: 2, bedGap: 2, BW: 100, BL: 200, RL: 230};
+const FIX = {N: 93.98, D: 49, L0: 90, H: 79, T: 2.5, gap: 2, bedGap: 2, BW: 100, BL: 200, RL: 230};
 FIX.EW = FIX.N + FIX.bedGap + FIX.BW;   /* east wall */
 const KB = {W: 29.5, D: 10};            /* 60% keyboard */
-const DEF = {A: 49, mirW: 50, mirH: 55, mirX: 21.99, shelfW: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98,
-  mirOn: true, sLOn: true, sROn: true,
+const LAP = {W: 32.5, D: 22.5, S: 21, tilt: .3};   /* 14-inch laptop, screen tipped back */
+const BOOK = {W: 30, D: 22};            /* open textbook */
+const RISER = {h: 12, d: 18};           /* the little shelf the mirror can stand on */
+const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
+  A: 49, deskCol: '#e4cfae', finish: 'matte', panel: true, panelUp: 0,
+  drawers: 'none', drawerN: 3, drOpen: false,
+  mirOn: true, riser: false, glow: false, mirW: 50, mirH: 55, mirX: 21.99, bTop: 5, bSide: 5,
+  shelfN: 2, shelfW: 18, sw1: 30, sw2: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98, shelfStyle: 'cubby', led: false, ledCol: 'warm',
   mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0,
   towerAt: 'arm', cat: true, topM: 125.4,
   ceil: 244, winX: 18, winW: 160, winSill: 88, winH: 105,
   day: true, shade: false, lamp: true, bulbsOn: true,
   chair: true, chairAt: 'pc', seatH: 46, jireh: true, jPose: 'stand'};
 const MON = {22: [48.7, 27.4], 24: [53.1, 29.9], 27: [59.8, 33.6]};
+const LEDC = {warm: 0xffcf8a, cool: 0xeef4ff, pink: 0xff8cc6, purple: 0xb592ff, blue: 0x7cc8ff};
+const SWATCH = [['#e4cfae', 'Natural oak'], ['#f6f3ee', 'White'], ['#f3cdd6', 'Blush pink'], ['#d3c7ee', 'Lilac'], ['#c6d4c0', 'Sage'], ['#8b6243', 'Walnut'], ['#2b2a2f', 'Black']];
 let P = {...DEF};
-/* h: heading, c: checkbox, s: select, r: slider [key, label, min, max, step] */
+const flip = new Set();   /* drawers tapped open (or shut, when "drawers open" is on) */
+
+/* the vanity can stand ahead (north run, under the window) or on the left (west arm); the desk setup takes the other run */
+const Lnow = () => P.vanAt === 'left' ? P.L : FIX.L0;                                   /* west arm length */
+const vRun = () => P.vanAt === 'ahead' ? FIX.N - (P.panel && P.panelUp > 0 ? 1.8 : 0) : Lnow();
+const vDep = () => P.vanAt === 'ahead' ? FIX.D : P.A;
+const pRun = () => P.vanAt === 'ahead' ? Lnow() : FIX.N;
+const pDep = () => P.vanAt === 'ahead' ? P.A : FIX.D;
+const kwid = () => P.setup === 'laptop' ? LAP.W : P.setup === 'study' ? BOOK.W : KB.W;
+const endL = () => P.vanAt === 'ahead' ? 'west end' : 'south end';
+const pcFrom = () => P.vanAt === 'ahead' ? 'from the north wall' : 'from the east end';
+const thing = () => ({pc: 'Keyboard', laptop: 'Laptop', study: 'Book'})[P.setup];
+
+/* h: heading, c: checkbox, s: select, g: buttons, k: colour, b: one-tap buttons, r: slider [key, label, min, max, step] */
 const CTL = [
+  ['h', 'Setup'],
+  ['g', 'vanAt', 'Vanity', [['ahead', 'Ahead'], ['left', 'On the left']]],
+  ['g', 'setup', 'On the desk', [['pc', 'PC'], ['laptop', 'Laptop'], ['study', 'Studying']]],
+  ['h', 'Desk'],
+  ['k', 'deskCol', 'Colour', SWATCH],
+  ['g', 'finish', 'Finish', [['matte', 'Matte'], ['gloss', 'Glossy']]],
+  ['c', 'panel', 'Wood panel on the bed side'], ['c', 'cat', 'Bingsu the cat'],
+  ['r', 'panelUp', 'Bed-side panel, rising above the desk', 0, 80, 1],
+  ['r', 'A', 'West arm depth', 40, 70, 1],
+  ['r', 'L', 'West arm length (vanity on the left)', 90, 140, 1],
+  ['s', 'towerAt', 'PC tower', [['arm', 'under the west arm, by the wall'], ['corner', 'in the corner by the bed'], ['none', 'none']]],
+  ['s', 'drawers', 'Drawers', [['none', 'none'], ['slim', 'slim drawer under the counter'], ['stack', 'drawer stack'], ['both', 'both']]],
+  ['r', 'drawerN', 'Drawers in the stack', 2, 5, 1],
+  ['c', 'drOpen', 'Drawers open (or tap one in 3D)'],
+  ['h', 'Mirror'],
+  ['c', 'mirOn', 'Vanity mirror'], ['c', 'riser', 'Shelf under the mirror'], ['c', 'glow', 'Glow bar'], ['c', 'bulbsOn', 'Lights on'],
+  ['r', 'mirX', () => 'Mirror position, from the ' + endL(), 0, 94, .5],
+  ['r', 'mirW', 'Mirror width', 35, 60, 1],
+  ['r', 'mirH', 'Mirror height', 40, 75, 1],
+  ['r', 'bTop', 'Bulbs along the top', 0, 12, 1],
+  ['r', 'bSide', 'Bulbs down each side', 0, 10, 1],
+  ['h', 'Shelves'],
+  ['g', 'shelfN', 'How many', [[0, 'None'], [1, 'One'], [2, 'Two']]],
+  ['g', 'shelfStyle', 'Style', [['cubby', 'Cubby'], ['open', 'Open'], ['curved', 'Curved open']]],
+  ['c', 'led', 'LED strip glow'], ['s', 'ledCol', 'LED colour', [['warm', 'warm white'], ['cool', 'cool white'], ['pink', 'pink'], ['purple', 'purple'], ['blue', 'blue']]],
+  ['b', [['split', 'Either side of the mirror'], ['left', 'Shelves left'], ['right', 'Shelves right']]],
+  ['r', 'sLX', () => 'Shelf 1 position, from the ' + endL(), 0, 94, .5],
+  ['r', 'sRX', () => 'Shelf 2 position, from the ' + endL(), 0, 94, .5],
+  ['r', 'shelfW', () => P.shelfN === 1 ? 'Shelf width (one shelf, so it can be wider)' : 'Shelf width', 10, 45, 1],
+  ['r', 'shelfD', 'Shelf depth', 8, 20, 1],
+  ['r', 'shelfH', 'Shelf height', 25, 70, 1],
+  ['r', 'tiers', 'Shelf tiers', 2, 5, 1],
+  ['h', () => ({pc: 'Screen, keyboard and mouse', laptop: 'Laptop and mouse', study: 'Study things'})[P.setup]],
+  ['s', 'mon', 'Monitor', [[22, '22 inch'], [24, '24 inch'], [27, '27 inch']]],
+  ['r', 'monY', 'Screen height above the desk', 0, 30, 1],
+  ['r', 'monX', 'Screen distance from the wall', 8, 40, 1],
+  ['r', 'monZ', () => 'Screen position, ' + pcFrom(), 20, 70, .5],
+  ['r', 'kbX', () => thing() + ' distance from the wall', 16, 65, .5],
+  ['r', 'kbZ', () => thing() + ' position, ' + pcFrom(), 23, 74, .5],
+  ['r', 'msGap', () => P.setup === 'study' ? 'Notebook gap, right of the book' : 'Mouse gap, right of the ' + thing().toLowerCase(), 2, 25, .5],
+  ['r', 'msDX', () => (P.setup === 'study' ? 'Notebook' : 'Mouse') + ' nearer the wall (−) or you (+)', -10, 10, .5],
+  ['h', 'Chair and Jireh'],
+  ['c', 'chair', 'Chair'], ['s', 'chairAt', 'Chair at', [['pc', 'the desk setup'], ['vanity', 'the vanity']]],
+  ['r', 'seatH', 'Seat height', 38, 62, 1],
+  ['c', 'jireh', 'Jireh (5′1″)'], ['s', 'jPose', 'Jireh is', [['stand', 'standing'], ['sit', 'sitting in the chair']]],
   ['h', 'Room and light'],
-  ['c', 'day', 'Daytime'], ['c', 'shade', 'Shades down'], ['c', 'lamp', 'Room light on'], ['c', 'bulbsOn', 'Mirror lights on'],
+  ['c', 'day', 'Daytime'], ['c', 'shade', 'Shades down'], ['c', 'lamp', 'Room light on'],
   ['r', 'ceil', 'Ceiling height', 220, 300, 1],
   ['r', 'topM', 'Top bunk mattress, from the floor', 100, 160, .5],
   ['r', 'winX', 'Window, from the west wall', 0, 190, 1],
   ['r', 'winW', 'Window width', 40, 190, 1],
   ['r', 'winSill', 'Window sill height', 30, 150, 1],
-  ['r', 'winH', 'Window height', 40, 180, 1],
-  ['h', 'Desk'],
-  ['r', 'A', 'West arm depth', 40, 70, 1],
-  ['s', 'towerAt', 'PC tower', [['arm', 'under the west arm, by the wall'], ['corner', 'in the corner by the bed'], ['none', 'none']]],
-  ['c', 'cat', 'Bingsu the cat'],
-  ['h', 'Mirror and shelves'],
-  ['c', 'mirOn', 'Vanity mirror'], ['c', 'sLOn', 'Shelf 1'], ['c', 'sROn', 'Shelf 2'],
-  ['b', [['split', 'Shelves either side'], ['left', 'Both shelves left'], ['right', 'Both shelves right']]],
-  ['r', 'mirX', 'Mirror position, from the west end', 0, 94, .5],
-  ['r', 'sLX', 'Shelf 1 position, from the west end', 0, 94, .5],
-  ['r', 'sRX', 'Shelf 2 position, from the west end', 0, 94, .5],
-  ['r', 'mirW', 'Mirror width', 35, 60, 1],
-  ['r', 'mirH', 'Mirror height', 40, 75, 1],
-  ['r', 'shelfW', 'Shelf width', 10, 25, 1],
-  ['r', 'shelfD', 'Shelf depth', 8, 20, 1],
-  ['r', 'shelfH', 'Shelf height', 25, 70, 1],
-  ['r', 'tiers', 'Shelf tiers', 2, 5, 1],
-  ['h', 'Screen, keyboard and mouse'],
-  ['s', 'mon', 'Monitor', [[22, '22 inch'], [24, '24 inch'], [27, '27 inch']]],
-  ['r', 'monY', 'Screen height above the desk', 0, 30, 1],
-  ['r', 'monX', 'Screen distance from the wall', 8, 40, 1],
-  ['r', 'monZ', 'Screen position, from the north wall', 20, 70, .5],
-  ['r', 'kbX', 'Keyboard distance from the wall', 16, 65, .5],
-  ['r', 'kbZ', 'Keyboard position, from the north wall', 23, 74, .5],
-  ['r', 'msGap', 'Mouse gap, right of the keyboard', 2, 25, .5],
-  ['r', 'msDX', 'Mouse nearer the screen (−) or you (+)', -10, 10, .5],
-  ['h', 'Chair and Jireh'],
-  ['c', 'chair', 'Chair'], ['s', 'chairAt', 'Chair at', [['pc', 'the PC'], ['vanity', 'the vanity']]],
-  ['r', 'seatH', 'Seat height', 38, 62, 1],
-  ['c', 'jireh', 'Jireh (5′1″)'], ['s', 'jPose', 'Jireh is', [['stand', 'standing'], ['sit', 'sitting in the chair']]]
+  ['r', 'winH', 'Window height', 40, 180, 1]
 ];
+/* what lights up while a control is being adjusted */
+const HLP = {vanAt: 'vanity', setup: 'setup', deskCol: 'desk', finish: 'desk', panel: 'panel', panelUp: 'panel', cat: 'cat', A: 'arm', L: 'arm', towerAt: 'tower',
+  drawers: 'drawers', drawerN: 'drawers', drOpen: 'drawers', mirOn: 'mirror', riser: 'riser', glow: 'glow', bulbsOn: 'lights', mirX: 'mirror', mirW: 'mirror', mirH: 'mirror',
+  bTop: 'bulbs', bSide: 'bulbs', shelfN: 'shelves', shelfStyle: 'shelves', led: 'led', ledCol: 'led', arr: 'vanity', sLX: 'shelf1', sRX: 'shelf2',
+  shelfW: 'shelves', shelfD: 'shelves', shelfH: 'shelves', tiers: 'shelves', mon: 'monitor', monY: 'monitor', monX: 'monitor', monZ: 'monitor',
+  kbX: 'kb', kbZ: 'kb', msGap: 'mouse', msDX: 'mouse', chair: 'chair', chairAt: 'chair', seatH: 'chair', jireh: 'jireh', jPose: 'jireh',
+  day: 'window', shade: 'window', winX: 'window', winW: 'window', winSill: 'window', winH: 'window', lamp: 'lamp', ceil: 'ceiling', topM: 'bed'};
+const HLX = {vanity: ['mirror', 'bulbs', 'glow', 'riser', 'shelf1', 'shelf2', 'led'], setup: ['monitor', 'kb', 'mouse', 'study'], desk: ['top', 'arm', 'panel', 'drawers'],
+  mirror: ['mirror', 'bulbs', 'glow', 'riser'], lights: ['bulbs', 'glow'], shelves: ['shelf1', 'shelf2', 'led'], shelf1: ['shelf1'], shelf2: ['shelf2']};
+
 const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
-/* Mirror and shelves move freely along the north run and can be switched off.
+/* Mirror and shelves move freely along the vanity run and can be switched off.
    They never overlap: the one you move pushes the others, and passes one once it is past its middle. */
 function fit(k) {
-  const N = FIX.N, ns = (P.sLOn ? 1 : 0) + (P.sROn ? 1 : 0);
+  P.sLOn = P.shelfN >= 1; P.sROn = P.shelfN === 2;
+  P.L = cl(P.L, 90, 140);
+  const N = vRun(), ns = P.shelfN;
+  P.shelfW = cl(P.shelfW, 10, ns === 1 ? 45 : 25);
   if (k === 'shelfW' && ns) P.shelfW = Math.min(P.shelfW, (N - (P.mirOn ? P.mirW : 0)) / ns);
   else if (P.mirOn) P.mirW = Math.min(P.mirW, N - ns * P.shelfW);
+  if (ns) P['sw' + ns] = P.shelfW;
   const items = [['sLX', P.shelfW, P.sLOn], ['mirX', P.mirW, P.mirOn], ['sRX', P.shelfW, P.sROn]]
     .filter(i => i[2]).map(([key, w]) => ({key, w, x: cl(P[key], 0, N - w)}));
   const mv = items.find(i => i.key === k), sum = a => a.reduce((t, i) => t + i.w, 0);
@@ -209,11 +273,17 @@ function fit(k) {
     lim = N; for (const i of [...items].reverse()) { i.x = Math.min(i.x, lim - i.w); lim = i.x; }
   }
   for (const i of items) P[i.key] = Math.round(i.x * 100) / 100;
-  /* screen stays behind the keyboard; keyboard and mouse stay on the west arm */
-  if (k === 'monX') { P.monX = cl(P.monX, 8, P.A - 13); P.kbX = Math.max(P.kbX, P.monX + 8); }
-  P.kbX = cl(P.kbX, 16, P.A - KB.D / 2); P.monX = cl(P.monX, 8, P.kbX - 8);
-  P.kbZ = cl(P.kbZ, 23, FIX.L - 16);
-  P.msGap = cl(P.msGap, 2, P.kbZ - KB.W / 2 - 6.5);
+  /* bulbs stay at least 4.4 apart */
+  P.bTop = cl(P.bTop, 0, Math.floor((P.mirW - 10) / 4.4) + 1);
+  P.bSide = cl(P.bSide, 0, Math.floor((P.mirH - 14) / 4.4) + 1);
+  /* screen stays behind the keyboard; keyboard, laptop or book and the mouse stay on the desk */
+  const PD = pDep(), PL = pRun(), kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
+  if (k === 'monX') { P.monX = cl(P.monX, 8, PD - 13); P.kbX = Math.max(P.kbX, P.monX + 8); }
+  P.kbX = cl(P.kbX, P.setup === 'laptop' ? 21 : 16, PD - KB.D / 2);
+  if (P.setup === 'pc') P.monX = cl(P.monX, 8, P.kbX - 8);
+  P.kbZ = cl(P.kbZ, kw / 2 + 8, PL - kw / 2 - 1);
+  P.msGap = cl(P.msGap, 2, P.kbZ - kw / 2 - 2 * half);
+  P.monZ = cl(P.monZ, 20, PL - 20);
   /* window stays inside the north wall and under the ceiling */
   const EW = FIX.EW;
   if (k === 'winW') P.winW = Math.min(P.winW, EW - P.winX); else P.winX = Math.min(P.winX, EW - P.winW);
@@ -221,47 +291,84 @@ function fit(k) {
   P.winH = cl(P.winH, 40, P.ceil - P.winSill - 5);
 }
 
-function derive() {
-  const g = FIX.gap, mon = MON[P.mon], {N, D, H} = FIX;
-  const monW = mon[0], monH = mon[1];
-  /* screen slides along the west wall, clear of anything standing in the corner */
-  const near = x => x < P.monX + 2;
-  const deep = Math.max((P.sLOn && near(P.sLX)) || (P.sROn && near(P.sRX)) ? P.shelfD : 0, P.mirOn && near(P.mirX) ? 10 : 0);
-  const zc = cl(P.monZ, monW / 2 + 1 + (deep ? deep + g : 0), FIX.L - monW / 2 - 1);
-  /* cable hole: in the north-west corner, or just in front of whatever stands in that corner */
-  let hz = 5;
-  if ((P.sLOn && P.sLX < 8) || (P.sROn && P.sRX < 8)) hz = P.shelfD + 6;
-  if (P.mirOn && P.mirX < 8) hz = Math.max(hz, 16);
-  const hx = 5;
-  const bx = N + FIX.bedGap;
-  const catX = N - 16, catZ = P.shelfD + 14;
-  const topN = Math.max(3, Math.round((P.mirW - 10) / 9) + 1);
-  const sideN = Math.max(2, Math.round((P.mirH - 14) / 10) + 1);
-  const msX = P.kbX + P.msDX, msZ = P.kbZ - KB.W / 2 - P.msGap - 3.2;
-  /* desk mat under the keyboard and mouse */
-  const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(P.A, P.kbX + 10), z0: Math.max(0, msZ - 7), z1: Math.min(FIX.L, P.kbZ + KB.W / 2 + 4)};
-  /* chair: facing the screen (west) or the mirror (north) */
-  const {chX, chZ, chYaw, fits, far} = placeChair();
-  const sit = P.chair && P.jPose === 'sit';
-  return {monW, monH, zc, hx, hz, bx, catX, catZ, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, chX, chZ, chYaw, fits, far, sit,
-    tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(), ub: P.topM - 22, post: P.topM + 25};
-}
 /* PC tower footprint (20 wide, 45 deep, 45 high), its front facing south into the room */
-function towerBox() {
+function towerBox(L) {
   if (P.towerAt === 'none') return null;
-  return P.towerAt === 'corner' ? {x: FIX.N - 26, z: 2, w: 20, d: 45} : {x: 2, z: FIX.L - 47, w: 20, d: 45};
+  return P.towerAt === 'corner' ? {x: FIX.N - 26, z: 2, w: 20, d: 45} : {x: 2, z: L - 47, w: 20, d: 45};
+}
+
+function derive() {
+  const g = FIX.gap, {N, D, H, T} = FIX, L = Lnow(), vA = P.vanAt === 'ahead';
+  const VL = vRun(), VD = vDep(), PL = pRun(), PD = pDep();
+  /* each setup is drawn in its own frame: the vanity's u runs from its left end along the wall, v out from the wall;
+     the desk setup keeps the frame it always had on the west arm (x out from the wall, z along it) */
+  const TV = vA ? (u, v) => [u, v] : (u, v) => [v, L - u];
+  const TP = vA ? (a, b) => [a, b] : (a, b) => [N - b, a];
+  const mon = MON[P.mon], monW = mon[0], monH = mon[1];
+  const rz = P.mirOn && P.riser ? RISER.h : 0;
+  /* screen slides along its wall, clear of anything standing in the corner */
+  const dc = (u, w) => vA ? u : VL - u - w, near = (u, w) => dc(u, w) < P.monX + 2;
+  const deep = Math.max(P.sLOn && near(P.sLX, P.shelfW) ? P.shelfD + 1 : 0, P.sROn && near(P.sRX, P.shelfW) ? P.shelfD + 1 : 0,
+    P.mirOn && near(P.mirX, P.mirW) ? (P.riser ? RISER.d : 10) : 0);
+  let lo = monW / 2 + 1, hi = PL - monW / 2 - 1;
+  if (deep) { if (vA) lo += deep + g; else hi -= deep + g; }
+  const zc = cl(P.monZ, lo, hi);
+  const bx = N + FIX.bedGap;
+  /* shelves: an end of the vanity with no wall beside it is "exposed" */
+  const shut = vA && P.panel && P.panelUp >= 20;   /* a tall bed-side panel walls off the east end */
+  const mc = P.mirOn ? P.mirX + P.mirW / 2 : VL / 2;
+  const shelves = [['sLX', 'shelf1', P.sLOn], ['sRX', 'shelf2', P.sROn]].filter(s => s[2]).map(([k, id]) => {
+    const x = P[k], w = P.shelfW, exposed = vA ? !shut && x + w >= VL - 3 : x <= 3;
+    return {k, id, x, w, exposed, outer: exposed ? (vA ? 1 : -1) : (x + w / 2 < mc ? -1 : 1)};
+  });
+  /* drawers: a slim one under the counter, centred under the mirror; a stack under the open end of the vanity */
+  const drs = [];
+  let stack = null, stackW = null;
+  if (P.drawers === 'stack' || P.drawers === 'both') {
+    const w = 40, dep = Math.min(45, VD - 4), e = vA && P.panel ? 2.5 : 5.5, v0 = VD - 1 - dep;
+    let u0 = vA ? VL - e - w : e;
+    const tw = towerBox(L);
+    if (tw) {
+      const [a, b] = vA ? [tw.x, tw.x + tw.w] : [L - tw.z - tw.d, L - tw.z], [va, vb] = vA ? [tw.z, tw.z + tw.d] : [tw.x, tw.x + tw.w];
+      if (va < v0 + dep && vb > v0 && u0 < b && u0 + w > a) u0 = vA ? a - 1 - w : b + 1;
+    }
+    stack = {u0, w, v0, dep};
+    const n = P.drawerN, fh = (H - T - 3) / n;
+    for (let i = 0; i < n; i++) drs.push({id: 'k' + i, kind: 'stack', u0: u0 + 1.8, w: w - 3.6, y0: 2 + i * fh, h: fh - .6, v0: v0 + 1, dep: dep - 1});
+    const [p, q] = [TV(u0, v0), TV(u0 + w, v0 + dep)];
+    stackW = [Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[1], q[1])];
+  }
+  if (P.drawers === 'slim' || P.drawers === 'both') {
+    const w = cl(P.mirOn ? P.mirW : 50, 30, 60);
+    let u0 = cl(mc - w / 2, 6, VL - 6 - w);
+    if (stack && u0 < stack.u0 + stack.w && u0 + w > stack.u0) u0 = vA ? stack.u0 - w - 1 : stack.u0 + stack.w + 1;
+    drs.push({id: 's0', kind: 'slim', u0, w, y0: H - T - 11, h: 10, v0: VD - 41, dep: 40});
+  }
+  const cat = {u: vA ? VL - 16 : 16, v: P.shelfD + 14};
+  const topN = P.bTop, sideN = P.bSide;
+  const kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
+  const msX = P.kbX + P.msDX, msZ = P.kbZ - kw / 2 - P.msGap - half;
+  /* desk mat under the keyboard and mouse */
+  const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(PD, P.kbX + 10), z0: Math.max(0, msZ - 7), z1: Math.min(PL, P.kbZ + kw / 2 + 4)};
+  const ctx = {L, TV, TP, VL, VD, nV: vA ? [0, 1] : [1, 0], nP: vA ? [1, 0] : [0, 1], stackW};
+  const {chX, chZ, chYaw, fits, far} = placeChair(ctx);
+  const sit = P.chair && P.jPose === 'sit';
+  return {vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, kw,
+    chX, chZ, chYaw, fits, far, sit, tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(L), ub: P.topM - 22, post: P.topM + 25};
 }
 /* Where the chair goes: facing the keyboard (or the mirror), as close to square-on as the room allows.
-   The seat, its base and her legs can go under the desk top but not through a desk leg, the tower, the bed or a wall;
+   The seat, its base and her legs can go under the desk top but not through a desk leg, the tower, the drawers, the bed or a wall;
    her body (above the desk top) can't be over the desk at all. */
 let chairMemo = {key: '', v: null};
-function placeChair() {
-  const key = [P.chairAt, P.kbX, P.kbZ, P.A, P.towerAt, P.mirOn, P.mirX, P.mirW].join();
+function placeChair(c) {
+  const key = [P.chairAt, P.kbX, P.kbZ, P.A, c.L, P.vanAt, P.towerAt, P.mirOn, P.mirX, P.mirW, P.panel, c.stackW && c.stackW.join(' ')].join();
   if (chairMemo.key === key) return chairMemo.v;
-  const {N, D, L, EW, BL} = FIX, bx = N + FIX.bedGap, tw = towerBox();
+  const {N, D, EW, BL} = FIX, L = c.L, bx = N + FIX.bedGap, tw = towerBox(L);
   const walls = [[-999, 0, -999, 999], [-999, 999, -999, 0], [EW, 999, -999, 999]], bed = [bx, EW, 0, BL], ladder = [bx - 4.5, bx, BL - 60, BL - 20.5];
-  const legs = [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]].map(([x, z]) => [x, x + 5, z, z + 5]);
+  const legs = (P.panel ? [[0, 0], [0, L - 5], [P.A - 5, L - 5]] : [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]).map(([x, z]) => [x, x + 5, z, z + 5]);
+  if (P.panel) legs.push([N - 2, N, 0, D]);
   if (tw) legs.push([tw.x, tw.x + tw.w, tw.z, tw.z + tw.d]);
+  if (c.stackW) legs.push(c.stackW);
   /* the base rolls under the bed rails, but not through a post */
   const base = [...walls, ...legs, [bx, bx + 6, 0, 6], [bx, bx + 6, BL - 6, BL], [bx - 4.5, bx - 1, BL - 60, BL - 56.5], [bx - 4.5, bx - 1, BL - 24, BL - 20.5]];
   const low = [...walls, bed, ladder, ...legs];                       /* seat, her legs: may tuck under the desk top */
@@ -276,10 +383,11 @@ function placeChair() {
   };
   const circleHit = (x, z, rad, r) => { const dx = Math.max(r[0] - x, 0, x - r[1]), dz = Math.max(r[2] - z, 0, z - r[3]); return dx * dx + dz * dz < rad * rad; };
   const pc = P.chairAt !== 'vanity';
-  const T = pc ? [P.kbX, P.kbZ] : [P.mirOn ? P.mirX + P.mirW / 2 : (P.A + N) / 2, D - 10];
-  const home = pc ? -Math.PI / 2 : Math.PI;   /* square-on to the screen wall or the mirror wall */
+  const T = pc ? c.TP(P.kbX, P.kbZ) : c.TV(P.mirOn ? P.mirX + P.mirW / 2 : c.VL / 2, c.VD - 10);
+  const n = pc ? c.nP : c.nV, R = pc ? 34 : 30;
+  const ix = T[0] + n[0] * R, iz = T[1] + n[1] * R, home = Math.atan2(-n[0], -n[1]);   /* square-on to the setup's wall */
   const test = (chX, chZ, chYaw) => {
-    const c = Math.cos(chYaw), s = Math.sin(chYaw), w = (lx, lz) => [chX + lx * c + lz * s, chZ - lx * s + lz * c];
+    const co = Math.cos(chYaw), s = Math.sin(chYaw), w = (lx, lz) => [chX + lx * co + lz * s, chZ - lx * s + lz * co];
     const box = (x0, x1, z0, z1) => [w(x0, z0), w(x1, z0), w(x1, z1), w(x0, z1)];
     const clear = (rs, p) => !rs.some(r => polyHit(p, r));
     const fits = !base.some(r => circleHit(chX, chZ, 23, r))
@@ -291,7 +399,7 @@ function placeChair() {
   };
   /* every spot within reach of the keyboard (or mirror) and every turn toward it, nearest to straight-on first */
   let v = null;
-  const ix = pc ? T[0] + 34 : T[0], iz = pc ? T[1] : T[1] + 30, cands = [];
+  const cands = [];
   for (let x = T[0] - 56; x <= T[0] + 56; x += 2) for (let z = T[1] - 56; z <= T[1] + 56; z += 2) {
     const dist = Math.hypot(x - T[0], z - T[1]); if (dist < 26 || dist > 52) continue;
     const face = Math.atan2(T[0] - x, T[1] - z);
@@ -301,12 +409,12 @@ function placeChair() {
   for (const [, x, z, yaw] of cands) { const r = test(x, z, yaw); if (r.fits) { v = r; break; } }
   /* nothing close fits: take the clear spot nearest to where she'd want to sit, still turned toward it */
   if (!v) {
-    const ix = pc ? T[0] + 34 : T[0], iz = pc ? T[1] : T[1] + 30, spots = [];
+    const spots = [];
     for (let x = 0; x <= EW; x += 3) for (let z = 0; z <= FIX.RL; z += 3) spots.push([Math.hypot(x - ix, z - iz), x, z]);
     spots.sort((a, b) => a[0] - b[0]);
     for (const [, x, z] of spots) { const r = test(x, z, Math.atan2(T[0] - x, T[1] - z)); if (r.fits) { v = r; v.far = true; break; } }
   }
-  chairMemo = {key, v: v || test(pc ? T[0] + 34 : T[0], pc ? T[1] : T[1] + 30, home)};
+  chairMemo = {key, v: v || test(ix, iz, home)};
   return chairMemo.v;
 }
 /* Jireh's eye, sitting in the chair: what "Sit down" looks from */
@@ -318,81 +426,142 @@ function eyeWorld(d) {
 
 /* ---------- controls ---------- */
 const ctl = document.getElementById('ctl');
+const lbl = v => typeof v === 'function' ? v() : v;
 {
   let h = '', chk = [];
   const flush = () => { if (chk.length) h += `<div class="inline">${chk.join('')}</div>`; chk = []; };
-  for (const c of CTL) {
-    if (c[0] === 'c') { chk.push(`<label class="chk"><input type="checkbox" id="c_${c[1]}"> ${c[2]}</label>`); continue; }
+  CTL.forEach((c, i) => {
+    const t = lbl(c[2]);
+    if (c[0] === 'c') { chk.push(`<label class="chk" data-hl="${c[1]}"><input type="checkbox" id="c_${c[1]}"> <span id="t_${c[1]}">${t}</span></label>`); return; }
     flush();
-    if (c[0] === 'h') h += `<div class="sec">${c[1]}</div>`;
-    else if (c[0] === 'b') h += `<div class="inline">${c[1].map(([v, t]) => `<button class="btn" type="button" data-arr="${v}">${t}</button>`).join('')}</div>`;
-    else if (c[0] === 's') h += `<div class="inline"><label class="chk" for="c_${c[1]}">${c[2]} <select id="c_${c[1]}">${c[3].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>`;
-    else h += `<div class="row" id="w_${c[1]}"><label for="c_${c[1]}">${c[2]}<output id="o_${c[1]}"></output></label><input type="range" id="c_${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`;
-  }
+    if (c[0] === 'h') h += `<div class="sec" id="h_${i}">${lbl(c[1])}</div>`;
+    else if (c[0] === 'b') h += `<div class="inline" data-hl="arr">${c[1].map(([v, tt]) => `<button class="btn" type="button" data-arr="${v}">${tt}</button>`).join('')}</div>`;
+    else if (c[0] === 's') h += `<div class="inline" data-hl="${c[1]}"><label class="chk" for="c_${c[1]}"><span id="t_${c[1]}">${t}</span> <select id="c_${c[1]}">${c[3].map(([v, tt]) => `<option value="${v}">${tt}</option>`).join('')}</select></label></div>`;
+    else if (c[0] === 'g') h += `<div class="seg" id="w_${c[1]}" data-hl="${c[1]}"><span class="lab" id="t_${c[1]}">${t}</span><div class="segb">${c[3].map(([v, tt]) => `<button class="btn" type="button" data-g="${c[1]}" data-v="${v}">${tt}</button>`).join('')}</div></div>`;
+    else if (c[0] === 'k') h += `<div class="seg" data-hl="${c[1]}"><span class="lab" id="t_${c[1]}">${t}</span><div class="segb">${c[3].map(([v, tt]) => `<button class="sw" type="button" data-col="${v}" title="${tt}" aria-label="${tt}" style="background:${v}"></button>`).join('')}<input type="color" id="c_${c[1]}" aria-label="Any colour"></div></div>`;
+    else h += `<div class="row" id="w_${c[1]}" data-hl="${c[1]}"><label for="c_${c[1]}"><span id="t_${c[1]}">${t}</span><output id="o_${c[1]}"></output></label><input type="range" id="c_${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`;
+  });
   flush(); ctl.innerHTML = h;
 }
 const ftin = cm => { const i = Math.round(cm / 2.54); return `${Math.floor(i / 12)}′${i % 12}″`; };
 function syncInputs() {
-  const mx = {mirX: FIX.N - P.mirW, sLX: FIX.N - P.shelfW, sRX: FIX.N - P.shelfW, monX: P.A - 13, kbX: P.A - KB.D / 2, kbZ: FIX.L - 16,
+  const VL = vRun(), kw = kwid(), noSh = !P.shelfN, stack = P.drawers === 'stack' || P.drawers === 'both';
+  const mx = {mirX: VL - P.mirW, sLX: VL - P.shelfW, sRX: VL - P.shelfW, monX: pDep() - 13, kbX: pDep() - KB.D / 2, kbZ: pRun() - kw / 2 - 1, monZ: pRun() - 20,
+    shelfW: P.shelfN === 1 ? 45 : 25, bTop: Math.floor((P.mirW - 10) / 4.4) + 1, bSide: Math.floor((P.mirH - 14) / 4.4) + 1,
     winX: FIX.EW - 40, winSill: P.ceil - 45, winH: P.ceil - P.winSill - 5, winW: FIX.EW};
-  const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, sLX: !P.sLOn, sRX: !P.sROn,
-    shelfW: !P.sLOn && !P.sROn, shelfD: !P.sLOn && !P.sROn, shelfH: !P.sLOn && !P.sROn, tiers: !P.sLOn && !P.sROn, seatH: !P.chair};
-  for (const c of CTL) {
-    if (c[0] === 'b' || c[0] === 'h') continue;
-    const k = c[1], i = document.getElementById('c_' + k);
-    if (c[0] === 'c') i.checked = P[k];
-    else if (c[0] === 's') i.value = P[k];
-    else if (c[0] === 'r') {
-      if (mx[k] != null) i.max = mx[k];
-      i.value = P[k]; i.disabled = !!off[k]; document.getElementById('w_' + k).classList.toggle('off', !!off[k]);
-      document.getElementById('o_' + k).textContent = k === 'tiers' ? P[k] : (k === 'ceil' ? `${f1(P[k])} cm (${ftin(P[k])})` : f1(P[k]) + ' cm');
+  const mn = {kbZ: kw / 2 + 8};
+  const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, bTop: !P.mirOn, bSide: !P.mirOn, riser: !P.mirOn, glow: !P.mirOn, bulbsOn: !P.mirOn,
+    sLX: !P.sLOn, sRX: !P.sROn, shelfW: noSh, shelfD: noSh, shelfH: noSh, tiers: noSh, shelfStyle: noSh, led: noSh, ledCol: noSh || !P.led,
+    seatH: !P.chair, chairAt: !P.chair, jPose: !P.chair || !P.jireh, L: P.vanAt !== 'left', panelUp: !P.panel,
+    mon: P.setup !== 'pc', monY: P.setup !== 'pc', monX: P.setup !== 'pc', monZ: P.setup !== 'pc', drawerN: !stack, drOpen: P.drawers === 'none'};
+  CTL.forEach((c, i) => {
+    if (c[0] === 'h') { if (typeof c[1] === 'function') document.getElementById('h_' + i).textContent = c[1](); return; }
+    if (c[0] === 'b') return;
+    const k = c[1];
+    if (typeof c[2] === 'function') document.getElementById('t_' + k).textContent = c[2]();
+    if (c[0] === 'g') {
+      document.querySelectorAll(`[data-g="${k}"]`).forEach(b => { b.setAttribute('aria-pressed', String(P[k]) === b.dataset.v); b.disabled = !!off[k]; });
+      document.getElementById('w_' + k).classList.toggle('off', !!off[k]);
+      return;
     }
-  }
-  document.getElementById('c_chairAt').disabled = !P.chair;
-  document.getElementById('c_jPose').disabled = !P.chair || !P.jireh;
+    if (c[0] === 'k') { document.querySelectorAll('[data-col]').forEach(b => b.setAttribute('aria-pressed', b.dataset.col === P[k])); document.getElementById('c_' + k).value = P[k]; return; }
+    const el = document.getElementById('c_' + k);
+    if (c[0] === 'c') { el.checked = P[k]; el.disabled = !!off[k]; el.closest('label').classList.toggle('off', !!off[k]); }
+    else if (c[0] === 's') { el.value = P[k]; el.disabled = !!off[k]; }
+    else {
+      if (mx[k] != null) el.max = mx[k];
+      if (mn[k] != null) el.min = mn[k];
+      el.value = P[k]; el.disabled = !!off[k]; document.getElementById('w_' + k).classList.toggle('off', !!off[k]);
+      document.getElementById('o_' + k).textContent = ['tiers', 'bTop', 'bSide', 'drawerN'].includes(k) ? P[k] : (k === 'ceil' ? `${f1(P[k])} cm (${ftin(P[k])})` : f1(P[k]) + ' cm');
+    }
+  });
   if (!P.chair) document.getElementById('c_jPose').value = 'stand';
+  document.querySelectorAll('[data-arr]').forEach(b => { b.disabled = noSh || (b.dataset.arr === 'split' && P.shelfN !== 2); });
+  document.getElementById('kArm').textContent = f1(Lnow());
 }
+const after = () => { if (pov) aimPOV(); };
 for (const c of CTL) {
   const k = c[1];
   if (c[0] === 'r') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = +e.target.value; fit(k); update(); });
-  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; fit(k); update(); });
-  if (c[0] === 's') document.getElementById('c_' + k).addEventListener('change', e => { const v = e.target.value; P[k] = isNaN(+v) ? v : +v; update(); if (pov) aimPOV(); });
+  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; if (k === 'drOpen') flip.clear(); fit(k); update(); after(); });
+  if (c[0] === 's') document.getElementById('c_' + k).addEventListener('change', e => { const v = e.target.value; P[k] = isNaN(+v) ? v : +v; fit(k); update(); after(); });
+  if (c[0] === 'k') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = e.target.value; update(); });
 }
-/* one-tap arrangements of the mirror and both shelves along the north run */
+ctl.addEventListener('click', e => {
+  const g = e.target.closest('[data-g]');
+  if (g) {
+    const k = g.dataset.g, v = isNaN(+g.dataset.v) ? g.dataset.v : +g.dataset.v;
+    if (k === 'shelfN' && v !== P.shelfN) {
+      if (P.shelfN) P['sw' + P.shelfN] = P.shelfW;
+      P.shelfN = v; if (v) { P.shelfW = P['sw' + v]; return arrange(v === 2 ? 'split' : 'left'); }
+    }
+    P[k] = v; fit(k); update(); after(); return;
+  }
+  const sw = e.target.closest('[data-col]'); if (sw) { P.deskCol = sw.dataset.col; update(); }
+});
+/* one-tap arrangements of the mirror and shelves along the vanity */
 function arrange(kind) {
-  const N = FIX.N; P.sLOn = P.sROn = P.mirOn = true; fit('shelfW');
-  const sw = P.shelfW, mw = P.mirW, free = N - 2 * sw - mw;
-  if (kind === 'split') { P.sLX = 0; P.mirX = sw + free / 2; P.sRX = N - sw; }
-  if (kind === 'left') { P.sLX = 0; P.sRX = sw; P.mirX = 2 * sw + free / 2; }
-  if (kind === 'right') { P.mirX = free / 2; P.sLX = N - 2 * sw; P.sRX = N - sw; }
-  update(); if (pov) aimPOV();
+  const n = P.shelfN; if (!n) return;
+  P.mirOn = true; fit('shelfW');
+  const N = vRun(), sw = P.shelfW, mw = P.mirW, free = N - n * sw - mw;
+  if (n === 1) {
+    if (kind === 'right') { P.mirX = free / 2; P.sLX = N - sw; } else { P.sLX = 0; P.mirX = sw + free / 2; }
+  } else {
+    if (kind === 'split') { P.sLX = 0; P.mirX = sw + free / 2; P.sRX = N - sw; }
+    if (kind === 'left') { P.sLX = 0; P.sRX = sw; P.mirX = 2 * sw + free / 2; }
+    if (kind === 'right') { P.mirX = free / 2; P.sLX = N - 2 * sw; P.sRX = N - sw; }
+  }
+  fit(); update(); after();
 }
 document.querySelectorAll('[data-arr]').forEach(b => b.addEventListener('click', () => arrange(b.dataset.arr)));
-/* drag the mirror and shelves sideways in the plan or the north elevation */
-const SC = {};
+
+/* ---------- highlight: whatever is being adjusted glows, in the 3D model and in the drawings ---------- */
+let hl = null, hlTimer = 0;
+const hlCss = document.getElementById('hlcss');
+function setHL(k, hold) {
+  const p = HLP[k];
+  hl = p ? new Set(HLX[p] || [p]) : null;
+  document.querySelectorAll('[data-hl].on').forEach(e => e.classList.remove('on'));
+  if (hl) document.querySelectorAll(`[data-hl="${k}"]`).forEach(e => e.classList.add('on'));
+  const sel = hl ? [...hl].map(q => `.fig [data-p~="${q}"]`) : [];
+  hlCss.textContent = sel.length ? `${sel.join(',')}{filter:drop-shadow(0 0 4px rgba(255,210,122,.95))}${sel.map(s => s + ' :is(rect,polygon,path,line,ellipse,circle,polyline)').join(',')}{stroke:var(--bulb)!important}` : '';
+  clearTimeout(hlTimer);
+  if (hl && !hold) hlTimer = setTimeout(() => setHL(null), 2200);
+}
+for (const ev of ['input', 'change', 'pointerdown', 'focusin']) ctl.addEventListener(ev, e => { const r = e.target.closest('[data-hl]'); if (r) setHL(r.dataset.hl); });
+ctl.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const r = e.target.closest('[data-hl]'); if (r) setHL(r.dataset.hl); });
+
+/* drag the mirror and shelves along the wall, in the plan or the elevation they face */
+const DIR = {};
 let queued = false;
 const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
-for (const id of ['plan', 'north']) {
+for (const id of ['plan', 'north', 'west']) {
   const fig = document.getElementById(id);
-  let k = null, x0 = 0, v0 = 0;
+  let k = null, x0 = 0, y0 = 0, v0 = 0;
   fig.addEventListener('pointerdown', e => {
     const t = e.target.closest('[data-k]'); if (!t) return;
-    k = t.dataset.k; x0 = e.clientX; v0 = P[k]; e.preventDefault();
+    k = t.dataset.k; x0 = e.clientX; y0 = e.clientY; v0 = P[k]; e.preventDefault(); setHL(k, true);
     try { fig.setPointerCapture(e.pointerId); } catch (_) {}
   });
-  fig.addEventListener('pointermove', e => { if (!k) return; P[k] = Math.round((v0 + (e.clientX - x0) / SC[id]) * 2) / 2; fit(k); later(); });
-  const end = () => { k = null; };
+  fig.addEventListener('pointermove', e => {
+    if (!k) return;
+    const [a, b] = DIR[id], du = ((e.clientX - x0) * a + (e.clientY - y0) * b) / (a * a + b * b);
+    P[k] = Math.round((v0 + du) * 2) / 2; fit(k); later();
+  });
+  const end = () => { if (k) setHL(k); k = null; };
   fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
 }
-document.getElementById('reset').addEventListener('click', () => { P = {...DEF}; fit(); update(); if (pov) aimPOV(); });
+document.getElementById('reset').addEventListener('click', () => { P = {...DEF}; flip.clear(); fit(); update(); after(); });
 
 /* ---------- SVG drafting helpers ---------- */
 const f1 = v => (Math.round(v * 100) / 100).toString();
 const el = (t, a, inner = '') => `<${t} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}>${inner}</${t}>`;
 const S = {line: 'var(--line)', dim: 'var(--dim)', bulb: 'var(--bulb)'};
-function rect(x, y, w, h, o = {}) { return el('rect', {x, y, width: Math.max(0, w), height: Math.max(0, h), fill: o.fill || 'none', stroke: o.stroke || S.line, 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none', opacity: o.op || 1}); }
+function rect(x, y, w, h, o = {}) { return el('rect', {x, y, width: Math.max(0, w), height: Math.max(0, h), rx: o.rx || 0, fill: o.fill || 'none', stroke: o.stroke || S.line, 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none', opacity: o.op || 1}); }
 function ln(x1, y1, x2, y2, o = {}) { return el('line', {x1, y1, x2, y2, stroke: o.stroke || S.line, 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none'}); }
 function txt(x, y, s, o = {}) { return el('text', {x, y, 'text-anchor': o.a || 'middle', 'dominant-baseline': 'middle', transform: o.rot ? `rotate(-90 ${x} ${y})` : '', fill: o.fill || 'var(--ink)'}, s); }
+function circ(cx, cy, r, o = {}) { return el('circle', {cx, cy, r, fill: o.fill || 'none', stroke: o.stroke || 'none', 'stroke-width': o.sw || 1.2}); }
+function pgon(pts, o = {}) { return el('polygon', {points: pts.map(p => p.join(',')).join(' '), fill: o.fill || 'none', stroke: o.stroke || S.line, 'stroke-width': o.sw || 1.5, 'stroke-dasharray': o.dash || 'none'}); }
 /* dimension line between two screen points along one axis, with architectural tick marks */
 function dim(x1, y1, x2, y2, label, o = {}) {
   const v = x1 === x2, t = 5;
@@ -405,6 +574,8 @@ function dim(x1, y1, x2, y2, label, o = {}) {
 }
 function hatch(id) { return `<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#a9c8ec" stroke-width="1.2" opacity=".55"/></pattern></defs>`; }
 const CAT = {b: '#7b818b', s: '#5b616b', h: '#9ca3ad', eye: '#c8d66a', ear: '#c9a3a6', nose: '#9c6a72'};
+const ledCss = () => '#' + LEDC[P.ledCol].toString(16).padStart(6, '0');
+const deskFill = () => P.deskCol + '55';
 /* zig-zag break line: the drawing stops here, the object carries on */
 function brk(x1, y1, x2, y2) {
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, v = x1 === x2, k = 7;
@@ -424,67 +595,108 @@ function chairPts(d, x0, x1, z0, z1) {
   const c = Math.cos(d.chYaw), s = Math.sin(d.chYaw);
   return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [d.chX + x * c + z * s, d.chZ - x * s + z * c]);
 }
+/* outline of a curved shelf board: the front corner on its outer side is rounded */
+function curvePts(sh, z0, sd) {
+  const x0 = sh.x, x1 = sh.x + sh.w, z1 = z0 + sd, r = Math.min(sd - .5, sh.w * .6), pts = [];
+  const arc = (cx, cz, a0, a1) => { for (let i = 0; i <= 10; i++) { const a = a0 + (a1 - a0) * i / 10; pts.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]); } };
+  if (sh.outer > 0) { pts.push([x0, z0], [x1, z0]); arc(x1 - r, z1 - r, 0, Math.PI / 2); pts.push([x0, z1]); }
+  else { pts.push([x0, z0], [x1, z0], [x1, z1]); arc(x0 + r, z1 - r, Math.PI / 2, Math.PI); }
+  return pts;
+}
 
 /* ---------- plan, looking down ---------- */
 function drawPlan() {
-  const box = document.getElementById('plan'), d = derive(), {N, D, L} = FIX;
-  const f = frame(box, -34, d.bx + 48, -26, L + 22, false), {X, Y, s} = f; SC.plan = s;
+  const box = document.getElementById('plan'), d = derive(), {N, D} = FIX, L = d.L;
+  const f = frame(box, -34, d.bx + 48, -26, L + 22, false), {X, Y, s} = f;
+  const scr = (M, a, b) => { const [x, z] = M(a, b); return [X(x), Y(z)]; };
+  /* draw in a setup's own frame, in cm */
+  const gM = M => { const p0 = scr(M, 0, 0), pu = scr(M, 1, 0), pv = scr(M, 0, 1); return `<g transform="matrix(${pu[0] - p0[0]} ${pu[1] - p0[1]} ${pv[0] - p0[0]} ${pv[1] - p0[1]} ${p0[0]} ${p0[1]})">`; };
+  { const p0 = scr(d.TV, 0, 0), pu = scr(d.TV, 1, 0); DIR.plan = [pu[0] - p0[0], pu[1] - p0[1]]; }
+  const lab = (M, a, b, str, o = {}) => { const [x, y] = scr(M, a, b); return txt(x, y, str, {...o, rot: !!o.rot !== !d.vA}); };
+  const VG = gM(d.TV), PG = gM(d.TP), r1 = 1 / s;
   let o = hatch('hp');
   o += rect(X(-6), Y(-6), (d.bx + 50) * s, 6 * s, {fill: 'url(#hp)', sw: 1}) + rect(X(-6), Y(0), 6 * s, (L + 10) * s, {fill: 'url(#hp)', sw: 1});
   /* window in the north wall, as far as the drawing goes */
   { const x0 = P.winX, x1 = Math.min(P.winX + P.winW, d.bx + 44);
-    if (x1 > x0) o += rect(X(x0), Y(-6), (x1 - x0) * s, 6 * s, {fill: 'var(--deep)', sw: 1.2}) + ln(X(x0), Y(-3), X(x1), Y(-3), {sw: 1}) + txt(X((x0 + x1) / 2), Y(-12), 'window', {fill: 'var(--soft)'}); }
+    if (x1 > x0) o += `<g data-p="window">` + rect(X(x0), Y(-6), (x1 - x0) * s, 6 * s, {fill: 'var(--deep)', sw: 1.2}) + ln(X(x0), Y(-3), X(x1), Y(-3), {sw: 1}) + '</g>' + txt(X((x0 + x1) / 2), Y(-12), 'window', {fill: 'var(--soft)'}); }
   o += txt(X(-3), Y(L - 6), 'west wall', {rot: true});
-  const poly = [[0, 0], [N, 0], [N, D], [P.A, D], [P.A, L], [0, L]].map(([x, z]) => `${X(x)},${Y(z)}`).join(' ');
-  o += el('polygon', {points: poly, fill: 'rgba(220,235,255,.06)', stroke: S.line, 'stroke-width': 2.2});
-  /* legs and tower sit under the top: hidden lines */
-  for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) o += rect(X(x), Y(z), 5 * s, 5 * s, {dash: '3 3', sw: 1});
-  if (d.tower) { const t = d.tower; o += rect(X(t.x), Y(t.z), t.w * s, t.d * s, {dash: '5 4', sw: 1}) + txt(X(t.x + t.w / 2), Y(P.towerAt === 'corner' ? t.z + 26 : t.z + t.d - 6), 'tower'); }
-  /* shelves */
-  for (const [k, on, lab] of [['sLX', P.sLOn, 'shelf 1'], ['sRX', P.sROn, 'shelf 2']]) if (on)
-    o += `<g data-k="${k}">` + rect(X(P[k]), Y(1), P.shelfW * s, P.shelfD * s, {fill: 'rgba(127,216,255,.12)'}) + txt(X(P[k] + P.shelfW / 2), Y(1 + P.shelfD / 2), lab) + '</g>';
-  /* mirror and its top row of bulbs */
-  if (P.mirOn) {
-    o += '<g data-k="mirX">' + rect(X(P.mirX), Y(0), P.mirW * s, 12 * s, {fill: 'rgba(255,255,255,.01)', stroke: 'none'}) + rect(X(P.mirX), Y(0), P.mirW * s, 5.5 * s, {fill: 'rgba(220,235,255,.25)', sw: 2});
-    for (let i = 0; i < d.topN; i++) { const bx = P.mirX + 5 + i * (P.mirW - 10) / (d.topN - 1); o += el('circle', {cx: X(bx), cy: Y(7.5), r: Math.max(2, 2.2 * s), fill: S.bulb}); }
-    o += txt(X(P.mirX + P.mirW / 2), Y(16), 'mirror') + '</g>';
+  const poly = [[0, 0], [N, 0], [N, D], [P.A, D], [P.A, L], [0, L]].map(([x, z]) => [X(x), Y(z)]);
+  o += `<g data-p="top arm">` + pgon(poly, {fill: deskFill(), sw: 2.2}) + '</g>';
+  /* legs, panel, drawers and tower sit under the top: hidden lines */
+  for (const [x, z] of P.panel ? [[0, 0], [0, L - 5], [P.A - 5, L - 5]] : [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) o += rect(X(x), Y(z), 5 * s, 5 * s, {dash: '3 3', sw: 1});
+  if (P.panel) o += `<g data-p="panel">` + rect(X(N - 2), Y(0), 2 * s, D * s, {fill: 'url(#hp)', sw: 1.2}) + '</g>';
+  if (d.tower) { const t = d.tower; o += `<g data-p="tower">` + rect(X(t.x), Y(t.z), t.w * s, t.d * s, {dash: '5 4', sw: 1}) + '</g>' + txt(X(t.x + t.w / 2), Y(P.towerAt === 'corner' ? t.z + 26 : t.z + t.d - 6), 'tower'); }
+  if (d.drs.length) {
+    o += `<g data-p="drawers">${VG}`;
+    if (d.stack) o += rect(d.stack.u0, d.stack.v0, d.stack.w, d.stack.dep, {dash: '6 3', sw: 1.2});
+    for (const dr of d.drs.filter(q => q.kind === 'slim')) o += rect(dr.u0, dr.v0, dr.w, dr.dep, {dash: '6 3', sw: 1.2});
+    o += '</g></g>';
+    if (d.stack) o += lab(d.TV, d.stack.u0 + d.stack.w / 2, d.stack.v0 + d.stack.dep - 9, 'drawers', {fill: 'var(--soft)'});
   }
-  /* PC: monitor on a clamp-on arm, desk mat, keyboard, mouse */
+  /* shelves */
+  for (const sh of d.shelves) {
+    const fill = 'rgba(127,216,255,.12)', open = P.shelfStyle !== 'cubby' && !sh.exposed;
+    o += `<g data-k="${sh.k}" data-p="${sh.id}">${VG}`;
+    o += P.shelfStyle === 'curved' ? pgon(curvePts(sh, 1, P.shelfD), {fill}) : rect(sh.x, 1, sh.w, P.shelfD, {fill, dash: open ? '4 3' : 'none'});
+    if (P.led) o += ln(sh.x + 1.5, P.shelfD - .5, sh.x + sh.w - 1.5, P.shelfD - .5, {stroke: ledCss(), sw: 2.5});
+    o += '</g>' + lab(d.TV, sh.x + sh.w / 2, 1 + P.shelfD / 2, sh.id === 'shelf1' ? 'shelf 1' : 'shelf 2') + '</g>';
+  }
+  /* mirror, its riser and its top row of bulbs */
+  if (P.mirOn) {
+    const mx = P.mirX;
+    o += `<g data-k="mirX" data-p="mirror">${VG}` + rect(mx, 0, P.mirW, 12, {fill: 'rgba(255,255,255,.01)', stroke: 'none'});
+    if (P.riser) o += rect(mx, 0, P.mirW, RISER.d, {dash: '4 3', sw: 1, fill: 'rgba(220,235,255,.05)'});
+    o += rect(mx, 0, P.mirW, 5.5, {fill: 'rgba(220,235,255,.25)', sw: 2});
+    if (P.glow) o += rect(mx + 2, 1.4, P.mirW - 4, 3.2, {fill: S.bulb, stroke: 'none'});
+    for (const bx of topBulbs(d)) o += circ(bx, 7.5, Math.max(2 * r1, 2.2), {fill: S.bulb});
+    o += '</g>' + lab(d.TV, mx + P.mirW / 2, P.riser ? 22 : 16, 'mirror') + '</g>';
+  }
+  /* Bingsu, loafing on the counter, facing the room */
+  if (P.cat) {
+    const cx = d.cat.u, cz = d.cat.v;
+    o += `<g data-p="cat">${VG}`;
+    o += el('path', {d: `M${cx + 12},${cz} Q${cx + 6},${cz + 11} ${cx - 9},${cz + 8}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3.2, 'stroke-linecap': 'round', style: 'vector-effect:none'});
+    o += el('ellipse', {cx, cy: cz, rx: 13, ry: 7.5, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
+    for (const sd of [-1, 1]) o += pgon([[cx - 13, cz + sd * 1.5], [cx - 15.5, cz + sd * 6], [cx - 17, cz + sd * 2.5]], {fill: CAT.s, stroke: 'none'});
+    o += circ(cx - 15, cz, 5.2, {fill: CAT.h, stroke: S.line, sw: 1}) + '</g></g>';
+  }
+  /* desk setup, in its own frame: x out from its wall, z along it */
   const mX = P.monX, ex = mX / 2 + 1, ez = d.zc + 9;
-  o += rect(X(0), Y(d.zc - 4), 7 * s, 8 * s, {sw: 1.2}) + el('circle', {cx: X(3.5), cy: Y(d.zc), r: 1.6 * s, fill: 'none', stroke: S.line, 'stroke-width': 1.5});
-  o += el('polyline', {points: `${X(3.5)},${Y(d.zc)} ${X(ex)},${Y(ez)} ${X(mX - 4)},${Y(d.zc)}`, fill: 'none', stroke: S.line, 'stroke-width': 2.5});
-  o += rect(X(mX - 3), Y(d.zc - d.monW / 2), 3 * s, d.monW * s, {fill: 'rgba(220,235,255,.3)', sw: 2});
-  o += rect(X(d.mat.x0), Y(d.mat.z0), (d.mat.x1 - d.mat.x0) * s, (d.mat.z1 - d.mat.z0) * s, {sw: 1, dash: '2 3'});
-  o += rect(X(P.kbX - KB.D / 2), Y(P.kbZ - KB.W / 2), KB.D * s, KB.W * s, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + txt(X(P.kbX), Y(P.kbZ), 'keyboard', {rot: true});
-  o += el('ellipse', {cx: X(d.msX), cy: Y(d.msZ), rx: 5.8 * s, ry: 3.1 * s, fill: 'rgba(220,235,255,.1)', stroke: S.line, 'stroke-width': 1.2});
-  /* cable hole */
-  o += el('circle', {cx: X(d.hx), cy: Y(d.hz), r: 3 * s, fill: 'none', stroke: S.bulb, 'stroke-width': 1.5}) + el('circle', {cx: X(d.hx), cy: Y(d.hz), r: 2 * s, fill: '#041d3d', stroke: 'none'});
-  o += txt(X(d.hx + 4.5), Y(d.hz), 'cables', {a: 'start', fill: 'var(--bulb)'});
+  if (P.setup === 'pc') {
+    o += `<g data-p="monitor">${PG}` + rect(0, d.zc - 4, 7, 8, {sw: 1.2}) + circ(3.5, d.zc, 1.6, {stroke: S.line, sw: 1.5});
+    o += el('polyline', {points: `3.5,${d.zc} ${ex},${ez} ${mX - 4},${d.zc}`, fill: 'none', stroke: S.line, 'stroke-width': 2.5});
+    o += rect(mX - 3, d.zc - d.monW / 2, 3, d.monW, {fill: 'rgba(220,235,255,.3)', sw: 2}) + '</g></g>' + lab(d.TP, mX - 7, d.zc + 21, 'monitor', {rot: true});
+    o += `<g data-p="kb">${PG}` + rect(d.mat.x0, d.mat.z0, d.mat.x1 - d.mat.x0, d.mat.z1 - d.mat.z0, {sw: 1, dash: '2 3'});
+    o += rect(P.kbX - KB.D / 2, P.kbZ - KB.W / 2, KB.D, KB.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, P.kbX, P.kbZ, 'keyboard', {rot: true});
+  } else if (P.setup === 'laptop') {
+    const lx0 = P.kbX - LAP.D / 2 - 3, back = LAP.S * Math.sin(LAP.tilt);
+    o += `<g data-p="kb">${PG}` + rect(lx0, P.kbZ - LAP.W / 2, LAP.D, LAP.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'});
+    o += rect(lx0 - back, P.kbZ - LAP.W / 2, back, LAP.W, {sw: 1.2, fill: 'rgba(220,235,255,.3)'}) + rect(lx0 + LAP.D - 9, P.kbZ - 5, 6, 10, {sw: 1}) + '</g></g>';
+    o += lab(d.TP, lx0 + 7, P.kbZ, 'laptop', {rot: true});
+  } else {
+    const bx0 = P.kbX - BOOK.D / 2, bz0 = P.kbZ - BOOK.W / 2, lz = cl(P.kbZ + BOOK.W / 2 + 12, 8, d.PL - 8), cz = cl(d.msZ - 19, 5, d.PL - 5);
+    o += `<g data-p="kb">${PG}` + rect(bx0, bz0, BOOK.D, BOOK.W, {sw: 1.2, fill: 'rgba(220,235,255,.12)'}) + ln(bx0, P.kbZ, bx0 + BOOK.D, P.kbZ, {sw: 1}) + '</g></g>';
+    o += `<g data-p="study">${PG}` + circ(9, lz, 6.5, {stroke: S.line, sw: 1.2}) + rect(3, cl(P.kbZ - 4, 2, d.PL - 30), 17, 24, {sw: 1, dash: '3 2'}) + circ(6, cz, 3.5, {stroke: S.line, sw: 1.2}) + '</g></g>';
+    o += lab(d.TP, P.kbX, P.kbZ - 7, 'book', {rot: true}) + lab(d.TP, 9, lz + 11, 'lamp', {rot: true});
+  }
+  if (P.setup === 'study') o += `<g data-p="mouse">${PG}` + rect(d.msX - 7.5, d.msZ - 10.5, 15, 21, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, d.msX, d.msZ, 'notes', {rot: true});
+  else o += `<g data-p="mouse">${PG}` + el('ellipse', {cx: d.msX, cy: d.msZ, rx: 5.8, ry: 3.1, fill: 'rgba(220,235,255,.1)', stroke: S.line, 'stroke-width': 1.2}) + '</g></g>';
   /* bunk bed: only its corner, cut off with break lines */
-  const bx = d.bx, cutX = bx + 42, cutZ = L + 14;
-  o += `<clipPath id="bedclip"><rect x="${X(bx - 1)}" y="${Y(-1)}" width="${(cutX - bx + 1) * s}" height="${(cutZ + 1) * s}"/></clipPath><g clip-path="url(#bedclip)">`;
+  const bx = d.bx, cutX = bx + 42, cutZ = Math.max(L, 90) + 14;
+  o += `<clipPath id="bedclip"><rect x="${X(bx - 1)}" y="${Y(-1)}" width="${(cutX - bx + 1) * s}" height="${(cutZ + 1) * s}"/></clipPath><g clip-path="url(#bedclip)" data-p="bed">`;
   o += rect(X(bx), Y(0), 100 * s, 200 * s, {fill: 'rgba(220,235,255,.06)', sw: 2}) + rect(X(bx + 4), Y(4), 92 * s, 192 * s, {dash: '5 4', sw: 1});
   o += rect(X(bx), Y(0), 6 * s, 6 * s, {sw: 1.5}) + rect(X(bx + 14), Y(8), 48 * s, 26 * s, {sw: 1.2, fill: 'rgba(220,235,255,.12)'});
   o += '</g>' + brk(X(cutX), Y(-2), X(cutX), Y(cutZ)) + brk(X(bx - 2), Y(cutZ), X(cutX), Y(cutZ));
   o += txt(X(bx + 22), Y(L / 2 + 8), 'bunk bed');
   o += dim(X(N), Y(-16), X(bx), Y(-16), f1(FIX.bedGap));
-  /* Bingsu, loafing on the counter, facing the room */
-  if (P.cat) {
-    const cx = d.catX, cz = d.catZ;
-    o += el('path', {d: `M${X(cx + 12)},${Y(cz)} Q${X(cx + 6)},${Y(cz + 11)} ${X(cx - 9)},${Y(cz + 8)}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3.2 * s, 'stroke-linecap': 'round'});
-    o += el('ellipse', {cx: X(cx), cy: Y(cz), rx: 13 * s, ry: 7.5 * s, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
-    for (const sd of [-1, 1]) o += el('polygon', {points: [[cx - 13, cz + sd * 1.5], [cx - 15.5, cz + sd * 6], [cx - 17, cz + sd * 2.5]].map(([x, z]) => X(x) + ',' + Y(z)).join(' '), fill: CAT.s});
-    o += el('circle', {cx: X(cx - 15), cy: Y(cz), r: 5.2 * s, fill: CAT.h, stroke: S.line, 'stroke-width': 1});
-  }
   /* chair, seen from above */
   if (P.chair) {
-    const pg = pts => el('polygon', {points: pts.map(([x, z]) => `${X(x)},${Y(z)}`).join(' '), fill: 'rgba(255,210,122,.08)', stroke: S.bulb, 'stroke-width': 1.2});
-    o += pg(chairPts(d, -21, 21, -20, 22)) + pg(chairPts(d, -19, 19, -24.5, -19.5));
+    const pg = pts => pgon(pts.map(([x, z]) => [X(x), Y(z)]), {fill: 'rgba(255,210,122,.08)', stroke: S.bulb, sw: 1.2});
+    o += `<g data-p="chair">` + pg(chairPts(d, -21, 21, -20, 22)) + pg(chairPts(d, -19, 19, -24.5, -19.5)) + '</g>';
     o += txt(X(d.chX), Y(d.chZ), 'chair', {fill: 'var(--bulb)'});
   }
-  o += txt(X(mX - 7), Y(d.zc + 21), 'monitor', {rot: true});
   /* the open counter in front of the mirror */
-  o += txt(X((P.A + 10 + N) / 2), Y(D - 4.5), 'vanity counter', {fill: 'var(--soft)'});
+  o += lab(d.TV, d.VL / 2 + (d.vA ? 6 : 0), d.VD - 4.5, 'vanity counter', {fill: 'var(--soft)'});
   /* dimensions */
   o += dim(X(0), Y(-16), X(N), Y(-16), f1(N), {ext: [[X(0), Y(-6), X(0), Y(-19)], [X(N), Y(-6), X(N), Y(-19)]]});
   o += dim(X(-26), Y(0), X(-26), Y(L), f1(L), {ext: [[X(-6), Y(L), X(-29), Y(L)]]});
@@ -493,123 +705,158 @@ function drawPlan() {
   o += dim(X(P.A + 6), Y(D), X(P.A + 6), Y(L), f1(L - D), {});
   box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="Top-down plan of the L-shaped desk">${o}</svg>`;
 }
+const topBulbs = d => d.topN === 1 ? [P.mirX + P.mirW / 2] : Array.from({length: d.topN}, (_, i) => P.mirX + 5 + i * (P.mirW - 10) / (d.topN - 1));
+const sideBulbs = (d, base) => d.sideN === 1 ? [base + P.mirH / 2] : Array.from({length: d.sideN}, (_, i) => base + 6 + i * (P.mirH - 14) / (d.sideN - 1));
 
-/* ---------- north wall elevation: x across, height up ---------- */
-function drawNorth() {
-  const box = document.getElementById('north'), d = derive(), {N, H, T} = FIX;
-  const topY = Math.max(H + Math.max(P.mirH, P.shelfH) + 6, d.post + 3, P.winSill + P.winH + 6);
-  const f = frame(box, -36, d.bx + 46, -4, topY + 14, true), {X, Y, s} = f; SC.north = s;
-  let o = hatch('hn');
-  o += rect(X(-8), Y(0), (d.bx + 52) * s, 4 * s, {fill: 'url(#hn)', sw: 1});
+/* ---------- elevations: the north wall (x across) and the west wall (facing west, north on the right) ---------- */
+function drawElev(id) {
+  const box = document.getElementById(id), d = derive(), {N, H, T} = FIX, L = d.L, isN = id === 'north';
+  const len = isN ? N : L, vHere = isN === d.vA, rz = d.rz, Hm = H + rz;
+  const vTop = Math.max(P.mirOn ? rz + P.mirH + (P.glow ? 3 : 0) : 0, P.shelfN ? P.shelfH : 0, isN && P.panel ? P.panelUp : 0);
+  const pTop = Math.max(P.setup === 'pc' ? P.monY + d.monH : P.setup === 'laptop' ? 24 : 40, isN && P.panel ? P.panelUp : 0);
+  const topY = Math.max(H + (vHere ? vTop : pTop) + 6, isN ? Math.max(d.post + 3, P.winSill + P.winH + 6) : 0);
+  const x1 = isN ? d.bx + 46 : len + 22;
+  const f = frame(box, -36, x1, -4, topY + 14, true), {X, Y, s} = f; DIR[id] = [s, 0];
+  const W = isN ? x => X(x) : z => X(L - z);                           /* room position to screen */
+  const wr = (a, b, y0, y1, o) => rect(Math.min(W(a), W(b)), Y(y1), Math.abs(b - a) * s, (y1 - y0) * s, o);
+  const Xp = u => X(len - u);                                         /* desk-setup position along its wall to screen */
+  document.getElementById(isN ? 'capN' : 'capW').textContent = vHere ? 'vanity · drag to move' : 'desk setup';
+  let o = hatch('h' + id);
+  o += rect(X(-8), Y(0), (x1 + 6) * s, 4 * s, {fill: `url(#h${id})`, sw: 1});
   const bx = d.bx, cut = bx + 40;
   /* window behind everything, cut off where the drawing stops */
-  { const x0 = P.winX, x1 = Math.min(P.winX + P.winW, cut), wt = P.winSill + P.winH;
-    if (x1 > x0) {
-      o += rect(X(x0), Y(wt), (x1 - x0) * s, P.winH * s, {dash: '6 4', sw: 1.3, fill: 'rgba(127,216,255,.05)'});
+  if (isN) { const x0 = P.winX, xe = Math.min(P.winX + P.winW, cut), wt = P.winSill + P.winH;
+    if (xe > x0) {
+      o += `<g data-p="window">` + rect(X(x0), Y(wt), (xe - x0) * s, P.winH * s, {dash: '6 4', sw: 1.3, fill: 'rgba(127,216,255,.05)'});
       if (P.winX + P.winW / 2 < cut) o += ln(X(P.winX + P.winW / 2), Y(wt), X(P.winX + P.winW / 2), Y(P.winSill), {dash: '6 4', sw: 1});
-      o += txt(X((x0 + x1) / 2), Y(wt - 6), 'window', {fill: 'var(--soft)'});
+      o += '</g>' + txt(X((x0 + xe) / 2), Y(wt - 6), 'window', {fill: 'var(--soft)'});
       o += dim(X(x0 - 6), Y(0), X(x0 - 6), Y(P.winSill), f1(P.winSill) + ' sill', {right: true});
     } }
-  o += rect(X(0), Y(H), N * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
-  o += rect(X(0), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(N - 5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(P.A - 5), Y(H - T), 5 * s, (H - T) * s, {dash: '3 3', sw: 1});
-  if (d.tower) o += rect(X(d.tower.x), Y(45), d.tower.w * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.x + d.tower.w / 2), Y(22), 'tower');
-  /* shelves */
-  for (const [k, on] of [['sLX', P.sLOn], ['sRX', P.sROn]]) if (on) {
-    const sx = P[k];
-    o += `<g data-k="${k}">` + rect(X(sx), Y(H + P.shelfH), P.shelfW * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
-    for (let i = 1; i < P.tiers; i++) o += ln(X(sx), Y(H + i * d.tierGap), X(sx + P.shelfW), Y(H + i * d.tierGap), {sw: 1.5});
-    o += '</g>';
+  /* desk top, legs, bed-side panel, tower */
+  o += `<g data-p="${isN ? 'top' : 'arm'}">` + rect(X(0), Y(H), len * s, T * s, {fill: deskFill(), sw: 2}) + '</g>';
+  if (isN) {
+    o += wr(0, 5, 0, H - T) + wr(P.A - 5, P.A, 0, H - T, {dash: '3 3', sw: 1});
+    o += P.panel ? `<g data-p="panel">` + wr(N - 2, N, 0, H - T, {fill: `url(#h${id})`}) + (P.panelUp > 0 ? wr(N - 2, N, H, H + P.panelUp, {fill: `url(#h${id})`}) : '') + '</g>' : wr(N - 5, N, 0, H - T);
+  } else o += wr(0, 5, 0, H - T) + wr(L - 5, L, 0, H - T);
+  if (d.tower) { const t = d.tower; o += `<g data-p="tower">` + (isN ? wr(t.x, t.x + t.w, 0, 45, {dash: '5 4', sw: 1.2}) : wr(t.z, t.z + t.d, 0, 45, {dash: '5 4', sw: 1.2})) + '</g>';
+    o += txt(isN ? W(t.x + t.w / 2) : W(t.z + t.d / 2), Y(22), !isN && P.towerAt === 'corner' ? 'tower (far end)' : 'tower'); }
+  if (vHere) {
+    /* drawers, face on */
+    if (d.drs.length) {
+      o += `<g data-p="drawers">`;
+      if (d.stack) o += rect(X(d.stack.u0), Y(H - T), d.stack.w * s, (H - T) * s, {sw: 1.2});
+      for (const dr of d.drs) o += rect(X(dr.u0), Y(dr.y0 + dr.h), dr.w * s, dr.h * s, {fill: deskFill(), sw: 1.2}) + ln(X(dr.u0 + dr.w / 2 - 5), Y(dr.y0 + dr.h * .6), X(dr.u0 + dr.w / 2 + 5), Y(dr.y0 + dr.h * .6), {sw: 2});
+      o += '</g>';
+    }
+    /* shelves */
+    for (const sh of d.shelves) {
+      const sx = sh.x, sides = P.shelfStyle === 'cubby' || sh.exposed;
+      o += `<g data-k="${sh.k}" data-p="${sh.id}">` + rect(X(sx), Y(H + P.shelfH), sh.w * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)', dash: sides ? 'none' : '4 3', sw: sides ? 1.5 : 1});
+      for (let i = 1; i <= P.tiers; i++) o += ln(X(sx), Y(H + i * d.tierGap), X(sx + sh.w), Y(H + i * d.tierGap), {sw: 1.5});
+      if (P.led) for (let i = 1; i <= P.tiers; i++) o += ln(X(sx + 1.5), Y(H + i * d.tierGap - 1), X(sx + sh.w - 1.5), Y(H + i * d.tierGap - 1), {stroke: ledCss(), sw: 2.5});
+      o += '</g>';
+    }
+    /* mirror on its riser, with bulbs and glow bar */
+    const mT = Hm + P.mirH;
+    if (P.mirOn) {
+      o += `<g data-k="mirX" data-p="mirror">`;
+      if (P.riser) o += rect(X(P.mirX), Y(Hm), P.mirW * s, 1.5 * s, {fill: 'var(--deep)'}) + rect(X(P.mirX), Y(Hm), 1.5 * s, rz * s) + rect(X(P.mirX + P.mirW - 1.5), Y(Hm), 1.5 * s, rz * s);
+      o += rect(X(P.mirX), Y(mT), P.mirW * s, P.mirH * s, {sw: 2, fill: 'var(--deep)'}) + rect(X(P.mirX + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
+      if (P.glow) o += rect(X(P.mirX + 2), Y(mT + 2.4), (P.mirW - 4) * s, 2.4 * s, {fill: S.bulb, stroke: 'none'});
+      const r = Math.max(2, 2.1 * s);
+      for (const x of topBulbs(d)) o += circ(X(x), Y(mT - 2), r, {fill: S.bulb});
+      for (const y of sideBulbs(d, Hm)) o += circ(X(P.mirX + 2), Y(y), r, {fill: S.bulb}) + circ(X(P.mirX + P.mirW - 2), Y(y), r, {fill: S.bulb});
+      o += '</g>';
+    }
+    /* dimensions */
+    const dy = Y(topY + 8);
+    for (const sh of d.shelves) o += dim(X(sh.x), dy, X(sh.x + sh.w), dy, f1(sh.w));
+    if (P.mirOn) o += dim(X(P.mirX), dy, X(P.mirX + P.mirW), dy, f1(P.mirW));
+    o += dim(X(-29), Y(0), X(-29), Y(H), f1(H), {ext: [[X(0), Y(H), X(-32), Y(H)]]});
+    if (P.mirOn) o += dim(X(-18), Y(Hm), X(-18), Y(mT), f1(P.mirH), {ext: [[X(P.mirX), Y(mT), X(-21), Y(mT)]]});
+    if (d.shelves.length) o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(d.shelves[0].x), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
+    /* Bingsu in profile */
+    if (P.cat) {
+      const cx = d.cat.u, hx = cx - 14, hy = H + 11.5;
+      o += `<g data-p="cat">` + el('path', {d: `M${X(cx + 12)},${Y(H + 2.5)} Q${X(cx + 2)},${Y(H - 0.5)} ${X(cx - 7)},${Y(H + 1.5)}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3 * s, 'stroke-linecap': 'round', style: 'vector-effect:none'});
+      o += el('ellipse', {cx: X(cx), cy: Y(H + 6), rx: 13 * s, ry: 6.3 * s, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
+      for (const ex of [-3.4, 2]) o += pgon([[hx + ex - 2.2, hy + 3.5], [hx + ex, hy + 9.5], [hx + ex + 2.4, hy + 4]].map(([x, y]) => [X(x), Y(y)]), {fill: CAT.s, sw: .8});
+      o += circ(X(hx), Y(hy), 5.4 * s, {fill: CAT.h, stroke: S.line, sw: 1});
+      o += circ(X(hx - 2.6), Y(hy + .8), .95 * s, {fill: CAT.eye}) + circ(X(hx - 4.9), Y(hy - 1.2), .6 * s, {fill: CAT.nose}) + '</g>';
+    }
+  } else {
+    /* the desk setup, face on */
+    const ky = H;
+    if (P.setup === 'pc') {
+      const mb = H + P.monY, mt = mb + d.monH, pt = mb + d.monH * 0.7;
+      o += `<g data-p="monitor">` + rect(Xp(d.zc + 4), Y(H + 2), 8 * s, (T + 8) * s, {sw: 1.2});   /* clamp around the desktop */
+      o += rect(Xp(d.zc + 1.6), Y(pt), 3.2 * s, (pt - H - 2) * s, {sw: 1.2, dash: '4 3'}) + rect(Xp(d.zc + 1.6), Y(mb), 3.2 * s, Math.max(0, mb - H - 2) * s, {sw: 1.5});
+      o += rect(Xp(d.zc + d.monW / 2), Y(mt), d.monW * s, d.monH * s, {fill: 'rgba(220,235,255,.18)', sw: 2}) + '</g>';
+      o += `<g data-p="kb">` + rect(Xp(P.kbZ + KB.W / 2), Y(ky + 3), KB.W * s, 3 * s, {sw: 1.2, fill: 'var(--deep)'}) + '</g>';
+      if (P.monY >= 4) o += dim(Xp(d.zc + d.monW / 2 + 5), Y(H), Xp(d.zc + d.monW / 2 + 5), Y(mb), f1(P.monY));
+      o += txt(Xp(d.zc), Y((mb + mt) / 2), `${P.mon}" monitor`);
+      o += dim(Xp(d.zc + d.monW / 2), Y(mt + 8), Xp(d.zc - d.monW / 2), Y(mt + 8), f1(d.monW));
+      o += dim(X(len + 12), Y(0), X(len + 12), Y(mt), f1(mt) + ' top of screen', {right: true, ext: [[Xp(d.zc - d.monW / 2), Y(mt), X(len + 15), Y(mt)]]});
+    } else if (P.setup === 'laptop') {
+      const sh = LAP.S * Math.cos(LAP.tilt);
+      o += `<g data-p="kb">` + rect(Xp(P.kbZ + LAP.W / 2), Y(ky + 1.6), LAP.W * s, 1.6 * s, {sw: 1.2, fill: 'var(--deep)'}) + rect(Xp(P.kbZ + LAP.W / 2), Y(ky + 1.6 + sh), LAP.W * s, sh * s, {fill: 'rgba(220,235,255,.18)', sw: 1.5}) + '</g>';
+      o += txt(Xp(P.kbZ), Y(ky + 1.6 + sh / 2), 'laptop');
+    } else {
+      const lz = cl(P.kbZ + BOOK.W / 2 + 12, 8, d.PL - 8);
+      o += `<g data-p="kb">` + rect(Xp(P.kbZ + BOOK.W / 2), Y(ky + 2.2), BOOK.W * s, 2.2 * s, {sw: 1.2, fill: 'var(--deep)'}) + '</g>';
+      o += `<g data-p="study">` + rect(Xp(lz + 6.5), Y(ky + 2), 13 * s, 2 * s, {sw: 1.2}) + ln(Xp(lz), Y(ky + 2), Xp(lz - 6), Y(ky + 34), {sw: 2}) + ln(Xp(lz - 6), Y(ky + 34), Xp(lz - 16), Y(ky + 30), {sw: 2});
+      o += pgon([[Xp(lz - 12), Y(ky + 33)], [Xp(lz - 20), Y(ky + 32)], [Xp(lz - 21), Y(ky + 26)], [Xp(lz - 13), Y(ky + 27)]], {fill: 'rgba(255,210,122,.35)', stroke: S.bulb, sw: 1.2});
+      const sz = cl(P.kbZ - 4, 2, d.PL - 30);
+      for (let i = 0; i < 3; i++) o += rect(Xp(sz + 24 - i), Y(ky + 3.5 * (i + 1)), (24 - i * 1.5) * s, 3.5 * s, {sw: 1, dash: '3 2'});
+      o += '</g>' + txt(Xp(lz - 6), Y(ky + 40), 'lamp');
+    }
+    if (P.setup === 'study') o += `<g data-p="mouse">` + rect(Xp(d.msZ + 10.5), Y(ky + 1), 21 * s, 1 * s, {sw: 1.2, fill: 'var(--deep)'}) + '</g>';
+    else o += `<g data-p="mouse">` + el('ellipse', {cx: Xp(d.msZ), cy: Y(H + 1.8), rx: 3.1 * s, ry: 1.8 * s, fill: 'var(--deep)', stroke: S.line, 'stroke-width': 1.2}) + '</g>';
+    o += dim(X(-14), Y(0), X(-14), Y(H), f1(H), {ext: [[X(0), Y(H), X(-17), Y(H)]]});
   }
-  /* mirror with bulbs */
-  const mT = H + P.mirH;
-  if (P.mirOn) {
-    o += '<g data-k="mirX">' + rect(X(P.mirX), Y(mT), P.mirW * s, P.mirH * s, {sw: 2, fill: 'var(--deep)'}) + rect(X(P.mirX + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
-    const r = Math.max(2, 2.1 * s);
-    for (let i = 0; i < d.topN; i++) o += el('circle', {cx: X(P.mirX + 5 + i * (P.mirW - 10) / (d.topN - 1)), cy: Y(mT - 2), r, fill: S.bulb});
-    for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); o += el('circle', {cx: X(P.mirX + 2), cy: Y(y), r, fill: S.bulb}) + el('circle', {cx: X(P.mirX + P.mirW - 2), cy: Y(y), r, fill: S.bulb}); }
-    o += '</g>';
+  o += dim(X(0), Y(-1) + 22, X(len), Y(-1) + 22, f1(len));
+  if (isN) {
+    /* bunk bed seen end-on, cut off with a break line */
+    o += `<g data-p="bed">` + rect(X(bx), Y(d.post), 6 * s, d.post * s, {fill: 'rgba(220,235,255,.1)'});
+    for (const [y0, y1, fill] of [[25, 37, 'none'], [37, 53, 'rgba(220,235,255,.16)'], [d.ub, d.ub + 12, 'none'], [d.ub + 12, d.ub + 28, 'rgba(220,235,255,.16)'], [d.ub + 38, d.ub + 44, 'none']])
+      o += rect(X(bx + 6), Y(y1), (cut - bx - 6) * s, (y1 - y0) * s, {fill, sw: 1.3});
+    o += '</g>' + brk(X(cut), Y(-1), X(cut), Y(topY)) + txt(X(bx + 23), Y((53 + d.ub) / 2), 'bunk bed');
   }
-  /* dimensions */
-  const dy = Y(topY + 8);
-  if (P.sLOn) o += dim(X(P.sLX), dy, X(P.sLX + P.shelfW), dy, f1(P.shelfW));
-  if (P.mirOn) o += dim(X(P.mirX), dy, X(P.mirX + P.mirW), dy, f1(P.mirW));
-  if (P.sROn) o += dim(X(P.sRX), dy, X(P.sRX + P.shelfW), dy, f1(P.shelfW));
-  o += dim(X(-29), Y(0), X(-29), Y(H), f1(H), {ext: [[X(0), Y(H), X(-32), Y(H)]]});
-  if (P.mirOn) o += dim(X(-18), Y(H), X(-18), Y(mT), f1(P.mirH), {ext: [[X(P.mirX), Y(mT), X(-21), Y(mT)]]});
-  if (P.sLOn || P.sROn) o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(P.sLOn ? P.sLX : P.sRX), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
-  /* bunk bed seen end-on, cut off with a break line */
-  o += rect(X(bx), Y(d.post), 6 * s, d.post * s, {fill: 'rgba(220,235,255,.1)'});
-  for (const [y0, y1, fill] of [[25, 37, 'none'], [37, 53, 'rgba(220,235,255,.16)'], [d.ub, d.ub + 12, 'none'], [d.ub + 12, d.ub + 28, 'rgba(220,235,255,.16)'], [d.ub + 38, d.ub + 44, 'none']])
-    o += rect(X(bx + 6), Y(y1), (cut - bx - 6) * s, (y1 - y0) * s, {fill, sw: 1.3});
-  o += brk(X(cut), Y(-1), X(cut), Y(topY)) + txt(X(bx + 23), Y((53 + d.ub) / 2), 'bunk bed');
-  /* Bingsu in profile, facing west */
-  if (P.cat) {
-    const cx = d.catX, hx = cx - 14, hy = H + 11.5;
-    o += el('path', {d: `M${X(cx + 12)},${Y(H + 2.5)} Q${X(cx + 2)},${Y(H - 0.5)} ${X(cx - 7)},${Y(H + 1.5)}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3 * s, 'stroke-linecap': 'round'});
-    o += el('ellipse', {cx: X(cx), cy: Y(H + 6), rx: 13 * s, ry: 6.3 * s, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
-    for (const ex of [-3.4, 2]) o += el('polygon', {points: [[hx + ex - 2.2, hy + 3.5], [hx + ex, hy + 9.5], [hx + ex + 2.4, hy + 4]].map(([x, y]) => X(x) + ',' + Y(y)).join(' '), fill: CAT.s, stroke: S.line, 'stroke-width': .8});
-    o += el('circle', {cx: X(hx), cy: Y(hy), r: 5.4 * s, fill: CAT.h, stroke: S.line, 'stroke-width': 1});
-    o += el('circle', {cx: X(hx - 2.6), cy: Y(hy + .8), r: .95 * s, fill: CAT.eye}) + el('circle', {cx: X(hx - 4.9), cy: Y(hy - 1.2), r: .6 * s, fill: CAT.nose});
-  }
-  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="North wall elevation with mirror, shelves and window">${o}</svg>`;
-}
-
-/* ---------- west wall elevation: facing west, north is on the right ---------- */
-function drawWest() {
-  const box = document.getElementById('west'), d = derive(), {L, H, T} = FIX;
-  const topY = H + Math.max(P.monY + d.monH, P.mirOn ? P.mirH : 0, P.sLOn || P.sROn ? P.shelfH : 0) + 6;
-  const f = frame(box, -26, L + 22, -4, topY + 18, true), {s} = f, X = z => f.X(L - z), Y = f.Y;
-  let o = hatch('hw');
-  o += rect(X(L + 8), Y(0), (L + 30) * s, 4 * s, {fill: 'url(#hw)', sw: 1});
-  o += rect(X(L), Y(H), L * s, T * s, {fill: 'rgba(220,235,255,.12)', sw: 2});
-  o += rect(X(5), Y(H - T), 5 * s, (H - T) * s, {}) + rect(X(L), Y(H - T), 5 * s, (H - T) * s, {});
-  if (d.tower) o += rect(X(d.tower.z + d.tower.d), Y(45), d.tower.d * s, 45 * s, {dash: '5 4', sw: 1.2}) + txt(X(d.tower.z + d.tower.d / 2), Y(22), P.towerAt === 'corner' ? 'tower (far end)' : 'tower');
-  /* shelf and mirror seen side-on at the north end */
-  if (P.sLOn || P.sROn) {
-    o += rect(X(1 + P.shelfD), Y(H + P.shelfH), P.shelfD * s, P.shelfH * s, {fill: 'rgba(127,216,255,.08)'});
-    for (let i = 1; i < P.tiers; i++) o += ln(X(1 + P.shelfD), Y(H + i * d.tierGap), X(1), Y(H + i * d.tierGap));
-  }
-  if (P.mirOn) o += rect(X(5.5), Y(H + P.mirH), 4 * s, P.mirH * s, {dash: '4 3', sw: 1});
-  /* monitor face-on */
-  const mb = H + P.monY, mt = mb + d.monH, pt = mb + d.monH * 0.7;
-  o += rect(X(d.zc + 4), Y(H + 2), 8 * s, (T + 8) * s, {sw: 1.2});   /* clamp around the desktop */
-  o += rect(X(d.zc + 1.6), Y(pt), 3.2 * s, (pt - H - 2) * s, {sw: 1.2, dash: '4 3'}) + rect(X(d.zc + 1.6), Y(mb), 3.2 * s, Math.max(0, mb - H - 2) * s, {sw: 1.5});
-  o += rect(X(d.zc + d.monW / 2), Y(mt), d.monW * s, d.monH * s, {fill: 'rgba(220,235,255,.18)', sw: 2});
-  /* keyboard and mouse on the desk, in front of the screen */
-  o += rect(X(P.kbZ + KB.W / 2), Y(H + 3), KB.W * s, 3 * s, {sw: 1.2, fill: 'var(--deep)'});
-  o += el('ellipse', {cx: X(d.msZ), cy: Y(H + 1.8), rx: 3.1 * s, ry: 1.8 * s, fill: 'var(--deep)', stroke: S.line, 'stroke-width': 1.2});
-  if (P.monY >= 4) o += dim(X(d.zc + d.monW / 2 + 5), Y(H), X(d.zc + d.monW / 2 + 5), Y(mb), f1(P.monY));
-  o += txt(X(d.zc), Y((mb + mt) / 2), `${P.mon}" monitor`);
-  /* dimensions */
-  o += dim(X(L), Y(-1) + 22, X(0), Y(-1) + 22, f1(L));
-  o += dim(X(d.zc + d.monW / 2), Y(mt + 8), X(d.zc - d.monW / 2), Y(mt + 8), f1(d.monW));
-  o += dim(X(L + 12), Y(0), X(L + 12), Y(H), f1(H), {ext: [[X(L), Y(H), X(L + 15), Y(H)]]});
-  o += dim(X(-12), Y(0), X(-12), Y(mt), f1(mt) + ' top of screen', {ext: [[X(d.zc - d.monW / 2), Y(mt), X(-15), Y(mt)]]});
-  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="West wall elevation with monitor">${o}</svg>`;
+  box.innerHTML = `<svg width="${f.W}" height="${f.H}" role="img" aria-label="${isN ? 'North' : 'West'} wall elevation">${o}</svg>`;
 }
 
 /* ---------- build sheet ---------- */
 function drawParts() {
-  const d = derive(), {N, D, L, H} = FIX;
+  const d = derive(), {N, D, H} = FIX, L = d.L, vA = d.vA;
+  const col = (SWATCH.find(s => s[0] === P.deskCol) || [0, P.deskCol])[1];
   const rows = [
     ['Room', `ceiling ${f1(P.ceil)} (${ftin(P.ceil)})`, `west wall to east wall ${f1(FIX.EW)}; the bunk bed stands against the east wall, ${FIX.bedGap} from the desk`],
     ['Window, north wall', `${f1(P.winW)} × ${f1(P.winH)}`, `sill ${f1(P.winSill)} from the floor, left edge ${f1(P.winX)} from the west wall; roller shade ${P.shade ? 'down' : 'up'}`],
-    ['Desktop, north run', `${f1(N)} × ${D}`, `top at ${H} from the floor`],
-    ['Desktop, west arm', `${L} × ${P.A}`, `${f1(L - D)} sticks out past the north run`]
+    ['Desktop, north run', `${f1(N)} × ${D}`, `top at ${H} from the floor; ${vA ? 'the vanity, under the window' : 'the desk setup'}`],
+    ['Desktop, west arm', `${f1(L)} × ${P.A}`, `${f1(L - D)} sticks out past the north run; ${vA ? 'the desk setup' : 'the vanity'}` + (L > FIX.L0 ? `, lengthened ${f1(L - FIX.L0)} to fit it` : '')],
+    ['Finish', `${col}, ${P.finish === 'gloss' ? 'glossy' : 'matte'}`, P.finish === 'gloss' ? 'high-gloss lacquer or gloss laminate on the tops, panel and drawer fronts' : 'matte laminate or satin paint on the tops, panel and drawer fronts']
   ];
-  if (P.mirOn) rows.push(['Vanity mirror', `${P.mirW} × ${P.mirH}`, `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side); left edge ${f1(P.mirX)} from the west end`]);
-  const ns = (P.sLOn ? 1 : 0) + (P.sROn ? 1 : 0);
-  if (ns) rows.push([ns === 2 ? 'Side shelves (2)' : 'Side shelf', `${f1(P.shelfW)} × ${P.shelfD} × ${P.shelfH}`, `${P.tiers} tiers, about ${f1(d.tierGap)} apart; ` + [P.sLOn && `shelf 1 at ${f1(P.sLX)}`, P.sROn && `shelf 2 at ${f1(P.sRX)}`].filter(Boolean).join(', ') + ' from the west end']);
-  rows.push(
-    ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} from the north wall`],
-    ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp, or a grommet hole'],
-    ['60% keyboard', `${KB.W} × ${KB.D}`, `centre ${f1(P.kbX)} from the west wall, ${f1(P.kbZ)} from the north wall`],
-    ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard, on a desk mat about ${f1(d.mat.x1 - d.mat.x0)} × ${f1(d.mat.z1 - d.mat.z0)}`],
-    ['Cable hole', '6 round', `grommet ${f1(d.hz)} from the north wall, ${d.hx} from the west wall, for cords to drop behind the desk`],
-    ['Bunk bed', `about 100 × 200 × ${f1(d.post)}`, `${FIX.bedGap} to the right of the desk, against the east wall (twin size); top mattress ${f1(P.topM)} from the floor` + (Math.abs(P.topM - J.chin + 7.62) < .6 ? ', 3 in below Jireh’s chin' : '')]
-  );
+  if (P.panel) rows.push(['Bed-side panel', `2 × ${D} × ${f1(H + P.panelUp)}`, `solid wood (or the desk finish) closing the east end of the north run, in place of its two legs` + (P.panelUp ? `; rises ${f1(P.panelUp)} above the desk between it and the bunk bed` : '')]);
+  if (P.mirOn) rows.push(['Vanity mirror', `${P.mirW} × ${P.mirH}`, (d.bulbs ? `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side)` : 'no bulbs') + (P.glow ? ', LED glow bar along the top' : '') + `; left edge ${f1(P.mirX)} from the ${endL()}` + (vA ? '' : ' of the west arm')]);
+  if (P.mirOn && P.riser) rows.push(['Shelf under the mirror', `${P.mirW} × ${RISER.d} × ${RISER.h}`, 'open-fronted riser the mirror stands on, with room for brushes and palettes underneath']);
+  if (P.shelfN) {
+    const st = {cubby: 'enclosed cubbies', open: 'open shelves', curved: 'curved open shelves, the outer front corner rounded'}[P.shelfStyle];
+    const ex = d.shelves.filter(s => s.exposed).length && P.shelfStyle !== 'cubby' ? `; the one at the open end of the desk is walled in like a cubby so nothing falls off` : '';
+    rows.push([P.shelfN === 2 ? 'Side shelves (2)' : 'Side shelf', `${f1(P.shelfW)} × ${P.shelfD} × ${P.shelfH}`, `${st}, ${P.tiers} tiers about ${f1(d.tierGap)} apart${ex}; ` + d.shelves.map(s => `${s.id === 'shelf1' ? 'shelf 1' : 'shelf 2'} at ${f1(s.x)}`).join(', ') + ` from the ${endL()}`]);
+    if (P.led) rows.push(['LED strips', `${f1(P.shelfW - 3)} long × ${P.tiers * P.shelfN}`, `${P.ledCol === 'warm' ? 'warm white' : P.ledCol === 'cool' ? 'cool white' : P.ledCol} adhesive strip under the front edge of each tier`]);
+  }
+  if (d.stack) rows.push(['Drawer stack', `${d.stack.w} × ${f1(d.stack.dep)} × ${H - FIX.T}`, `${P.drawerN} drawers under the ${vA ? 'east end of the north run' : 'south end of the west arm'}, ${f1(d.stack.u0)} from the ${endL()}`]);
+  if (d.drs.some(q => q.kind === 'slim')) { const q = d.drs.find(q => q.kind === 'slim'); rows.push(['Slim drawer', `${f1(q.w)} × 40 × 10`, 'hangs under the vanity counter, centred under the mirror, for makeup']); }
+  if (P.setup === 'pc') rows.push(
+    ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} ${pcFrom()}`],
+    ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp'],
+    ['60% keyboard', `${KB.W} × ${KB.D}`, `centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`],
+    ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard, on a desk mat about ${f1(d.mat.x1 - d.mat.x0)} × ${f1(d.mat.z1 - d.mat.z0)}`]);
+  else if (P.setup === 'laptop') rows.push(['Laptop', `${LAP.W} × ${LAP.D}`, `14-inch, open; centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`], ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the laptop`]);
+  else rows.push(['Study things', 'book, notebook, lamp', `open textbook ${BOOK.W} × ${BOOK.D} at ${f1(P.kbZ)} ${pcFrom()}, notebook and pen to its right, a desk lamp, a pen cup and a stack of books by the wall`]);
+  rows.push(['Bunk bed', `about 100 × 200 × ${f1(d.post)}`, `${FIX.bedGap} to the right of the desk, against the east wall (twin size); top mattress ${f1(P.topM)} from the floor` + (Math.abs(P.topM - J.chin + 7.62) < .6 ? ', 3 in below Jireh’s chin' : '')]);
   if (d.tower) rows.push(['PC tower', 'about 20 × 45 × 45', P.towerAt === 'corner' ? 'on the floor under the east end of the north run, in the corner by the bunk bed' : 'on the floor under the south end of the west arm, against the west wall, front facing the room']);
-  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high, 42 × 42`, `compact, armless, with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'PC' : 'vanity'}` + (!d.fits ? '. There is no clear spot for it here: something is in the way' : d.far ? '. There is no room to sit right at it, so it stands at the nearest clear spot' : '')]);
+  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high, 42 × 42`, `compact, armless, with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'}` + (!d.fits ? '. There is no clear spot for it here: something is in the way' : d.far ? '. There is no room to sit right at it, so it stands at the nearest clear spot' : '')]);
   if (P.jireh) {
     const elbow = Math.round(P.seatH + 24), gap = H - elbow;
     rows.push(['Jireh', '155 tall (5′1″)', gap > 3
@@ -618,7 +865,7 @@ function drawParts() {
   }
   if (P.cat) rows.push(['Bingsu', 'about 40 long', 'grey and fluffy, loafing on the counter (decoration only)']);
   document.getElementById('parts').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
-  document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or north wall drawing to move it.';
+  document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or the wall drawing it stands against to move it.';
 }
 
 /* ---------- 3D ---------- */
@@ -633,12 +880,14 @@ if (ok3) try {
   controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49;
 } catch (e) { ok3 = false; }
 function resetView() { camera.position.set(40, 205, 335); controls.target.set(60, 92, 45); controls.update(); }
-const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0xf2a7c3, pillow: 0xffffff, hole: 0x0b0b0e, wood: 0xe4cfae, leg: 0xf4f1ec,
+const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0xf2a7c3, pillow: 0xffffff, hole: 0x0b0b0e, leg: 0xf4f1ec,
   wall: 0xefe7f3, ceiling: 0xf7f3f8, floor: 0xb9a184, base: 0xfbf8fb, frame: 0xffffff, glass: 0xbfd8f2, black: 0x1d1f24, shelf: 0xf7f3ee,
   winFrame: 0xf8f6f2, winGlass: 0xcfe6f7, shade: 0xf1eadf, kbcase: 0xeeeaf3, key: 0xfbfaff, keyA: 0xf2a7c3, keyB: 0xc5b4ef, mouse: 0xf4f2f7, wheel: 0x8a8d96,
-  deskmat: 0xc9bfe0, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, dark: 0x1b1416, lip: 0xc27b74, fixture: 0xfffaf0};
+  deskmat: 0xc9bfe0, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, dark: 0x1b1416, lip: 0xc27b74, fixture: 0xfffaf0,
+  handle: 0xd6bd88, inner: 0xf3eee6, laptop: 0xd8d5dd, lapKey: 0x45434b, paper: 0xfbf8f1, cover: 0x8fb3d9, notebook: 0xf2b8c8, pen: 0x2b2c31, lampC: 0xf4f1ec, cup: 0xc5b4ef};
 const SPEC = {glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
-  hair: {roughness: .5}, dark: {roughness: .4}};
+  hair: {roughness: .5}, dark: {roughness: .4}, handle: {roughness: .3, metalness: .7}, laptop: {roughness: .35, metalness: .5}};
+/* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
 const texCache = {};
 function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
@@ -671,25 +920,63 @@ function screenTex() {
   g.fillStyle = '#fff'; g.font = '600 12px sans-serif'; g.fillText('♥', 10, 283);
   return (texCache.scr = new THREE.CanvasTexture(c));
 }
+/* a real mirror: it reflects the room (and Jireh, even when you are looking through her eyes) */
+let mirrorR = null, jg = null, envT = null;
+if (ok3 && THREE.Reflector) {
+  mirrorR = new THREE.Reflector(new THREE.PlaneGeometry(1, 1), {textureWidth: 1024, textureHeight: 1024, color: 0x8c9198, clipBias: .003});
+  const ob = mirrorR.onBeforeRender;
+  mirrorR.onBeforeRender = function (r, s, c) {   /* the mirror sees every wall, even the ones hidden from where you stand */
+    const j = jg, was = j && j.visible, cut = cutList.map(w => w.g.visible);
+    if (j) j.visible = true; for (const w of cutList) w.g.visible = true;
+    ob.call(this, r, s, c);
+    cutList.forEach((w, i) => { w.g.visible = cut[i]; }); if (j) j.visible = was;
+  };
+}
+const envTex = () => envT || (THREE.RoomEnvironment ? (envT = new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(), .04).texture) : null);
+let regMats = [], part = 'room';
+function reg(m) { m.userData.part = part; m.userData.c0 = m.color.clone(); if (m.emissive) m.userData.e0 = m.emissive.clone(); regMats.push(m); return m; }
+const HLC = ok3 ? new THREE.Color(0xffb428) : null;
+function paintHL() {
+  const k = .5 + .5 * Math.sin(performance.now() / 190);
+  for (const m of regMats) {
+    const on = !!hl && hl.has(m.userData.part);
+    if (!on && !m.userData.lit) continue;
+    m.userData.lit = on;
+    if (m.emissive) m.emissive.copy(m.userData.e0).lerp(HLC, on ? .22 + .3 * k : 0);
+    else m.color.copy(m.userData.c0).lerp(HLC, on ? .45 + .4 * k : 0);
+  }
+}
+const isOpen = id => P.drOpen !== flip.has(id);
 function build3D() {
   if (!ok3) return;
+  if (mirrorR && mirrorR.parent) mirrorR.parent.remove(mirrorR);
   if (grp) { scene.remove(grp); grp.traverse(o => { o.geometry && o.geometry.dispose(); }); }
-  grp = new THREE.Group(); scene.add(grp); tgt = grp; cutList = [];
+  grp = new THREE.Group(); scene.add(grp); tgt = grp; cutList = []; regMats = []; part = 'room'; jg = null;
   for (const l of [...scene.children]) if (l.isLight || l.userData.grid) scene.remove(l);
-  const bp = mode === 'bp', d = derive(), {N, D, L, H, T, RL} = FIX, EW = d.EW, CH = P.ceil, WT = 8;
+  const bp = mode === 'bp', d = derive(), {N, D, H, T, RL} = FIX, L = d.L, EW = d.EW, CH = P.ceil, WT = 8;
   scene.background = new THREE.Color(bp ? 0x082d5c : 0x1a1622);
-  const face = new THREE.MeshBasicMaterial({color: 0x2f6fc0, transparent: true, opacity: .28, depthWrite: false});
-  const edge = new THREE.LineBasicMaterial({color: 0xdcebff});
-  const mats = {};
-  const mat = k => mats[k] || (mats[k] = bp ? face : new THREE.MeshStandardMaterial(Object.assign({color: COL[k], roughness: .7, metalness: 0}, SPEC[k] || {})));
+  const mats = {}, edgeMats = {};
+  const deskMat = () => P.finish === 'gloss'
+    ? new THREE.MeshPhysicalMaterial({color: P.deskCol, roughness: .2, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, envMap: envTex(), envMapIntensity: P.day ? .2 : .07})
+    : new THREE.MeshStandardMaterial({color: P.deskCol, roughness: .85, metalness: 0});
+  const mat = k => { const key = k + '|' + part; return mats[key] || (mats[key] = reg(bp ? new THREE.MeshBasicMaterial({color: 0x2f6fc0, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide})
+    : k === 'wood' ? deskMat() : new THREE.MeshStandardMaterial(Object.assign({color: COL[k], roughness: .7, metalness: 0}, SPEC[k] || {})))); };
+  const edgeMat = () => edgeMats[part] || (edgeMats[part] = reg(new THREE.LineBasicMaterial({color: 0xdcebff})));
   const add = o => { tgt.add(o); return o; };
-  const edges = (g, o) => { if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edge); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); } };
+  const edges = (g, o) => { if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edgeMat()); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); } };
+  const basic = c => reg(new THREE.MeshBasicMaterial({color: c}));
   function box(w, h, dd, x, y, z, k, noEdge) {
     const g = new THREE.BoxGeometry(w, h, dd), m = add(new THREE.Mesh(g, typeof k === 'string' ? mat(k) : k));
     m.position.set(x + w / 2, y + h / 2, z + dd / 2);
     if (!noEdge) edges(g, m);
     return m;
   }
+  function rod(a, b, r, k) {
+    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, va.distanceTo(vb), 14);
+    const m = add(new THREE.Mesh(g, typeof k === 'string' ? mat(k) : k)); m.position.copy(va).add(vb).multiplyScalar(.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); edges(g, m); return m;
+  }
+  const cyl = (r1, r2, h, x, y, z, k, seg = 18) => { const g = new THREE.CylinderGeometry(r1, r2, h, seg), m = add(new THREE.Mesh(g, typeof k === 'string' ? mat(k) : k)); m.position.set(x, y + h / 2, z); edges(g, m); return m; };
   /* a group of the room that hides itself whenever it would stand between the camera and the room */
   const sect = (vis, fn) => { const g = new THREE.Group(); grp.add(g); cutList.push({g, vis}); tgt = g; fn(g); tgt = grp; return g; };
   const inside = c => c.x > 0 && c.x < EW && c.z > 0 && c.z < RL && c.y < CH;
@@ -700,11 +987,14 @@ function build3D() {
   /* baseboards stay, so a hidden wall still shows where it is */
   box(EW, 7, 1.2, 0, 0, 0, 'base', true); box(1.2, 7, RL, 0, 0, 0, 'base', true); box(1.2, 7, RL, EW - 1.2, 0, 0, 'base', true);
   const wx = P.winX, ww = P.winW, ws = P.winSill, wh = P.winH, wt = ws + wh;
+  part = 'window';
   sect(c => c.z > 0, () => {   /* north wall, with the window */
+    part = 'wall';
     box(wx + WT, CH, WT, -WT, 0, -WT, 'wall', true);
     box(EW + WT - (wx + ww), CH, WT, wx + ww, 0, -WT, 'wall', true);
     box(ww, ws, WT, wx, 0, -WT, 'wall', true);
     box(ww, CH - wt, WT, wx, wt, -WT, 'wall', true);
+    part = 'window';
     /* frame, sash bar and glass */
     box(ww, 3, WT, wx, ws, -WT, 'winFrame'); box(ww, 3, WT, wx, wt - 3, -WT, 'winFrame');
     box(3, wh, WT, wx, ws, -WT, 'winFrame'); box(3, wh, WT, wx + ww - 3, ws, -WT, 'winFrame');
@@ -715,95 +1005,224 @@ function build3D() {
       sky.position.set(wx + ww / 2, ws + wh / 2, -WT - .5);
     }
     /* roller shade: pulled down, or rolled up under the top of the window */
-    const shadeM = bp ? face : new THREE.MeshStandardMaterial({color: COL.shade, roughness: .9, emissive: P.day ? 0x5a554a : 0x000000});
+    const shadeM = bp ? mat('shade') : reg(new THREE.MeshStandardMaterial({color: COL.shade, roughness: .9, emissive: P.day ? 0x5a554a : 0x000000}));
     if (P.shade) { box(ww - 6, wh - 7, .6, wx + 3, ws + 4, -1.4, shadeM); box(ww - 6, 1.2, 1.4, wx + 3, ws + 3.4, -1.8, 'winFrame'); }
     const roll = add(new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, ww - 6, 18), shadeM));
     roll.rotation.z = Math.PI / 2; roll.position.set(wx + ww / 2, wt - 5.5, -2.6); edges(roll.geometry, roll);
   });
+  part = 'wall';
   sect(c => c.x > 0, () => box(WT, CH, RL + WT, -WT, 0, -WT, 'wall', true));             /* west wall */
   sect(c => c.x < EW, () => box(WT, CH, RL + WT, EW, 0, -WT, 'wall', true));             /* east wall, by the bed */
+  sect(c => c.z < RL, () => box(EW + 2 * WT, CH, WT, -WT, 0, RL, 'wall', true));           /* south wall, behind you */
+  part = 'ceiling';
   sect(inside, () => {                                                                      /* ceiling and its light */
     box(EW + 2 * WT, WT, RL + WT, -WT, CH, -WT, 'ceiling', true);
-    const fx = add(new THREE.Mesh(new THREE.CylinderGeometry(17, 19, 5, 32), bp ? face : (P.lamp ? new THREE.MeshBasicMaterial({color: 0xfff6e2}) : mat('fixture'))));
+    part = 'lamp';
+    const fx = add(new THREE.Mesh(new THREE.CylinderGeometry(17, 19, 5, 32), bp ? mat('fixture') : (P.lamp ? basic(0xfff6e2) : mat('fixture'))));
     fx.position.set(EW / 2, CH - 2.5, 105);
   });
 
-  /* ---------- desk ---------- */
-  box(N, T, D, 0, H - T, 0, 'wood'); box(P.A, T, L - D, 0, H - T, D, 'wood');
-  for (const [x, z] of [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) box(5, H - T, 5, x, 0, z, 'leg');
+  /* ---------- desk: the two tops, legs, and the panel on the bed side ---------- */
+  part = 'top'; box(N, T, D, 0, H - T, 0, 'wood');
+  part = 'arm'; box(P.A, T, L - D, 0, H - T, D, 'wood');
+  part = 'top';
+  for (const [x, z] of P.panel ? [[0, 0], [0, L - 5], [P.A - 5, L - 5]] : [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) box(5, H - T, 5, x, 0, z, 'leg');
+  if (P.panel) { part = 'panel'; box(2, H - T, D, N - 2, 0, 0, 'wood'); if (P.panelUp > 0) box(1.8, P.panelUp, D, N - 1.8, H, 0, 'wood'); }
+
+  /* ---------- vanity: built as if on the north run, then turned onto the west wall when it stands on the left ---------- */
+  const vg = new THREE.Group(); grp.add(vg);
+  if (!d.vA) { vg.position.set(0, 0, L); vg.rotation.y = Math.PI / 2; }
+  vg.updateMatrixWorld(true);
+  const wv = (x, y, z) => vg.localToWorld(new THREE.Vector3(x, y, z));
+  tgt = vg;
   /* shelves */
-  for (const [sx, on] of [[P.sLX, P.sLOn], [P.sRX, P.sROn]]) {
-    if (!on) continue;
-    const sw = P.shelfW;
-    box(1.5, P.shelfH, P.shelfD, sx, H, 1, 'shelf'); box(1.5, P.shelfH, P.shelfD, sx + sw - 1.5, H, 1, 'shelf');
+  const ledHex = LEDC[P.ledCol];
+  for (const sh of d.shelves) {
+    part = sh.id;
+    const sx = sh.x, sw = sh.w, sd = P.shelfD, z0 = 1, gap = d.tierGap, st = P.shelfStyle;
+    const sides = st === 'cubby' || (st === 'open' && sh.exposed), r = st === 'curved' ? Math.min(sd - .5, sw * .6) : 0;
     box(sw, P.shelfH, .6, sx, H, .4, 'shelf', true);
-    for (let i = 0; i <= P.tiers; i++) box(sw - 3, 1.5, P.shelfD, sx + 1.5, H + i * d.tierGap, 1, 'shelf');
+    if (sides) { box(1.5, P.shelfH, sd, sx, H, z0, 'shelf'); box(1.5, P.shelfH, sd, sx + sw - 1.5, H, z0, 'shelf'); }
+    if (st === 'curved' && sh.exposed) {   /* the open end gets a curved wall that follows the rounded corner */
+      const o = sh.outer, g = new THREE.CylinderGeometry(r, r, P.shelfH, 18, 1, true, o > 0 ? 0 : 1.5 * Math.PI, Math.PI / 2);
+      const m = add(new THREE.Mesh(g, bp ? mat('shelf') : reg(new THREE.MeshStandardMaterial({color: COL.shelf, roughness: .7, side: THREE.DoubleSide}))));
+      m.position.set(o > 0 ? sx + sw - r : sx + r, H + P.shelfH / 2, z0 + sd - r); edges(g, m);
+      box(1.5, P.shelfH, sd - r, o > 0 ? sx + sw - 1.5 : sx, H, z0, 'shelf');
+    }
+    for (let i = 0; i <= P.tiers; i++) {
+      const y = H + i * gap;
+      if (st === 'curved') {
+        const s2 = new THREE.Shape(), pts = curvePts(sh, z0, sd);
+        s2.moveTo(...pts[0]); for (const p of pts.slice(1)) s2.lineTo(...p);
+        const g = new THREE.ExtrudeGeometry(s2, {depth: 1.5, bevelEnabled: false});
+        const m = add(new THREE.Mesh(g, mat('shelf'))); m.rotation.x = Math.PI / 2; m.position.y = y + 1.5; edges(g, m);
+      } else box(sides ? sw - 3 : sw, 1.5, sd, sides ? sx + 1.5 : sx, y, z0, 'shelf');
+    }
+    if (P.led) {   /* LED strip under the front edge of every tier */
+      part = 'led';
+      const lm = bp ? basic(0xffd27a) : basic(ledHex), a = sx + (sides ? 1.5 : 0) + (st === 'curved' && sh.outer < 0 ? r : 0), b = sx + sw - (sides ? 1.5 : 0) - (st === 'curved' && sh.outer > 0 ? r : 0);
+      for (let i = 1; i <= P.tiers; i++) box(b - a, .5, .9, a, H + i * gap - .5, z0 + sd - 2, lm, true);
+      part = sh.id;
+    }
     if (!bp) { /* a few bottles on each tier */
-      const rnd = rng(Math.round(sx * 97) + 7);
-      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3; x < sx + sw - 4; x += 3 + rnd() * 2.5) {
-        const h = 4 + rnd() * Math.min(9, d.tierGap - 4), c = new THREE.Color().setHSL(rnd(), .55, .6);
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, h, 10), new THREE.MeshStandardMaterial({color: c, roughness: .4}));
-        m.position.set(x + 1, H + i * d.tierGap + 1.5 + h / 2, 1 + P.shelfD / 2 + (rnd() - .5) * 3); grp.add(m);
+      const rnd = rng(Math.round(sx * 97) + 7), cut = st === 'curved' ? r * .7 : 0;
+      for (let i = 0; i < P.tiers; i++) for (let x = sx + 3 + (sh.outer < 0 ? cut : 0); x < sx + sw - 4 - (sh.outer > 0 ? cut : 0); x += 3 + rnd() * 2.5) {
+        const h = 4 + rnd() * Math.min(9, gap - 4), c = new THREE.Color().setHSL(rnd(), .55, .6);
+        const m = add(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, h, 10), reg(new THREE.MeshStandardMaterial({color: c, roughness: .4}))));
+        m.position.set(x + 1, H + i * gap + 1.5 + h / 2, 1 + sd / 2 + (rnd() - .5) * 3);
       }
     }
   }
-  /* mirror */
-  const lit = P.bulbsOn && P.mirOn;
+  /* mirror, standing on its riser if it has one */
+  const lit = P.bulbsOn && P.mirOn, mx = P.mirX, Hm = H + d.rz;
   if (P.mirOn) {
-    const mx = P.mirX;
-    box(P.mirW, 2, 10, mx, H, 0, 'frame'); box(P.mirW, P.mirH, 3, mx, H, 1.5, 'frame');
-    box(P.mirW - 8, P.mirH - 8, .5, mx + 4, H + 4, 4.5, 'glass', true);
-    const bulbMat = bp ? new THREE.MeshBasicMaterial({color: 0xffd27a}) : lit ? new THREE.MeshBasicMaterial({color: 0xfff4d6}) : new THREE.MeshStandardMaterial({color: 0xe2ded6, roughness: .3});
-    const bulb = (x, y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat); m.position.set(x, y, 5.6); grp.add(m); };
-    for (let i = 0; i < d.topN; i++) bulb(mx + 5 + i * (P.mirW - 10) / (d.topN - 1), H + P.mirH - 2);
-    for (let i = 0; i < d.sideN; i++) { const y = H + 6 + i * (P.mirH - 14) / (d.sideN - 1); bulb(mx + 2, y); bulb(mx + P.mirW - 2, y); }
+    if (P.riser) {
+      part = 'riser';
+      const rw = P.mirW, rd = RISER.d, rh = RISER.h;
+      box(rw, 1.5, rd, mx, H + rh - 1.5, 0, 'shelf'); box(1.5, rh - 1.5, rd, mx, H, 0, 'shelf'); box(1.5, rh - 1.5, rd, mx + rw - 1.5, H, 0, 'shelf');
+      if (!bp) { const rnd = rng(5); for (let x = mx + 5; x < mx + rw - 6; x += 5 + rnd() * 3) cyl(1.8, 1.8, 2 + rnd() * 3, x, H, 6 + rnd() * 6, reg(new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(.9 + rnd() * .2, .4, .75), roughness: .3}))); }
+    }
+    part = 'mirror';
+    box(P.mirW, 2, 10, mx, Hm, 0, 'frame'); box(P.mirW, P.mirH, 3, mx, Hm, 1.5, 'frame');
+    box(P.mirW - 8, P.mirH - 8, .5, mx + 4, Hm + 4, 4.5, 'glass', true);
+    if (!bp && mirrorR) { mirrorR.scale.set(P.mirW - 8, P.mirH - 8, 1); mirrorR.position.set(mx + P.mirW / 2, Hm + P.mirH / 2, 5.02); vg.add(mirrorR); }
+    part = 'bulbs';
+    const bulbMat = bp ? basic(0xffd27a) : lit ? basic(0xfff4d6) : reg(new THREE.MeshStandardMaterial({color: 0xe2ded6, roughness: .3}));
+    const bulb = (x, y) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat)); m.position.set(x, y, 5.6); };
+    for (const x of topBulbs(d)) bulb(x, Hm + P.mirH - 2);
+    for (const y of sideBulbs(d, Hm)) { bulb(mx + 2, y); bulb(mx + P.mirW - 2, y); }
+    if (P.glow) { part = 'glow'; box(P.mirW - 4, 2.4, 3.2, mx + 2, Hm + P.mirH, 1.4, bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : mat('frame')); }
   }
-  /* PC */
-  function rod(a, b, r, k) {
-    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, va.distanceTo(vb), 14);
-    const m = add(new THREE.Mesh(g, mat(k))); m.position.copy(va).add(vb).multiplyScalar(.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); edges(g, m);
+  /* drawers: tap one to pull it out */
+  if (d.drs.length) {
+    part = 'drawers';
+    if (d.stack) { const k = d.stack;
+      box(1.8, H - T, k.dep, k.u0, 0, k.v0, 'wood'); box(1.8, H - T, k.dep, k.u0 + k.w - 1.8, 0, k.v0, 'wood');
+      box(k.w - 3.6, 1.5, k.dep, k.u0 + 1.8, 0, k.v0, 'wood'); box(k.w - 3.6, H - T, .6, k.u0 + 1.8, 0, k.v0, 'wood', true); }
+    for (const dr of d.drs) {
+      const g = new THREE.Group(); g.userData.drawer = dr.id; tgt.add(g); const prev = tgt; tgt = g;
+      if (isOpen(dr.id)) g.position.z = dr.dep * .62;
+      const fz = dr.v0 + dr.dep - 1.8, inH = dr.h - 2.5;
+      box(dr.w, dr.h, 1.8, dr.u0, dr.y0, fz, 'wood');
+      box(Math.min(14, dr.w * .4), 1.1, 1.3, dr.u0 + dr.w / 2 - Math.min(7, dr.w * .2), dr.y0 + dr.h * (dr.kind === 'slim' ? .45 : .62), fz + 1.8, 'handle');
+      box(1, inH, dr.dep - 2, dr.u0 + 1, dr.y0 + 1, dr.v0, 'inner', true); box(1, inH, dr.dep - 2, dr.u0 + dr.w - 2, dr.y0 + 1, dr.v0, 'inner', true);
+      box(dr.w - 4, .8, dr.dep - 2, dr.u0 + 2, dr.y0 + 1, dr.v0, 'inner', true); box(dr.w - 4, inH, .8, dr.u0 + 2, dr.y0 + 1, dr.v0, 'inner', true);
+      if (!bp && isOpen(dr.id)) {   /* makeup inside */
+        const rnd = rng(dr.id.charCodeAt(1) * 31 + 3);
+        for (let x = dr.u0 + 4; x < dr.u0 + dr.w - 5; x += 3.5 + rnd() * 3) for (let z = dr.v0 + 4; z < dr.v0 + dr.dep - 8; z += 6 + rnd() * 4) {
+          const c = new THREE.Color().setHSL(.85 + rnd() * .25, .45, .55 + rnd() * .25), m = reg(new THREE.MeshStandardMaterial({color: c, roughness: .35}));
+          if (rnd() < .5) box(2.4, 1.6, 4 + rnd() * 3, x, dr.y0 + 1.8, z, m, true); else { const cy = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 7, 10), m)); cy.rotation.x = Math.PI / 2; cy.position.set(x + 1, dr.y0 + 2.8, z + 3.5); }
+        }
+      }
+      tgt = prev;
+    }
   }
-  const y0 = H + P.monY, ym = y0 + d.monH * .55, mX = P.monX, ex = mX / 2 + 1;
-  box(7, 1.5, 8, 0, H, d.zc - 4, 'black'); box(7, 1.5, 8, 0, H - T - 1.5, d.zc - 4, 'black'); box(1.5, T + 3, 8, 5.5, H - T - 1.5, d.zc - 4, 'black');
-  rod([3.5, H, d.zc], [3.5, ym + 6, d.zc], 1.6, 'black');
-  rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
-  box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
-  box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black');
-  if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: screenTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
-    scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); }
-  /* desk mat, 60% keyboard (rows run along the desk, the number row nearest the screen) and the mouse on the right */
-  const mt = .3, ky = H + mt;
-  box(d.mat.x1 - d.mat.x0, mt, d.mat.z1 - d.mat.z0, d.mat.x0, H, d.mat.z0, 'deskmat', true);
-  const kx0 = P.kbX - KB.D / 2, kz0 = P.kbZ - KB.W / 2;
-  box(KB.D, 1.8, KB.W, kx0, ky, kz0, 'kbcase');
-  { const U = 1.905, rows = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
+  /* Bingsu: grey, fluffy, loafing on the counter and watching the room */
+  if (P.cat) {
+    part = 'cat';
+    const cx = d.cat.u, cz = d.cat.v, y = H, V = (a, b, c) => new THREE.Vector3(a, b, c);
+    const fur = bp ? reg(new THREE.MeshBasicMaterial({color: 0xc3cad4, transparent: true, opacity: .9})) : reg(new THREE.MeshStandardMaterial({color: 0x7b818b, roughness: 1}));
+    const furL = bp ? fur : reg(new THREE.MeshStandardMaterial({color: 0x9ca3ad, roughness: 1}));
+    const furD = bp ? reg(new THREE.MeshBasicMaterial({color: 0x8c949f})) : reg(new THREE.MeshStandardMaterial({color: 0x5b616b, roughness: 1}));
+    const flat = c => new THREE.MeshBasicMaterial({color: c});
+    const blob = (sx, sy, sz, x, yy, z, m) => { const o = add(new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), m)); o.scale.set(sx, sy, sz); o.position.set(x, yy, z); };
+    blob(13, 6.8, 8, cx, y + 5.6, cz, fur);
+    blob(5, 5, 6.2, cx - 9, y + 5.8, cz, furL);
+    blob(5.6, 5.2, 5.9, cx - 14, y + 11.6, cz, fur);
+    for (const sd of [-1, 1]) {
+      blob(3, 2.5, 3.1, cx - 16.2, y + 9.9, cz + sd * 2.6, furL);                              /* fluffy cheeks */
+      blob(2.4, 1.4, 2.2, cx - 11.5, y + 1.3, cz + sd * 3.2, furL);                            /* front paws */
+      const ear = add(new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.6, 4), furD)); ear.position.set(cx - 13.3, y + 17.4, cz + sd * 3.1); ear.rotation.x = sd * -.28;
+      const inner = add(new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 4), flat(0xc9a3a6))); inner.position.set(cx - 14.2, y + 17, cz + sd * 3.1); inner.rotation.x = sd * -.28;
+      blob(.85, 1, .85, cx - 19.3, y + 12.4, cz + sd * 2.1, flat(0xc8d66a));                    /* green eyes */
+      blob(.35, .75, .4, cx - 20, y + 12.4, cz + sd * 2.1, flat(0x111111));
+    }
+    blob(.6, .45, .7, cx - 19.9, y + 10.6, cz, flat(0x9c6a72));
+    const tail = new THREE.CatmullRomCurve3([V(cx + 12, y + 2.2, cz), V(cx + 11, y + 1.8, cz + 7), V(cx + 1, y + 1.8, cz + 9.5), V(cx - 8, y + 1.8, cz + 8.5)]);
+    add(new THREE.Mesh(new THREE.TubeGeometry(tail, 24, 1.7, 10), furD));
+  }
+  tgt = grp;
+
+  /* ---------- desk setup: built as if on the west arm, then turned onto the north run when the vanity is on the left ---------- */
+  const pg = new THREE.Group(); grp.add(pg);
+  if (!d.vA) { pg.position.set(N, 0, 0); pg.rotation.y = -Math.PI / 2; }
+  pg.updateMatrixWorld(true);
+  const wp = (x, y, z) => pg.localToWorld(new THREE.Vector3(x, y, z));
+  tgt = pg;
+  const mt = .3, ky = H + mt, y0 = H + P.monY, mX = P.monX;
+  if (P.setup === 'pc') {
+    part = 'monitor';
+    const ym = y0 + d.monH * .55, ex = mX / 2 + 1;
+    box(7, 1.5, 8, 0, H, d.zc - 4, 'black'); box(7, 1.5, 8, 0, H - T - 1.5, d.zc - 4, 'black'); box(1.5, T + 3, 8, 5.5, H - T - 1.5, d.zc - 4, 'black');
+    rod([3.5, H, d.zc], [3.5, ym + 6, d.zc], 1.6, 'black');
+    rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
+    box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
+    box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black');
+    if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: screenTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
+      scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); }
+    /* desk mat, 60% keyboard (rows run along the desk, the number row nearest the screen) */
+    part = 'kb';
+    box(d.mat.x1 - d.mat.x0, mt, d.mat.z1 - d.mat.z0, d.mat.x0, H, d.mat.z0, 'deskmat', true);
+    const kx0 = P.kbX - KB.D / 2, kz0 = P.kbZ - KB.W / 2;
+    box(KB.D, 1.8, KB.W, kx0, ky, kz0, 'kbcase');
+    const U = 1.905, rows = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
       [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25], [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.75], [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25]];
     const pad = (KB.W - 15 * U) / 2;
     rows.forEach((row, r) => {
-      let z = kz0 + KB.W - pad;   /* her left is south (+z) when she faces the screen */
+      let z = kz0 + KB.W - pad;   /* her left is +z when she faces the screen */
       row.forEach((w, i) => {
         const len = w * U, acc = (r === 0 && i === 0) || (r === 2 && i === row.length - 1) ? 'keyA' : (r === 4 && i === 3) ? 'keyB' : 'key';
         box(U * .8, 1.1, len - U * .2, kx0 + .45 + r * U + U * .1, ky + 1.8, z - len + U * .1, acc, true);
         z -= len;
       });
     });
+  } else if (P.setup === 'laptop') {
+    part = 'kb';
+    const lx0 = P.kbX - LAP.D / 2 - 3, lz0 = P.kbZ - LAP.W / 2;
+    box(LAP.D, 1.6, LAP.W, lx0, H, lz0, 'laptop');
+    box(LAP.D * .45, .2, LAP.W - 4, lx0 + 2, H + 1.6, lz0 + 2, 'lapKey', true);
+    box(6, .15, 10, lx0 + LAP.D - 9, H + 1.6, P.kbZ - 5, 'wheel', true);
+    const hp = new THREE.Group(); hp.position.set(lx0 + .3, H + 1.6, 0); hp.rotation.z = LAP.tilt; tgt.add(hp);
+    const prev = tgt; tgt = hp;
+    box(.6, LAP.S, LAP.W, -.3, 0, lz0, 'laptop');
+    if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(LAP.W - 2, LAP.S - 2), new THREE.MeshBasicMaterial({map: screenTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
+      scr.rotation.y = Math.PI / 2; scr.position.set(.35, LAP.S / 2, P.kbZ); }
+    tgt = prev;
+  } else {
+    /* open textbook, notebook and pen, a stack of books, a pen cup and a little lamp */
+    part = 'kb';
+    const bx0 = P.kbX - BOOK.D / 2, bz0 = P.kbZ - BOOK.W / 2;
+    box(BOOK.D, .5, BOOK.W, bx0, H, bz0, 'cover');
+    box(BOOK.D - 1.5, 1.6, BOOK.W / 2 - 1, bx0 + .75, H + .5, bz0 + .6, 'paper'); box(BOOK.D - 1.5, 1.6, BOOK.W / 2 - 1, bx0 + .75, H + .5, P.kbZ + .4, 'paper');
+    if (!bp) for (let i = 0; i < 6; i++) for (const zz of [bz0 + 2, P.kbZ + 2]) box(.25, .05, 10.5 - (i % 3) * 2, bx0 + 4 + i * 2.6, H + 2.12, zz, basic(0x9aa3b5), true);
+    part = 'study';
+    const lz = cl(P.kbZ + BOOK.W / 2 + 12, 8, d.PL - 8), sz = cl(P.kbZ - 4, 2, d.PL - 30), cz = cl(d.msZ - 19, 5, d.PL - 5);
+    [0x8fb3d9, 0xf2a7c3, 0xc5b4ef].forEach((c, i) => box(17 - i * 1.5, 3.4, 24 - i * 1.5, 3 + i * .5, H + i * 3.4, sz + i * .7, bp ? 'cover' : reg(new THREE.MeshStandardMaterial({color: c, roughness: .6}))));
+    cyl(3.5, 3.2, 9, 6, H, cz, 'cup');
+    for (const [dx, dz, c] of [[-1, .5, 0xff8cc6], [.8, -.6, 0x7cc8ff], [0, 1, 0xffd27a]]) rod([6 + dx, H + 6, cz + dz], [6 + dx * 1.6, H + 14, cz + dz * 1.6], .45, bp ? 'pen' : basic(c));
+    cyl(6.5, 6.5, 1.6, 9, H, lz, 'lampC');
+    rod([9, H + 1.6, lz], [9, H + 34, lz - 6], .7, 'lampC'); rod([9, H + 34, lz - 6], [19, H + 30, lz - 14], .7, 'lampC');
+    const head = add(new THREE.Mesh(new THREE.ConeGeometry(5, 7, 20, 1, true), bp ? mat('lampC') : reg(new THREE.MeshStandardMaterial({color: COL.lampC, roughness: .5, side: THREE.DoubleSide}))));
+    head.position.set(19, H + 27.5, lz - 14); head.rotation.z = .5; edges(head.geometry, head);
+    if (!bp) { const bl = add(new THREE.Mesh(new THREE.SphereGeometry(2, 12, 8), basic(0xfff1d0))); bl.position.set(19.6, H + 26, lz - 14); }
   }
-  { const g = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m = add(new THREE.Mesh(g, mat('mouse')));
+  part = 'mouse';
+  if (P.setup === 'study') {
+    box(15, .8, 21, d.msX - 7.5, H, d.msZ - 10.5, 'notebook');
+    rod([d.msX - 2, H + 1.3, d.msZ - 6], [d.msX + 4, H + 1.3, d.msZ + 5], .45, 'pen');
+  } else {
+    const g = new THREE.SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m = add(new THREE.Mesh(g, mat('mouse')));
     m.scale.set(5.8, 3.4, 3.1); m.position.set(d.msX + .4, ky + .3, d.msZ); edges(g, m);
     const base = add(new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .4, 28), mat('wheel'))); base.scale.set(5.8, 1, 3.1); base.position.set(d.msX + .4, ky + .2, d.msZ);
     const wh2 = add(new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .55, 16), mat('wheel'))); wh2.rotation.x = Math.PI / 2; wh2.position.set(d.msX - 2.3, ky + 3.2, d.msZ);
   }
-  /* cable hole: a dark grommet set into the top */
-  { const ring = add(new THREE.Mesh(new THREE.CylinderGeometry(3, 3, .5, 28), bp ? new THREE.MeshBasicMaterial({color: 0xffd27a}) : mat('black')));
-    ring.position.set(d.hx, H + .05, d.hz);
-    const pit = add(new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .6, 24), new THREE.MeshBasicMaterial({color: 0x050508})));
-    pit.position.set(d.hx, H + .12, d.hz); }
-  /* PC tower in the corner under the north run, by the bed; its front faces the room */
-  if (d.tower) { box(20, 45, 45, d.tower.x, 0, d.tower.z, 'black');
-    if (!bp) { box(.4, 2, .2, d.tower.x + 15, 41, d.tower.z + 45.05, new THREE.MeshBasicMaterial({color: 0xc5b4ef}), true); box(12, 30, .2, d.tower.x + 4, 6, d.tower.z + 45.05, new THREE.MeshStandardMaterial({color: 0x2a2c33, roughness: .3}), true); } }
+  tgt = grp;
+
+  /* PC tower; its front faces the room */
+  if (d.tower) { part = 'tower'; box(20, 45, 45, d.tower.x, 0, d.tower.z, 'black');
+    if (!bp) { box(.4, 2, .2, d.tower.x + 15, 41, d.tower.z + 45.05, basic(0xc5b4ef), true); box(12, 30, .2, d.tower.x + 4, 6, d.tower.z + 45.05, reg(new THREE.MeshStandardMaterial({color: 0x2a2c33, roughness: .3})), true); } }
   /* bunk bed, twin size, head against the north wall, long side against the east wall */
-  { const bx = d.bx, BW = FIX.BW, BL = FIX.BL;
+  { part = 'bed'; const bx = d.bx, BW = FIX.BW, BL = FIX.BL;
     const ub = d.ub, post = d.post;
     for (const [x, z] of [[bx, 0], [bx + BW - 6, 0], [bx, BL - 6], [bx + BW - 6, BL - 6]]) box(6, post, 6, x, 0, z, 'bed');
     for (const [y, blanket] of [[25, 'blanketL'], [ub, 'blanketU']]) {
@@ -824,34 +1243,12 @@ function build3D() {
     for (const z of [BL - 60, BL - 24]) box(3.5, post, 3.5, bx - 4.5, 0, z, 'bed');
     for (let y = 22; y < post - 5; y += 26) box(3, 3, 32.5, bx - 4.25, y, BL - 56.5, 'bed');
   }
-  /* Bingsu: grey, fluffy, loafing on the counter and watching the room */
-  if (P.cat) {
-    const cx = d.catX, cz = d.catZ, y = H, V = (a, b, c) => new THREE.Vector3(a, b, c);
-    const fur = bp ? new THREE.MeshBasicMaterial({color: 0xc3cad4, transparent: true, opacity: .9}) : new THREE.MeshStandardMaterial({color: 0x7b818b, roughness: 1});
-    const furL = bp ? fur : new THREE.MeshStandardMaterial({color: 0x9ca3ad, roughness: 1});
-    const furD = bp ? new THREE.MeshBasicMaterial({color: 0x8c949f}) : new THREE.MeshStandardMaterial({color: 0x5b616b, roughness: 1});
-    const flat = c => new THREE.MeshBasicMaterial({color: c});
-    const blob = (sx, sy, sz, x, yy, z, m) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), m); o.scale.set(sx, sy, sz); o.position.set(x, yy, z); grp.add(o); };
-    blob(13, 6.8, 8, cx, y + 5.6, cz, fur);
-    blob(5, 5, 6.2, cx - 9, y + 5.8, cz, furL);
-    blob(5.6, 5.2, 5.9, cx - 14, y + 11.6, cz, fur);
-    for (const sd of [-1, 1]) {
-      blob(3, 2.5, 3.1, cx - 16.2, y + 9.9, cz + sd * 2.6, furL);                              /* fluffy cheeks */
-      blob(2.4, 1.4, 2.2, cx - 11.5, y + 1.3, cz + sd * 3.2, furL);                            /* front paws */
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.6, 4), furD); ear.position.set(cx - 13.3, y + 17.4, cz + sd * 3.1); ear.rotation.x = sd * -.28; grp.add(ear);
-      const inner = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 4), flat(0xc9a3a6)); inner.position.set(cx - 14.2, y + 17, cz + sd * 3.1); inner.rotation.x = sd * -.28; grp.add(inner);
-      blob(.85, 1, .85, cx - 19.3, y + 12.4, cz + sd * 2.1, flat(0xc8d66a));                    /* green eyes */
-      blob(.35, .75, .4, cx - 20, y + 12.4, cz + sd * 2.1, flat(0x111111));
-    }
-    blob(.6, .45, .7, cx - 19.9, y + 10.6, cz, flat(0x9c6a72));
-    const tail = new THREE.CatmullRomCurve3([V(cx + 12, y + 2.2, cz), V(cx + 11, y + 1.8, cz + 7), V(cx + 1, y + 1.8, cz + 9.5), V(cx - 8, y + 1.8, cz + 8.5)]);
-    grp.add(new THREE.Mesh(new THREE.TubeGeometry(tail, 24, 1.7, 10), furD));
-  }
 
   /* ---------- chair: armless, low back that tucks under the desk; built facing +z ---------- */
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   function holder(x, z, yaw) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = yaw; grp.add(g); return g; }
   if (P.chair) {
+    part = 'chair';
     tgt = holder(d.chX, d.chZ, d.chYaw); const sh = P.seatH;
     const put = (geo, k, x, y, z, ry = 0) => { const o = add(new THREE.Mesh(geo, mat(k))); o.position.set(x, y, z); o.rotation.y = ry; edges(geo, o); return o; };
     for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5; put(new THREE.BoxGeometry(2.6, 2.2, 21), 'chairBase', Math.sin(a) * 10.5, 5, Math.cos(a) * 10.5, a); put(new THREE.SphereGeometry(2.2, 12, 8), 'chairBase', Math.sin(a) * 21, 2.2, Math.cos(a) * 21); }
@@ -863,10 +1260,12 @@ function build3D() {
     tgt = grp;
   }
 
-  /* ---------- Jireh, 155 cm (5'1"), for scale. Hidden when you are seeing through her eyes ---------- */
-  if (P.jireh && !pov) {
-    const sit = d.sit, cx = sit ? d.chX : 74, cz = sit ? d.chZ : 160, yaw = sit ? d.chYaw : -.22;
-    tgt = holder(cx, cz, yaw);
+  /* ---------- Jireh, 155 cm (5'1"), for scale. When you see through her eyes she sits in the chair, and shows only in the mirror ---------- */
+  if (P.jireh) {
+    part = 'jireh';
+    const sit = P.chair && (d.sit || pov), cx = sit ? d.chX : 74, cz = sit ? d.chZ : 160, yaw = sit ? d.chYaw : -.22;
+    tgt = jg = holder(cx, cz, yaw);
+    if (pov) jg.visible = false;
     const cs = Math.cos(yaw), sn = Math.sin(yaw), loc = (x, y, z) => { const dx = x - cx, dz = z - cz; return V(dx * cs - dz * sn, y, dx * sn + dz * cs); };
     const put = (geo, k, p, sc, rot) => { const o = add(new THREE.Mesh(geo, typeof k === 'string' ? mat(k) : k)); o.position.copy(p); if (sc) o.scale.set(...sc); if (rot) o.rotation.set(...rot); return o; };
     const ball = (r, k, p, sc) => put(new THREE.SphereGeometry(r, 18, 12), k, p, sc);
@@ -908,11 +1307,18 @@ function build3D() {
     put(new THREE.BoxGeometry(1.8, .3, .3), 'dark', V(0, py + 62.6, pz + 10.2));
     ball(1, 'skin', V(0, py + 59.4, pz + 9.6), [.8, .9, .9]);
     ball(1, 'lip', V(0, py + 56.5, pz + 8.9), [1.5, .45, .6]);
-    /* arms: at the PC her left hand is on the keyboard and her right on the mouse; at the vanity both rest on the counter */
+    /* arms: at the desk her hands are on the keyboard and mouse (or laptop, or book and pen); at the vanity both rest on the counter */
     let hands = null;
-    if (sit) hands = P.chairAt === 'pc'
-      ? {1: V(P.kbX + 1, ky + 3, P.kbZ + 6.5), '-1': V(d.msX + 1, ky + 3.6, d.msZ)}
-      : {1: V(d.chX - 11, H + 1.5, D - 14), '-1': V(d.chX + 11, H + 1.5, D - 14)};
+    const at = (a, b, y) => { const [x, z] = d.TP(a, b); return V(x, y, z); };
+    if (sit) {
+      if (P.chairAt === 'pc') hands = P.setup === 'pc' ? {1: at(P.kbX + 1, P.kbZ + 6.5, ky + 3), '-1': at(d.msX + 1, d.msZ, ky + 3.6)}
+        : P.setup === 'laptop' ? {1: at(P.kbX + 1, P.kbZ + 6, H + 3), '-1': at(d.msX + 1, d.msZ, ky + 3.6)}
+        : {1: at(P.kbX + 2, P.kbZ + 8, H + 3), '-1': at(d.msX + 2, d.msZ, H + 2.5)};
+      else {
+        const [cu] = d.vA ? [d.chX] : [L - d.chZ], tv = u => { const [x, z] = d.TV(u, d.VD - 14); return V(x, H + 1.5, z); };
+        hands = {1: tv(cu - 11), '-1': tv(cu + 11)};   /* her left is toward the vanity's left end either way */
+      }
+    }
     for (const sd of [-1, 1]) {   /* sd = 1 is her left (+x in her own frame), -1 her right */
       const Sh = V(sd * 15.5, py + 41.5, pz);
       const T = hands ? loc(hands[sd].x, hands[sd].y, hands[sd].z).add(V(0, .5, -6.5)) : V(sd * 19, py + 41.5 - 48, pz + 2);
@@ -943,8 +1349,13 @@ function build3D() {
   } else if (day) { const glow = new THREE.PointLight(0xfff0dc, .25, 240); glow.position.set(win.x, win.y, 20); scene.add(glow); }
   else if (!shut) { const moon = new THREE.DirectionalLight(0x7f95d6, .14); moon.position.set(win.x, wt + 200, -260); scene.add(moon); }
   if (P.lamp) { hemi.intensity += day ? .06 : .2; const pl = new THREE.PointLight(0xffe6c4, day ? .35 : .6, 600); pl.position.set(EW / 2, CH - 14, 105); scene.add(pl); }
-  if (lit) for (const x of [P.mirX + 4, P.mirX + P.mirW - 4]) { const pl = new THREE.PointLight(0xffe2a8, day ? .45 : .8, 150); pl.position.set(x, H + P.mirH * .6, 14); scene.add(pl); }
-  { const pl = new THREE.PointLight(0xc9b8ff, day ? .1 : .4, 110); pl.position.set(P.monX + 14, y0 + d.monH / 2, d.zc); scene.add(pl); }
+  const pt = (c, i, r, p) => { const l = new THREE.PointLight(c, i, r); l.position.copy(p); scene.add(l); };
+  if (lit && (d.bulbs || P.glow)) for (const x of [mx + 4, mx + P.mirW - 4]) pt(0xffe2a8, (day ? .45 : .8) * (d.bulbs ? 1 : .7), 150, wv(x, Hm + P.mirH * .6, 14));
+  if (lit && P.glow) pt(0xfff1da, day ? .2 : .45, 110, wv(mx + P.mirW / 2, Hm + P.mirH + 3, 12));
+  if (P.led) for (const sh of d.shelves) pt(ledHex, day ? .3 : .7, 75, wv(sh.x + sh.w / 2, H + P.shelfH * .55, P.shelfD + 7));
+  if (P.setup === 'pc') pt(0xc9b8ff, day ? .1 : .4, 110, wp(P.monX + 14, y0 + d.monH / 2, d.zc));
+  else if (P.setup === 'laptop') pt(0xc9b8ff, day ? .06 : .25, 70, wp(P.kbX + 4, H + 14, P.kbZ));
+  else { const lz = cl(P.kbZ + BOOK.W / 2 + 12, 8, d.PL - 8); pt(0xffe8c0, day ? .3 : .7, 90, wp(19, H + 22, lz - 14)); }
 }
 function size3() {
   if (!ok3) return;
@@ -955,10 +1366,11 @@ function size3() {
 /* ---------- sit down: first person from the chair, drag to look around ---------- */
 let pov = false, yaw = 0, pitch = 0, saved = null;
 function aimPOV() {
-  const d = derive(), e = eyeWorld(d);
-  const t = P.chairAt === 'vanity'
-    ? (P.mirOn ? {x: P.mirX + P.mirW / 2, y: FIX.H + P.mirH / 2, z: 3} : {x: e.x, y: FIX.H + 20, z: 0})
-    : {x: P.monX, y: FIX.H + P.monY + d.monH / 2, z: d.zc};
+  const d = derive(), e = eyeWorld(d), H = FIX.H;
+  let t;
+  if (P.chairAt === 'vanity') { const [x, z] = d.TV(P.mirOn ? P.mirX + P.mirW / 2 : d.VL / 2, 3); t = {x, y: P.mirOn ? H + d.rz + P.mirH / 2 : H + 20, z}; }
+  else if (P.setup === 'pc') { const [x, z] = d.TP(P.monX, d.zc); t = {x, y: H + P.monY + d.monH / 2, z}; }
+  else { const [x, z] = d.TP(P.kbX - (P.setup === 'laptop' ? 8 : 0), P.kbZ); t = {x, y: H + (P.setup === 'laptop' ? 14 : 0), z}; }
   const vx = t.x - e.x, vy = t.y - e.y, vz = t.z - e.z;
   yaw = Math.atan2(vx, vz); pitch = Math.atan2(vy, Math.hypot(vx, vz));
 }
@@ -967,6 +1379,7 @@ function povCam() {
   camera.position.set(e.x, e.y, e.z);
   camera.lookAt(e.x + Math.sin(yaw) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(yaw) * Math.cos(pitch));
 }
+const HINT = () => (pov ? 'Jireh’s view from the chair · drag to look around · scroll to zoom · Esc to stand up' : 'Drag to turn · pinch or scroll to zoom') + (P.drawers !== 'none' ? ' · tap a drawer to open it' : '');
 function setPOV(on) {
   if (!ok3 || on === pov) return;
   pov = on;
@@ -980,24 +1393,39 @@ function setPOV(on) {
   }
   camera.updateProjectionMatrix();
   const b = document.getElementById('mPov'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Stand up' : 'Sit down';
-  document.getElementById('hint').textContent = on ? 'Jireh’s view from the chair · drag to look around · scroll to zoom · Esc to stand up' : 'Drag to turn · pinch or scroll to zoom';
   update();
 }
 {
-  let drag = null;
-  cv.addEventListener('pointerdown', e => { if (!pov) return; drag = {x: e.clientX, y: e.clientY}; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  let drag = null, tap = null;
+  cv.addEventListener('pointerdown', e => { tap = {x: e.clientX, y: e.clientY}; if (!pov) return; drag = {x: e.clientX, y: e.clientY}; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener('pointermove', e => {
     if (!pov || !drag) return;
     yaw += (e.clientX - drag.x) * .005; pitch = cl(pitch + (e.clientY - drag.y) * .005, -1.35, 1.35);
     drag = {x: e.clientX, y: e.clientY};
   });
   const end = () => { drag = null; };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerup', e => { end(); if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 6) pick(e); tap = null; });
+  cv.addEventListener('pointercancel', () => { end(); tap = null; });
   cv.addEventListener('wheel', e => { if (!pov) return; e.preventDefault(); camera.fov = cl(camera.fov + e.deltaY * .03, 30, 90); camera.updateProjectionMatrix(); }, {passive: false});
+}
+/* tap a drawer to pull it out or push it back */
+const ray = ok3 ? new THREE.Raycaster() : null;
+function pick(e) {
+  if (!ok3 || !grp) return;
+  const r = cv.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const hit = ray.intersectObjects(grp.children, true).find(h => h.object.isMesh && shown(h.object));
+  if (!hit) return;
+  let o = hit.object; while (o && !o.userData.drawer) o = o.parent;
+  if (!o) return;
+  const id = o.userData.drawer; flip.has(id) ? flip.delete(id) : flip.add(id);
+  setHL('drawers'); build3D();
 }
 function loop() {
   if (pov) povCam(); else controls.update();
   const c = camera.position; for (const w of cutList) w.g.visible = w.vis(c);
+  paintHL();
   renderer.render(scene, camera); requestAnimationFrame(loop);
 }
 const setMode = m => { mode = m; document.getElementById('mBp').setAttribute('aria-pressed', m === 'bp'); document.getElementById('mRe').setAttribute('aria-pressed', m !== 'bp'); build3D(); };
@@ -1062,7 +1490,8 @@ addEventListener('keydown', e => {
   if (open) showPop(open.id, false);
 });
 
-function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); }
+const drawNorth = () => drawElev('north'), drawWest = () => drawElev('west');
+function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); document.getElementById('hint').textContent = HINT(); }
 const ro = new ResizeObserver(() => { drawPlan(); drawNorth(); drawWest(); size3(); });
 for (const id of ['plan', 'north', 'west', 'threeBox']) ro.observe(document.getElementById(id));
 if (ok3) { resetView(); size3(); }
