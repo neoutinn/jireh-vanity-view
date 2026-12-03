@@ -175,7 +175,7 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   mirOn: true, riser: false, mirLight: 'bulbs', mirW: 50, mirH: 55, mirX: 21.99, bTop: 5, bSide: 5,
   shelfN: 2, shelfW: 18, sw1: 30, sw2: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98, shelfStyle: 'cubby', curve: 'out', led: false, ledCol: 'warm',
   mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0,
-  towerAt: 'arm', cat: true, topM: 125.4,
+  towerAt: 'arm', cat: true, catAt: 'desk', topM: 125.4, board: 'none', posters: false,
   ceil: 244, winX: 18, winW: 160, winSill: 88, winH: 105,
   day: true, shade: false, lamp: true, bulbsOn: true,
   chair: true, chairAt: 'pc', seatH: 46, jireh: true, jPose: 'stand'};
@@ -204,7 +204,7 @@ const CTL = [
   ['h', 'Desk'],
   ['k', 'deskCol', 'Colour', SWATCH],
   ['g', 'finish', 'Finish', [['matte', 'Matte'], ['gloss', 'Glossy']]],
-  ['c', 'panel', 'Wood panel on the bed side'], ['c', 'cat', 'Bingsu the cat'],
+  ['c', 'panel', 'Wood panel on the bed side'],
   ['r', 'panelUp', 'Bed-side panel, rising above the desk', 0, 80, 1],
   ['r', 'A', 'West arm depth', 40, 70, 1],
   ['r', 'L', 'West arm length (vanity on the left)', 90, 140, 1],
@@ -241,12 +241,14 @@ const CTL = [
   ['r', 'kbZ', () => thing() + ' position, ' + pcFrom(), 23, 74, .5],
   ['r', 'msGap', () => P.setup === 'study' ? 'Notebook gap, right of the book' : 'Mouse gap, right of the ' + thing().toLowerCase(), 2, 25, .5],
   ['r', 'msDX', () => (P.setup === 'study' ? 'Notebook' : 'Mouse') + ' nearer the wall (−) or you (+)', -10, 10, .5],
-  ['h', 'Chair and Jireh'],
+  ['h', 'Chair, Jireh and Bingsu'],
   ['c', 'chair', 'Chair'], ['s', 'chairAt', 'Chair at', [['pc', 'the desk setup'], ['vanity', 'the vanity']]],
   ['r', 'seatH', 'Seat height', 38, 62, 1],
   ['c', 'jireh', 'Jireh (5′1″)'], ['s', 'jPose', 'Jireh is', [['stand', 'standing'], ['sit', 'sitting in the chair']]],
+  ['c', 'cat', 'Bingsu the cat'], ['s', 'catAt', 'Bingsu is', [['desk', 'loafing on the desk'], ['bed', 'on the top bunk, by the ladder']]],
   ['h', 'Room and light'],
   ['c', 'day', 'Daytime'], ['c', 'shade', 'Shades down'], ['c', 'lamp', 'Room light on'],
+  ['s', 'board', 'West wall', [['none', 'bare'], ['cork', 'cork board'], ['peg', 'pegboard']]], ['c', 'posters', 'Posters'],
   ['r', 'ceil', 'Ceiling height', 220, 300, 1],
   ['r', 'topM', 'Top bunk mattress, from the floor', 100, 160, .5],
   ['r', 'winX', 'Window, from the west wall', 0, 190, 1],
@@ -255,7 +257,7 @@ const CTL = [
   ['r', 'winH', 'Window height', 40, 180, 1]
 ];
 /* what lights up while a control is being adjusted */
-const HLP = {vanAt: 'vanity', setup: 'setup', deskCol: 'desk', finish: 'desk', panel: 'panel', panelUp: 'panel', cat: 'cat', A: 'arm', L: 'arm', towerAt: 'tower',
+const HLP = {vanAt: 'vanity', setup: 'setup', deskCol: 'desk', finish: 'desk', panel: 'panel', panelUp: 'panel', cat: 'cat', catAt: 'cat', board: 'board', posters: 'posters', A: 'arm', L: 'arm', towerAt: 'tower',
   drawers: 'drawers', drawerN: 'drawers', drOpen: 'drawers', mirOn: 'mirror', riser: 'riser', mirLight: 'lights', bulbsOn: 'lights', mirX: 'mirror', mirW: 'mirror', mirH: 'mirror',
   bTop: 'bulbs', bSide: 'bulbs', shelfN: 'shelves', shelfStyle: 'shelves', curve: 'shelves', led: 'led', ledCol: 'led', arr: 'vanity', sLX: 'shelf1', sRX: 'shelf2',
   shelfW: 'shelves', shelfD: 'shelves', shelfH: 'shelves', tiers: 'shelves', mon: 'monitor', monY: 'monitor', monX: 'monitor', monZ: 'monitor',
@@ -384,8 +386,29 @@ function derive() {
   const {chX, chZ, chYaw, fits, far} = placeChair(ctx);
   const sit = P.chair && P.jPose === 'sit';
   return {vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, noStack, glow, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, kw,
-    chX, chZ, chYaw, fits, far, sit, tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(L), ub: P.topM - 22, post: P.topM + 25};
+    chX, chZ, chYaw, fits, far, sit, tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(L), ub: P.topM - 22, post: P.topM + 25, catBed: {x: bx + 22, y: P.topM, z: FIX.BL - 40}};
 }
+/* what Jireh is doing: at the vanity, her makeup; at the desk, whatever the setup is for; standing, petting Bingsu if he is on the bunk, else her phone */
+function jAct(sit) { return sit ? (P.chairAt === 'vanity' ? 'makeup' : P.setup) : P.cat && P.catAt === 'bed' ? 'pet' : 'phone'; }
+/* the board on the west wall: centred over the west arm, clear of whatever stands below it */
+function westBoard(d) {
+  if (P.board === 'none') return null;
+  const H = FIX.H, L = d.L;
+  const under = d.vA ? (P.setup === 'pc' ? H + P.monY + d.monH : P.setup === 'laptop' ? H + 24 : H + 40)
+    : H + Math.max(P.mirOn ? d.rz + P.mirH : 0, P.shelfN ? P.shelfH : 0);
+  const w = Math.min(80, L - 12), y0 = Math.max(under + 8, 128), h = Math.min(56, P.ceil - 12 - y0);
+  return h < 25 ? null : {z0: (L - w) / 2, w, y0, h};
+}
+/* posters: on the west wall past the desk, and a big one on the south wall */
+function posterSpots(d) {
+  if (!P.posters) return [];
+  const out = [], z0 = d.L + 10, z1 = FIX.RL - 8, pw = 40, ph = 55, n = Math.max(0, Math.min(3, Math.floor((z1 - z0 + 8) / (pw + 8))));
+  const s = z0 + (z1 - z0 - (n * pw + (n - 1) * 8)) / 2;
+  for (let i = 0; i < n; i++) out.push({wall: 'west', z: s + i * (pw + 8), w: pw, h: ph, y: 120, k: i});
+  out.push({wall: 'south', x: Math.max(6, (d.bx - 60) / 2), w: 60, h: 82, y: 108, k: 3});
+  return out;
+}
+
 /* Where the chair goes: facing the keyboard (or the mirror), as close to square-on as the room allows.
    The seat, its base and her legs can go under the desk top but not through a desk leg, the tower, the drawers, the bed or a wall;
    her body (above the desk top) can't be over the desk at all. */
@@ -682,7 +705,7 @@ function drawPlan() {
     o += '</g>' + lab(d.TV, mx + P.mirW / 2, P.riser ? 22 : 16, 'mirror') + '</g>';
   }
   /* Bingsu, loafing on the counter, facing the room */
-  if (P.cat) {
+  if (P.cat && P.catAt === 'desk') {
     const cx = d.cat.u, cz = d.cat.v;
     o += `<g data-p="cat">${VG}`;
     o += el('path', {d: `M${cx + 12},${cz} Q${cx + 6},${cz + 11} ${cx - 9},${cz + 8}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3.2, 'stroke-linecap': 'round', style: 'vector-effect:none'});
@@ -744,7 +767,8 @@ function drawElev(id) {
   const len = isN ? N : L, vHere = isN === d.vA, rz = d.rz, Hm = H + rz;
   const vTop = Math.max(P.mirOn ? rz + P.mirH : 0, P.shelfN ? P.shelfH : 0, isN && P.panel ? P.panelUp : 0);
   const pTop = Math.max(P.setup === 'pc' ? P.monY + d.monH : P.setup === 'laptop' ? 24 : 40, isN && P.panel ? P.panelUp : 0);
-  const topY = Math.max(H + (vHere ? vTop : pTop) + 6, isN ? Math.max(d.post + 3, P.winSill + P.winH + 6) : 0);
+  const wb = isN ? null : westBoard(d);
+  const topY = Math.max(H + (vHere ? vTop : pTop) + 6, isN ? Math.max(d.post + 3, P.winSill + P.winH + 6) : wb ? wb.y0 + wb.h + 6 : 0);
   const x1 = isN ? d.bx + 46 : len + 22;
   const f = frame(box, -36, x1, -4, topY + 14, true), {X, Y, s} = f; DIR[id] = [s, 0];
   const W = isN ? x => X(x) : z => X(L - z);                           /* room position to screen */
@@ -762,6 +786,11 @@ function drawElev(id) {
       o += '</g>' + txt(X((x0 + xe) / 2), Y(wt - 6), 'window', {fill: 'var(--soft)'});
       o += dim(X(x0 - 6), Y(0), X(x0 - 6), Y(P.winSill), f1(P.winSill) + ' sill', {right: true});
     } }
+  /* the cork board or pegboard on the west wall */
+  if (wb) {
+    o += `<g data-p="board">` + wr(wb.z0, wb.z0 + wb.w, wb.y0, wb.y0 + wb.h, {fill: 'rgba(220,235,255,.08)', sw: 1.5}) + '</g>' + txt(W(wb.z0 + wb.w / 2), Y(wb.y0 + wb.h / 2 - 2), P.board === 'cork' ? 'cork board' : 'pegboard');
+    o += dim(W(wb.z0 + wb.w) - 8, Y(wb.y0), W(wb.z0 + wb.w) - 8, Y(wb.y0 + wb.h), f1(wb.h), {right: true});
+  }
   /* desk top, legs, bed-side panel, tower */
   o += `<g data-p="${isN ? 'top' : 'arm'}">` + rect(X(0), Y(H), len * s, T * s, {fill: deskFill(), sw: 2}) + '</g>';
   if (isN) {
@@ -806,7 +835,7 @@ function drawElev(id) {
     if (P.mirOn) o += dim(X(-18), Y(Hm), X(-18), Y(mT), f1(P.mirH), {ext: [[X(P.mirX), Y(mT), X(-21), Y(mT)]]});
     if (d.shelves.length) o += dim(X(-7), Y(H), X(-7), Y(H + P.shelfH), f1(P.shelfH), {ext: [[X(d.shelves[0].x), Y(H + P.shelfH), X(-10), Y(H + P.shelfH)]]});
     /* Bingsu in profile */
-    if (P.cat) {
+    if (P.cat && P.catAt === 'desk') {
       const cx = d.cat.u, hx = cx - 14, hy = H + 11.5;
       o += `<g data-p="cat">` + el('path', {d: `M${X(cx + 12)},${Y(H + 2.5)} Q${X(cx + 2)},${Y(H - 0.5)} ${X(cx - 7)},${Y(H + 1.5)}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3 * s, 'stroke-linecap': 'round', style: 'vector-effect:none'});
       o += el('ellipse', {cx: X(cx), cy: Y(H + 6), rx: 13 * s, ry: 6.3 * s, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
@@ -895,7 +924,9 @@ function drawParts() {
       ? `for scale. Sitting on a ${P.seatH} seat her elbows are about ${elbow} high, ${gap} below the desk top; a seat near ${H - 24} puts the keyboard at elbow height (her feet would then want a footrest)`
       : `for scale. Sitting on a ${P.seatH} seat her elbows are about level with the desk top`]);
   }
-  if (P.cat) rows.push(['Bingsu', 'about 40 long', 'grey and fluffy, loafing on the counter (decoration only)']);
+  if (P.cat) rows.push(['Bingsu', 'about 40 long', P.catAt === 'bed' ? 'grey and fluffy, lying on the top bunk by the ladder (decoration only)' : 'grey and fluffy, loafing on the counter (decoration only)']);
+  { const b = westBoard(d); if (P.board !== 'none') rows.push([P.board === 'cork' ? 'Cork board' : 'Pegboard', b ? `${f1(b.w)} × ${f1(b.h)}` : 'no room', b ? `on the west wall over the ${vA ? 'desk setup' : 'vanity'}, bottom edge ${f1(b.y0)} from the floor, centred ${f1(b.z0 + b.w / 2)} from the north wall` + (P.board === 'peg' ? '; hooks, a little shelf and a basket' : '; photos, notes and a ticket pinned up') : 'the wall above the west arm is too short for it under this ceiling']); }
+  if (P.posters) { const ps = posterSpots(d); rows.push(['Posters', `${ps.length}`, ps.map(p => p.wall === 'west' ? `${p.w} × ${p.h} on the west wall past the desk` : `${p.w} × ${p.h} on the south wall`).join('; ')]); }
   document.getElementById('parts').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
   document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or the wall drawing it stands against to move it.';
 }
@@ -916,9 +947,10 @@ const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0x
   wall: 0xefe7f3, ceiling: 0xf7f3f8, floor: 0xb9a184, base: 0xfbf8fb, frame: 0xffffff, glass: 0xbfd8f2, black: 0x1d1f24, shelf: 0xf7f3ee,
   winFrame: 0xf8f6f2, winGlass: 0xcfe6f7, shade: 0xf1eadf, kbcase: 0xeeeaf3, key: 0xfbfaff, keyA: 0xf2a7c3, keyB: 0xc5b4ef, mouse: 0xf4f2f7, wheel: 0x8a8d96,
   deskmat: 0xc9bfe0, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, dark: 0x1b1416, lip: 0xc27b74, fixture: 0xfffaf0,
-  handle: 0xd6bd88, inner: 0xf3eee6, laptop: 0xd8d5dd, lapKey: 0x45434b, paper: 0xfbf8f1, cover: 0x8fb3d9, notebook: 0xf2b8c8, pen: 0x2b2c31, lampC: 0xf4f1ec, cup: 0xc5b4ef};
+  handle: 0xd6bd88, inner: 0xf3eee6, laptop: 0xd8d5dd, lapKey: 0x45434b, paper: 0xfbf8f1, cover: 0x8fb3d9, notebook: 0xf2b8c8, pen: 0x2b2c31, lampC: 0xf4f1ec, cup: 0xc5b4ef,
+  brush: 0x2b2c31, brushTip: 0xe79aa8, compact: 0xe8c8d4, phone: 0x2b2c31, corkFrame: 0xf4f1ec, peg: 0xe3d8f5, pegItem: 0xf2b8c8};
 const SPEC = {glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
-  hair: {roughness: .5}, dark: {roughness: .4}, handle: {roughness: .3, metalness: .7}, laptop: {roughness: .35, metalness: .5}};
+  hair: {roughness: .5}, dark: {roughness: .4}, handle: {roughness: .3, metalness: .7}, compact: {roughness: .3, metalness: .6}, laptop: {roughness: .35, metalness: .5}};
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
 const texCache = {};
@@ -952,6 +984,124 @@ function screenTex() {
   g.fillStyle = '#fff'; g.font = '600 12px sans-serif'; g.fillText('♥', 10, 283);
   return (texCache.scr = new THREE.CanvasTexture(c));
 }
+/* the monitor plays a blocky obby: an avatar in a pink shirt hops across floating platforms over lava */
+function gameTex() {
+  if (texCache.game) return texCache.game;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 288;
+  const tx = new THREE.CanvasTexture(c); tx.game = {last: -1, draw: t => drawGame(c.getContext('2d'), t)};
+  drawGame(c.getContext('2d'), 0);
+  return (texCache.game = tx);
+}
+function drawGame(g, t) {
+  const W = 512, hop = 1.15, h01 = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  const COLS = ['#ff6fa8', '#ffb347', '#7ed957', '#5ec8ff', '#b28dff', '#ffe066'];
+  const plat = i => ({x: i * 112 + h01(i) * 18, y: 176 - 30 * Math.sin(i * 1.3) - h01(i + 9) * 16, w: 56 + h01(i + 3) * 24, c: COLS[((i % 6) + 6) % 6]});
+  const i = Math.floor(t / hop), f = t / hop - i, a = plat(i), b = plat(i + 1);
+  const ax = a.x + a.w / 2, bx = b.x + b.w / 2, px = ax + (bx - ax) * f, py = a.y + (b.y - a.y) * f - 58 * 4 * f * (1 - f), camX = px - 170;
+  let gr = g.createLinearGradient(0, 0, 0, 288); gr.addColorStop(0, '#6cc4ff'); gr.addColorStop(1, '#d8f0ff'); g.fillStyle = gr; g.fillRect(0, 0, W, 288);
+  g.fillStyle = '#ffffff';
+  for (let k = 0; k < 6; k++) { const x = ((k * 150 - t * 10) % 750 + 750) % 750 - 110, y = 24 + (k * 37) % 60; g.fillRect(x, y, 64, 14); g.fillRect(x + 12, y - 10, 34, 12); }
+  for (let k = -1; k < 9; k++) {   /* far towers */
+    const x = k * 70 - ((camX * .3) % 70), h = 60 + h01(k + Math.floor(camX * .3 / 70)) * 70;
+    g.fillStyle = '#a9c6e8'; g.fillRect(x, 236 - h, 46, h); g.fillStyle = '#c4d9f0'; g.fillRect(x, 236 - h, 46, 6);
+  }
+  gr = g.createLinearGradient(0, 228, 0, 288); gr.addColorStop(0, '#ffb13b'); gr.addColorStop(1, '#e2362f'); g.fillStyle = gr; g.fillRect(0, 228, W, 60);   /* lava */
+  g.fillStyle = 'rgba(255,240,150,.8)'; for (let k = 0; k < 10; k++) { const x = ((k * 61 - t * 25 - camX * .2) % 560 + 560) % 560 - 20; g.fillRect(x, 236 + (k % 3) * 14, 10 + (k % 4) * 3, 3); }
+  for (let j = i - 3; j <= i + 6; j++) {
+    const p = plat(j), sx = p.x - camX; if (sx > W + 20 || sx + p.w < -30) continue;
+    g.fillStyle = p.c; g.fillRect(sx, p.y, p.w, 20);
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(sx, p.y, p.w, 5);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(sx + p.w - 7, p.y, 7, 20); g.fillRect(sx, p.y + 16, p.w, 4);
+    g.fillStyle = 'rgba(255,255,255,.45)'; for (let s = sx + 6; s < sx + p.w - 6; s += 10) g.fillRect(s, p.y + 1, 4, 2);   /* studs */
+    if (j % 5 === 0) { g.fillStyle = '#555'; g.fillRect(sx + p.w / 2, p.y - 26, 2, 26); g.fillStyle = '#7ed957'; g.fillRect(sx + p.w / 2 + 2, p.y - 26, 14, 9); }
+  }
+  /* the avatar */
+  const ax2 = px - camX, sw = Math.sin(t * 12) * (f > .1 && f < .9 ? 0 : 3), air = f > .05 && f < .95;
+  g.save(); g.translate(ax2, py);
+  g.fillStyle = '#3b3f58'; g.fillRect(-7, -14, 6, 14 + (air ? -3 : sw)); g.fillRect(1, -14, 6, 14 + (air ? 2 : -sw));
+  g.fillStyle = '#ff8cc6'; g.fillRect(-8, -28, 16, 15);
+  g.fillStyle = '#ffd9b8'; g.fillRect(-13, -28 + (air ? -6 : 0), 5, 13); g.fillRect(8, -28 + (air ? -6 : 0), 5, 13);
+  g.fillRect(-7, -40, 14, 12); g.fillStyle = '#2a1914'; g.fillRect(-8, -42, 16, 5); g.fillRect(-8, -42, 3, 12); g.fillRect(5, -42, 3, 12);
+  g.fillStyle = '#222'; g.fillRect(-4, -35, 2, 2); g.fillRect(2, -35, 2, 2); g.fillRect(-2, -31, 4, 1);
+  g.restore();
+  /* the game's own buttons, leaderboard and chat */
+  g.fillStyle = 'rgba(20,22,30,.45)'; g.fillRect(8, 8, 26, 26); g.fillRect(40, 8, 26, 26); g.fillRect(W - 140, 8, 132, 58); g.fillRect(8, 214, 180, 44);
+  g.fillStyle = '#fff'; g.fillRect(15, 15, 12, 2); g.fillRect(15, 20, 12, 2); g.fillRect(15, 25, 12, 2); g.fillRect(47, 15, 12, 9);
+  g.font = 'bold 11px sans-serif'; g.fillText('Players', W - 132, 22); g.fillText('Stage', W - 52, 22);
+  g.font = '11px sans-serif'; g.fillText('jireh_xo', W - 132, 40); g.fillText(String(i + 1), W - 42, 40); g.fillText('bingsu', W - 132, 56); g.fillText('3', W - 42, 56);
+  g.fillText('bingsu: meow', 16, 232); g.fillText('jireh_xo: almost there!!', 16, 249);
+  g.font = 'bold 18px sans-serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillText('Stage ' + (i + 1), W / 2 + 1, 31); g.fillStyle = '#fff'; g.fillText('Stage ' + (i + 1), W / 2, 30); g.textAlign = 'left';
+}
+/* her phone: a feed that scrolls a post at a time */
+function feedTex() {
+  if (texCache.feed) return texCache.feed;
+  const c = document.createElement('canvas'); c.width = 128; c.height = 512; const g = c.getContext('2d'), rnd = rng(7);
+  g.fillStyle = '#fbf8fc'; g.fillRect(0, 0, 128, 512);
+  for (let y = 0; y < 512; y += 128) {
+    g.fillStyle = '#e8ddf3'; g.beginPath(); g.arc(14, y + 12, 7, 0, 7); g.fill(); g.fillStyle = '#cfc4ea'; g.fillRect(26, y + 9, 50, 5);
+    g.fillStyle = `hsl(${Math.floor(rnd() * 360)},70%,78%)`; g.fillRect(6, y + 24, 116, 72);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(30 + rnd() * 70, y + 50 + rnd() * 30, 10 + rnd() * 14, 0, 7); g.fill();
+    g.fillStyle = '#f2a7c3'; g.fillRect(8, y + 102, 10, 8); g.fillStyle = '#cfc4ea'; g.fillRect(24, y + 103, 70, 5); g.fillRect(8, y + 114, 90, 4);
+  }
+  const tx = new THREE.CanvasTexture(c); tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(1, .5);
+  return (texCache.feed = tx);
+}
+/* the board on the west wall: cork with pinned photos and notes, or a lilac pegboard */
+function boardTex(kind) {
+  const key = 'board' + kind; if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = 512; c.height = 352; const g = c.getContext('2d'), rnd = rng(kind === 'cork' ? 21 : 22);
+  if (kind === 'cork') {
+    g.fillStyle = '#c99d66'; g.fillRect(0, 0, 512, 352);
+    for (let k = 0; k < 2600; k++) { g.fillStyle = ['#b0834f', '#dcb27d', '#a87743', '#d4a46c'][k % 4]; g.fillRect(rnd() * 512, rnd() * 352, 1 + rnd() * 2.5, 1 + rnd() * 2.5); }
+    const pin = (x, y, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x - 2, y - 2, 2, 0, 7); g.fill(); };
+    const item = (x, y, r, w, h, draw, col) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-w / 2 + 3, -h / 2 + 4, w, h); draw(w, h); g.restore(); pin(x, y - h / 2 + 8, col); };
+    const polaroid = (sky, deco) => (w, h) => { g.fillStyle = '#fbfaf6'; g.fillRect(-w / 2, -h / 2, w, h); const gr = g.createLinearGradient(0, -h / 2, 0, h / 2 - 26); gr.addColorStop(0, sky[0]); gr.addColorStop(1, sky[1]); g.fillStyle = gr; g.fillRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 36); deco(w, h); };
+    item(90, 110, -.08, 96, 112, polaroid(['#9fd3ff', '#ffd6e6'], (w, h) => { g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(14, -12, 14, 0, 7); g.fill(); g.fillStyle = '#9ec9a3'; g.fillRect(-w / 2 + 7, 10, w - 14, 20); }), '#e2526f');
+    item(220, 96, .06, 96, 112, polaroid(['#ffd1dc', '#c8b6ff'], () => { g.fillStyle = '#7b818b'; g.beginPath(); g.ellipse(0, 12, 24, 13, 0, 0, 7); g.fill(); g.beginPath(); g.arc(-22, -2, 11, 0, 7); g.fill(); }), '#4f8fd8');
+    item(400, 120, -.05, 96, 112, polaroid(['#ffe3b3', '#ff9fb2'], () => { g.fillStyle = '#ff5c8a'; g.beginPath(); g.moveTo(0, 22); g.bezierCurveTo(-30, -2, -12, -26, 0, -8); g.bezierCurveTo(12, -26, 30, -2, 0, 22); g.fill(); }), '#7ed957');
+    const note = col => (w, h) => { g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h); g.fillStyle = 'rgba(60,40,60,.45)'; for (let k = 0; k < 4; k++) g.fillRect(-w / 2 + 10, -h / 2 + 22 + k * 11, w - 22 - (k % 2) * 16, 3); };
+    item(110, 262, .1, 78, 76, note('#ffe680'), '#e2526f'); item(240, 256, -.07, 78, 76, note('#ffb3cf'), '#ffd27a'); item(410, 270, .05, 78, 76, note('#b8f0d0'), '#b28dff');
+    item(320, 205, -.2, 120, 34, (w, h) => { g.fillStyle = '#d9c8f5'; g.fillRect(-w / 2, -h / 2, w, h); g.fillStyle = '#8f7bc2'; g.font = 'bold 13px sans-serif'; g.fillText('ADMIT ONE', -w / 2 + 18, 5); }, '#4f8fd8');
+  } else {
+    g.fillStyle = '#e3d8f5'; g.fillRect(0, 0, 512, 352);
+    for (let y = 14; y < 352; y += 22) for (let x = 14; x < 512; x += 22) { g.fillStyle = '#b9a9d8'; g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); g.fillStyle = '#8f7fb0'; g.beginPath(); g.arc(x + .6, y + .6, 2.2, 0, 7); g.fill(); }
+  }
+  return (texCache[key] = new THREE.CanvasTexture(c));
+}
+/* posters: a sunset, a botanical, Bingsu, and soft shapes */
+function posterTex(k) {
+  const key = 'poster' + k; if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = 256; c.height = 352; const g = c.getContext('2d');
+  const word = (s, col) => { g.fillStyle = col; g.font = '600 22px Georgia, serif'; g.textAlign = 'center'; g.fillText(s, 128, 326); };
+  if (k === 0) {
+    const gr = g.createLinearGradient(0, 0, 0, 352); gr.addColorStop(0, '#ffcf9e'); gr.addColorStop(1, '#f39ab5'); g.fillStyle = gr; g.fillRect(0, 0, 256, 352);
+    g.fillStyle = '#fff1c9'; g.beginPath(); g.arc(128, 170, 62, 0, 7); g.fill();
+    for (const [col, y0, a] of [['#c48fb3', 210, 40], ['#9e6fa6', 240, 30]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, 300); for (let x = 0; x <= 256; x += 16) g.lineTo(x, y0 - a * Math.abs(Math.sin(x / 50 + y0))); g.lineTo(256, 300); g.fill(); }
+    g.fillStyle = '#9e6fa6'; g.fillRect(0, 290, 256, 62); word('golden hour', '#fff6ea');
+  } else if (k === 1) {
+    g.fillStyle = '#efe6f8'; g.fillRect(0, 0, 256, 352); g.strokeStyle = '#6d8f6a'; g.lineWidth = 3;
+    for (const [x, h, bend] of [[90, 190, -30], [128, 230, 10], [170, 170, 35]]) {
+      g.beginPath(); g.moveTo(128, 290); g.quadraticCurveTo(x + bend, 290 - h / 2, x, 290 - h); g.stroke();
+      for (let k2 = 1; k2 < 5; k2++) { const yy = 290 - h * k2 / 5, xx = 128 + (x - 128) * k2 / 5 + bend * .3; g.fillStyle = '#8fb38a'; g.beginPath(); g.ellipse(xx + (k2 % 2 ? 12 : -12), yy, 13, 6, k2 % 2 ? -.5 : .5, 0, 7); g.fill(); }
+      g.fillStyle = '#f2a7c3'; g.beginPath(); g.arc(x, 290 - h, 10, 0, 7); g.fill();
+    }
+    word('bloom', '#6d8f6a');
+  } else if (k === 2) {
+    g.fillStyle = '#f6c6d4'; g.fillRect(0, 0, 256, 352); g.fillStyle = '#7b818b';
+    g.beginPath(); g.ellipse(140, 220, 70, 42, 0, 0, 7); g.fill(); g.beginPath(); g.arc(80, 168, 38, 0, 7); g.fill();
+    for (const dx of [-24, 18]) { g.beginPath(); g.moveTo(80 + dx, 150); g.lineTo(80 + dx + 6, 112); g.lineTo(80 + dx + 26, 142); g.fill(); }
+    g.lineWidth = 12; g.strokeStyle = '#5b616b'; g.beginPath(); g.moveTo(205, 235); g.quadraticCurveTo(240, 270, 190, 270); g.stroke();
+    g.fillStyle = '#c8d66a'; g.beginPath(); g.arc(68, 166, 5, 0, 7); g.arc(94, 166, 5, 0, 7); g.fill();
+    word('bingsu', '#5b616b');
+  } else {
+    g.fillStyle = '#f4ece0'; g.fillRect(0, 0, 256, 352);
+    g.fillStyle = '#e58f6b'; g.beginPath(); g.arc(90, 200, 60, Math.PI, 0); g.fillRect(30, 200, 120, 70); g.fill();
+    g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(178, 110, 42, 0, 7); g.fill();
+    g.fillStyle = '#7fa7c9'; g.beginPath(); g.arc(190, 270, 50, Math.PI, 0); g.fill();
+    word('soft days', '#7a5c4a');
+  }
+  return (texCache[key] = new THREE.CanvasTexture(c));
+}
 /* a real mirror: it reflects the room (and Jireh, even when you are looking through her eyes) */
 let mirrorR = null, jg = null, envT = null;
 if (ok3 && THREE.Reflector) {
@@ -965,7 +1115,8 @@ if (ok3 && THREE.Reflector) {
   };
 }
 const envTex = () => envT || (THREE.RoomEnvironment ? (envT = new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(), .04).texture) : null);
-let regMats = [], part = 'room';
+let regMats = [], part = 'room', anims = [];
+const still = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
 function reg(m) { m.userData.part = part; m.userData.c0 = m.color.clone(); if (m.emissive) m.userData.e0 = m.emissive.clone(); regMats.push(m); return m; }
 const HLC = ok3 ? new THREE.Color(0xffb428) : null;
 function paintHL() {
@@ -983,7 +1134,7 @@ function build3D() {
   if (!ok3) return;
   if (mirrorR && mirrorR.parent) mirrorR.parent.remove(mirrorR);
   if (grp) { scene.remove(grp); grp.traverse(o => { o.geometry && o.geometry.dispose(); }); }
-  grp = new THREE.Group(); scene.add(grp); tgt = grp; cutList = []; regMats = []; part = 'room'; jg = null;
+  grp = new THREE.Group(); scene.add(grp); tgt = grp; cutList = []; regMats = []; part = 'room'; jg = null; anims = [];
   for (const l of [...scene.children]) if (l.isLight || l.userData.grid) scene.remove(l);
   const bp = mode === 'bp', d = derive(), {N, D, H, T, RL} = FIX, L = d.L, EW = d.EW, CH = P.ceil, WT = 8;
   scene.background = new THREE.Color(bp ? 0x082d5c : 0x1a1622);
@@ -1046,6 +1197,31 @@ function build3D() {
   sect(c => c.x > 0, () => box(WT, CH, RL + WT, -WT, 0, -WT, 'wall', true));             /* west wall */
   sect(c => c.x < EW, () => box(WT, CH, RL + WT, EW, 0, -WT, 'wall', true));             /* east wall, by the bed */
   sect(c => c.z < RL, () => box(EW + 2 * WT, CH, WT, -WT, 0, RL, 'wall', true));           /* south wall, behind you */
+  /* the cork board or pegboard, and posters: they hang on the west and south walls, and hide with them */
+  { const wb = westBoard(d), ps = posterSpots(d);
+    const pic = (tex, w, h, x, y, z, ry) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), bp ? mat('frame') : reg(new THREE.MeshStandardMaterial({map: tex, roughness: .85})))); m.position.set(x, y, z); m.rotation.y = ry; return m; };
+    sect(c => c.x > 0, () => {
+      if (wb) {
+        part = 'board';
+        const cork = P.board === 'cork';
+        box(cork ? 1.8 : 1.2, wb.h + (cork ? 3 : 0), wb.w + (cork ? 3 : 0), 0, wb.y0 - (cork ? 1.5 : 0), wb.z0 - (cork ? 1.5 : 0), cork ? 'corkFrame' : 'peg');
+        pic(boardTex(P.board), wb.w, wb.h, cork ? 1.85 : 1.25, wb.y0 + wb.h / 2, wb.z0 + wb.w / 2, Math.PI / 2);
+        if (!cork) {   /* hooks with a mug and scissors, a little shelf of bottles, a basket */
+          const zc = wb.z0 + wb.w / 2, yc = wb.y0 + wb.h / 2;
+          for (const dz of [-26, -16]) rod([1.2, yc + 12, zc + dz], [6, yc + 13.5, zc + dz], .35, 'black');
+          cyl(3, 2.6, 8, 5, yc + 2, zc - 26, 'pegItem');
+          box(1.2, 10, 1.2, 4, yc + 2, zc - 16.6, 'black');
+          box(8, 1, 22, 1.2, yc + 10, zc + 2, 'corkFrame');
+          for (let i = 0; i < 4; i++) cyl(1.4, 1.4, 5 + (i % 2) * 2, 5, yc + 11, zc + 5 + i * 5, i % 2 ? 'cup' : 'pegItem', 10);
+          box(7, 9, 16, 1.2, yc - 20, zc + 12, 'cup');
+        }
+      }
+      part = 'posters';
+      for (const p of ps) if (p.wall === 'west') pic(posterTex(p.k), p.w, p.h, .4, p.y + p.h / 2, p.z + p.w / 2, Math.PI / 2);
+    });
+    sect(c => c.z < RL, () => { part = 'posters'; for (const p of ps) if (p.wall === 'south') pic(posterTex(p.k), p.w, p.h, p.x + p.w / 2, p.y + p.h / 2, RL - .4, Math.PI); });
+    part = 'room';
+  }
   part = 'ceiling';
   sect(inside, () => {                                                                      /* ceiling and its light */
     box(EW + 2 * WT, WT, RL + WT, -WT, CH, -WT, 'ceiling', true);
@@ -1158,30 +1334,52 @@ function build3D() {
       tgt = prev;
     }
   }
-  /* Bingsu: grey, fluffy, loafing on the counter and watching the room */
-  if (P.cat) {
+  /* Bingsu: grey and fluffy, loafing on the counter or lying on the top bunk by the ladder. He breathes, swishes his tail,
+     twitches an ear and blinks; on the desk he looks around, on the bunk he dozes, and when Jireh pets him he leans into her hand */
+  function buildCat(cx, y, cz, bed, petted) {
     part = 'cat';
-    const cx = d.cat.u, cz = d.cat.v, y = H, V = (a, b, c) => new THREE.Vector3(a, b, c);
+    const V = (a, b, c) => new THREE.Vector3(a, b, c), prev = tgt;
     const fur = bp ? reg(new THREE.MeshBasicMaterial({color: 0xc3cad4, transparent: true, opacity: .9})) : reg(new THREE.MeshStandardMaterial({color: 0x7b818b, roughness: 1}));
     const furL = bp ? fur : reg(new THREE.MeshStandardMaterial({color: 0x9ca3ad, roughness: 1}));
     const furD = bp ? reg(new THREE.MeshBasicMaterial({color: 0x8c949f})) : reg(new THREE.MeshStandardMaterial({color: 0x5b616b, roughness: 1}));
     const flat = c => new THREE.MeshBasicMaterial({color: c});
-    const blob = (sx, sy, sz, x, yy, z, m) => { const o = add(new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), m)); o.scale.set(sx, sy, sz); o.position.set(x, yy, z); };
-    blob(13, 6.8, 8, cx, y + 5.6, cz, fur);
+    const blob = (sx, sy, sz, x, yy, z, m) => { const o = add(new THREE.Mesh(new THREE.SphereGeometry(1, 22, 16), m)); o.scale.set(sx, sy, sz); o.position.set(x, yy, z); return o; };
+    const root = new THREE.Group(); tgt.add(root); tgt = root;
+    const bodyH = bed ? 6 : 6.8, body = blob(13, bodyH, 8, cx, y + (bed ? 5 : 5.6), cz, fur);
     blob(5, 5, 6.2, cx - 9, y + 5.8, cz, furL);
-    blob(5.6, 5.2, 5.9, cx - 14, y + 11.6, cz, fur);
+    for (const sd of [-1, 1]) blob(2.4, 1.4, 2.2, cx - (bed ? 15 : 11.5), y + 1.3, cz + sd * 3.2, furL);   /* front paws */
+    /* head on a neck pivot */
+    const nk = V(cx - 10, y + 8, cz), hg = new THREE.Group(); hg.position.copy(nk); root.add(hg);
+    const hi = new THREE.Group(); hi.position.copy(nk).negate(); hg.add(hi); tgt = hi;
+    const hy = bed ? -1.5 : 0, ears = [], eyes = [];
+    blob(5.6, 5.2, 5.9, cx - 14, y + 11.6 + hy, cz, fur);
     for (const sd of [-1, 1]) {
-      blob(3, 2.5, 3.1, cx - 16.2, y + 9.9, cz + sd * 2.6, furL);                              /* fluffy cheeks */
-      blob(2.4, 1.4, 2.2, cx - 11.5, y + 1.3, cz + sd * 3.2, furL);                            /* front paws */
-      const ear = add(new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.6, 4), furD)); ear.position.set(cx - 13.3, y + 17.4, cz + sd * 3.1); ear.rotation.x = sd * -.28;
-      const inner = add(new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 4), flat(0xc9a3a6))); inner.position.set(cx - 14.2, y + 17, cz + sd * 3.1); inner.rotation.x = sd * -.28;
-      blob(.85, 1, .85, cx - 19.3, y + 12.4, cz + sd * 2.1, flat(0xc8d66a));                    /* green eyes */
-      blob(.35, .75, .4, cx - 20, y + 12.4, cz + sd * 2.1, flat(0x111111));
+      blob(3, 2.5, 3.1, cx - 16.2, y + 9.9 + hy, cz + sd * 2.6, furL);                              /* fluffy cheeks */
+      const ear = add(new THREE.Mesh(new THREE.ConeGeometry(2.3, 4.6, 4), furD)); ear.position.set(cx - 13.3, y + 17.4 + hy, cz + sd * 3.1); ear.rotation.x = sd * -.28;
+      const inner = add(new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 4), flat(0xc9a3a6))); inner.position.set(cx - 14.2, y + 17 + hy, cz + sd * 3.1); inner.rotation.x = sd * -.28;
+      ears.push(ear, inner);
+      eyes.push(blob(.85, 1, .85, cx - 19.3, y + 12.4 + hy, cz + sd * 2.1, flat(0xc8d66a)), blob(.35, .75, .4, cx - 20, y + 12.4 + hy, cz + sd * 2.1, flat(0x111111)));   /* green eyes */
     }
-    blob(.6, .45, .7, cx - 19.9, y + 10.6, cz, flat(0x9c6a72));
-    const tail = new THREE.CatmullRomCurve3([V(cx + 12, y + 2.2, cz), V(cx + 11, y + 1.8, cz + 7), V(cx + 1, y + 1.8, cz + 9.5), V(cx - 8, y + 1.8, cz + 8.5)]);
-    add(new THREE.Mesh(new THREE.TubeGeometry(tail, 24, 1.7, 10), furD));
+    blob(.6, .45, .7, cx - 19.9, y + 10.6 + hy, cz, flat(0x9c6a72));
+    /* tail on its own pivot at the base */
+    const tg = new THREE.Group(); tg.position.set(cx + 12, y + 2.2, cz); root.add(tg);
+    const tail = new THREE.CatmullRomCurve3([V(0, 0, 0), V(-1, -.4, 7), V(-11, -.4, 9.5), V(-20, -.4, 8.5)]);
+    tg.add(new THREE.Mesh(new THREE.TubeGeometry(tail, 24, 1.7, 10), furD));
+    tgt = prev;
+    const eyeS = eyes.map(e => e.scale.y), ph = cx * .37;
+    anims.push(t => {
+      body.scale.y = bodyH * (1 + (petted ? .018 * Math.sin(t * 22) + .02 * Math.sin(t * 2) : .03 * Math.sin(t * 2.2)));   /* breathing; purring when petted */
+      tg.rotation.y = petted ? .12 * Math.sin(t * .7) : .32 * Math.sin(t * 1.2 + ph) + .1 * Math.sin(t * 3.3);
+      tg.rotation.z = (petted ? .1 : .05) * (1 + Math.sin(t * .8));
+      for (let i = 0; i < ears.length; i++) ears[i].rotation.z = .55 * Math.max(0, Math.sin(t * 2.1 + (i < 2 ? 0 : 1.9) + 3 * Math.sin(t * .31))) ** 14;
+      if (petted) hg.rotation.set(0, .08 * Math.sin(t * .6), -.16 - .06 * Math.sin(t * 1.7));            /* leans up into her hand */
+      else if (bed) hg.rotation.set(0, .12 * Math.sin(t * .23), .1 + .04 * Math.sin(t * .5));          /* dozing */
+      else hg.rotation.set(0, .5 * Math.sin(t * .33) * (Math.sin(t * .11) > 0 ? 1 : .35), .05 * Math.sin(t * .7));   /* watching the room */
+      const blink = (t + ph) % 4.3 < .16, shut = petted || (bed && Math.sin(t * .21) > -.4);
+      eyes.forEach((e, i) => { e.scale.y = eyeS[i] * (shut ? .1 : blink ? .12 : 1); });
+    });
   }
+  if (P.cat && P.catAt === 'desk') buildCat(d.cat.u, H, d.cat.v, false, false);
   tgt = grp;
 
   /* ---------- desk setup: built as if on the west arm, then turned onto the north run when the vanity is on the left ---------- */
@@ -1199,7 +1397,7 @@ function build3D() {
     rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
     box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
     box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black');
-    if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: screenTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
+    if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: gameTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
       scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); }
     /* desk mat, 60% keyboard (rows run along the desk, the number row nearest the screen) */
     part = 'kb';
@@ -1226,7 +1424,7 @@ function build3D() {
     const hp = new THREE.Group(); hp.position.set(lx0 + .3, H + 1.6, 0); hp.rotation.z = LAP.tilt; tgt.add(hp);
     const prev = tgt; tgt = hp;
     box(.6, LAP.S, LAP.W, -.3, 0, lz0, 'laptop');
-    if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(LAP.W - 2, LAP.S - 2), new THREE.MeshBasicMaterial({map: screenTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
+    if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(LAP.W - 2, LAP.S - 2), new THREE.MeshBasicMaterial({map: gameTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
       scr.rotation.y = Math.PI / 2; scr.position.set(.35, LAP.S / 2, P.kbZ); }
     tgt = prev;
   } else {
@@ -1301,10 +1499,14 @@ function build3D() {
     tgt = grp;
   }
 
-  /* ---------- Jireh, 155 cm (5'1"), for scale. When you see through her eyes she sits in the chair, and shows only in the mirror ---------- */
+  /* ---------- Jireh, 155 cm (5'1"), for scale, with an idle animation of what she is doing:
+     in the chair at the vanity she does her makeup; at the desk she types, or writes; standing by the ladder she pets Bingsu
+     on the top bunk; standing anywhere else she scrolls on her phone. When you see through her eyes she sits in the chair,
+     and shows only in the mirror ---------- */
   if (P.jireh) {
     part = 'jireh';
-    const sit = P.chair && (d.sit || pov), cx = sit ? d.chX : 74, cz = sit ? d.chZ : 160, yaw = sit ? d.chYaw : -.22;
+    const sit = P.chair && (d.sit || pov), act = jAct(sit), cb = d.catBed;
+    const cx = sit ? d.chX : act === 'pet' ? d.bx - 22 : 74, cz = sit ? d.chZ : act === 'pet' ? cb.z - 12 : 160, yaw = sit ? d.chYaw : act === 'pet' ? Math.PI / 2 : -.22;
     tgt = jg = holder(cx, cz, yaw);
     if (pov) jg.visible = false;
     const cs = Math.cos(yaw), sn = Math.sin(yaw), loc = (x, y, z) => { const dx = x - cx, dz = z - cz; return V(dx * cs - dz * sn, y, dx * sn + dz * cs); };
@@ -1314,6 +1516,11 @@ function build3D() {
       const o = add(new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, a.distanceTo(b), 14), mat(k)));
       o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
       ball(r1, k, a); ball(r2, k, b);
+    };
+    /* a limb segment that can move every frame */
+    const limb = (r1, r2, k) => {
+      const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, 1, 14), mat(k))), a1 = ball(r1, k, V(0, 0, 0)), b1 = ball(r2, k, V(0, 0, 0)), up = V(0, 1, 0);
+      return (a, b) => { const v = b.clone().sub(a), l = Math.max(v.length(), .01); m.position.copy(a).add(b).multiplyScalar(.5); m.scale.set(1, l, 1); m.quaternion.setFromUnitVectors(up, v.divideScalar(l)); a1.position.copy(a); b1.position.copy(b); };
     };
     /* two-bone reach: elbow or knee bends toward the pole */
     const ik = (S, T, a, b, pole) => {
@@ -1330,16 +1537,22 @@ function build3D() {
     ball(1, 'top', V(0, py + 31, pz + .5), [15, 13.5, 9.6]);
     ball(1, 'top', V(0, py + 41.5, pz), [17.5, 5.5, 8.5]);
     cap(V(0, py + 44, pz), V(0, py + 52, pz + .6), 4.2, 3.9, 'skin');
+    /* long hair down her back and over her shoulders stays put when she moves her head */
+    put(new THREE.CylinderGeometry(9, 12.5, 42, 22, 1, true, .36 * Math.PI, 1.28 * Math.PI), bp ? 'hair' : new THREE.MeshStandardMaterial({color: COL.hair, roughness: .5, side: THREE.DoubleSide}), V(0, py + 40.5, pz - .5), [1, 1, .9]);
+    for (const sd of [-1, 1]) {
+      cap(V(sd * 7.6, py + 57, pz + 3.5), V(sd * 10.2, py + 40, pz + 7.2), 2.6, 2.3, 'hair');   /* locks falling over the shoulders */
+      cap(V(sd * 10.2, py + 40, pz + 7.2), V(sd * 9.6, py + 27, pz + 8.6), 2.3, 1.2, 'hair');
+    }
+    /* head on a neck pivot, so she can look down at her phone or tilt toward the mirror */
+    const nk = V(0, py + 50, pz + .4), headG = new THREE.Group(); headG.position.copy(nk); jg.add(headG);
+    const headIn = new THREE.Group(); headIn.position.copy(nk).negate(); headG.add(headIn); tgt = headIn;
     /* head: long dark hair with a middle part and curtain bangs, thin glasses */
     const hc = V(0, py + 61, pz + .8);
     ball(9.4, 'skin', hc, [.88, 1.06, .98]);
     const gap = .62 * Math.PI;
     put(new THREE.SphereGeometry(10.2, 26, 16, Math.PI / 2 + gap / 2, 2 * Math.PI - gap, 0, .64 * Math.PI), bp ? 'hair' : new THREE.MeshStandardMaterial({color: COL.hair, roughness: .5, side: THREE.DoubleSide}), V(0, py + 61.4, pz + .2), [.9, 1.07, 1]);
     put(new THREE.SphereGeometry(10.35, 26, 8, 0, 2 * Math.PI, 0, .3 * Math.PI), 'hair', V(0, py + 61.6, pz + .6), [.9, 1.07, 1]);
-    put(new THREE.CylinderGeometry(9, 12.5, 42, 22, 1, true, .36 * Math.PI, 1.28 * Math.PI), bp ? 'hair' : new THREE.MeshStandardMaterial({color: COL.hair, roughness: .5, side: THREE.DoubleSide}), V(0, py + 40.5, pz - .5), [1, 1, .9]);
     for (const sd of [-1, 1]) {
-      cap(V(sd * 7.6, py + 57, pz + 3.5), V(sd * 10.2, py + 40, pz + 7.2), 2.6, 2.3, 'hair');   /* locks falling over the shoulders */
-      cap(V(sd * 10.2, py + 40, pz + 7.2), V(sd * 9.6, py + 27, pz + 8.6), 2.3, 1.2, 'hair');
       cap(V(sd * 2.5, py + 70, pz + 7.6), V(sd * 7.8, py + 63.5, pz + 8), 1.5, 1.1, 'hair');    /* curtain bangs, parted in the middle */
       ball(.75, 'dark', V(sd * 3.1, py + 62.2, pz + 9.2));
       put(new THREE.TorusGeometry(2.3, .2, 6, 20), 'dark', V(sd * 3.3, py + 62.2, pz + 10));
@@ -1348,26 +1561,7 @@ function build3D() {
     put(new THREE.BoxGeometry(1.8, .3, .3), 'dark', V(0, py + 62.6, pz + 10.2));
     ball(1, 'skin', V(0, py + 59.4, pz + 9.6), [.8, .9, .9]);
     ball(1, 'lip', V(0, py + 56.5, pz + 8.9), [1.5, .45, .6]);
-    /* arms: at the desk her hands are on the keyboard and mouse (or laptop, or book and pen); at the vanity both rest on the counter */
-    let hands = null;
-    const at = (a, b, y) => { const [x, z] = d.TP(a, b); return V(x, y, z); };
-    if (sit) {
-      if (P.chairAt === 'pc') hands = P.setup === 'pc' ? {1: at(P.kbX + 1, P.kbZ + 6.5, ky + 3), '-1': at(d.msX + 1, d.msZ, ky + 3.6)}
-        : P.setup === 'laptop' ? {1: at(P.kbX + 1, P.kbZ + 6, H + 3), '-1': at(d.msX + 1, d.msZ, ky + 3.6)}
-        : {1: at(P.kbX + 2, P.kbZ + 8, H + 3), '-1': at(d.msX + 2, d.msZ, H + 2.5)};
-      else {
-        const [cu] = d.vA ? [d.chX] : [L - d.chZ], tv = u => { const [x, z] = d.TV(u, d.VD - 14); return V(x, H + 1.5, z); };
-        hands = {1: tv(cu - 11), '-1': tv(cu + 11)};   /* her left is toward the vanity's left end either way */
-      }
-    }
-    for (const sd of [-1, 1]) {   /* sd = 1 is her left (+x in her own frame), -1 her right */
-      const Sh = V(sd * 15.5, py + 41.5, pz);
-      const T = hands ? loc(hands[sd].x, hands[sd].y, hands[sd].z).add(V(0, .5, -6.5)) : V(sd * 19, py + 41.5 - 48, pz + 2);
-      const [E, W] = ik(Sh, T, 27, 23, hands ? V(sd * .7, -1, -.5) : V(sd * .3, -.2, -1));
-      cap(Sh, E, 3.7, 3.1, 'top'); cap(E, W, 3.1, 2.5, 'top');
-      const dir = W.clone().sub(E).normalize();
-      cap(W, W.clone().add(dir.multiplyScalar(7)).add(V(0, hands ? -1.2 : 0, 0)), 2.2, 1.8, 'skin');
-    }
+    tgt = jg;
     /* legs: knees bend forward; sitting, her feet reach the floor if the seat is low enough */
     for (const sd of [-1, 1]) {
       const Hp = V(sd * 8, py, pz), A = sit ? V(sd * 9.5, 6, pz + 40) : V(sd * 8.5, 6, pz + 1);
@@ -1375,8 +1569,70 @@ function build3D() {
       cap(Hp, K, 7, 5, 'pants'); cap(K, F, 5, 3.6, 'pants');
       cap(F.clone().add(V(0, -2, -1)), V(F.x, F.y - 3.2, F.z + 16), 3.2, 2.8, 'sock');
     }
+    /* arms, and whatever is in her hands */
+    const arms = {1: [limb(3.7, 3.1, 'top'), limb(3.1, 2.5, 'top'), limb(2.2, 1.8, 'skin')], '-1': [limb(3.7, 3.1, 'top'), limb(3.1, 2.5, 'top'), limb(2.2, 1.8, 'skin')]};
+    const arm = (sd, T, pole, drop, hd) => {   /* hd: which way the hand points, if not along the forearm */
+      const Sh = V(sd * 15.5, py + 41.5, pz), [E, W] = ik(Sh, T, 27, 23, pole);
+      arms[sd][0](Sh, E); arms[sd][1](E, W);
+      const Hd = W.clone().add((hd ? hd.clone().normalize() : W.clone().sub(E).normalize()).multiplyScalar(7)).add(V(0, drop || 0, 0));
+      arms[sd][2](W, Hd); return Hd;
+    };
+    const wrist = (x, y, z) => loc(x, y, z).add(V(0, .5, -6.5));
+    const ease = f => f * f * (3 - 2 * f);
+    let frame;
+    if (act === 'makeup') {
+      const brush = limb(.32, .5, 'brush'), tip = ball(1.2, 'brushTip', V(0, 0, 0), [1, 1, 1.4]);
+      const compact = put(new THREE.CylinderGeometry(3.4, 3.4, .9, 24), 'compact', V(0, 0, 0));
+      frame = t => {
+        const cyc = (t % 9) / 9, eye = cyc > .6 ? Math.min(1, (cyc - .6) / .07, (1 - cyc) / .07) : 0;   /* blush on the cheek, then the eye */
+        const F = V(-3.7, py + 58.6, pz + 9.4).lerp(V(-3, py + 62.4, pz + 10.4), eye);
+        const w = eye ? 8 : 5, rad = eye ? .6 : 1.5, ox = rad * Math.cos(t * w), oy = rad * Math.sin(t * w);
+        const Hd = arm(-1, F.clone().add(V(-4 + ox, -10 + oy, 6)), V(-1, -.7, -.2));
+        brush(Hd, F.clone().add(V(ox * .5, oy * .5, 1.3))); tip.position.copy(F).add(V(ox * .5, oy * .5, 1.1));
+        const Hl = arm(1, V(7.5 + .4 * Math.sin(t * .7), py + 29 + .6 * Math.sin(t * .9), pz + 14), V(1, -1, -.3));
+        compact.position.copy(Hl).add(V(-.8, 1.6, .6)); compact.rotation.set(-1.05, .35, 0);   /* tipped up toward her face */
+        headG.rotation.set(.07 + .03 * Math.sin(t * .6), .08 * Math.sin(t * .3), -.1 + .06 * Math.sin(t * .45));
+      };
+    } else if (act === 'pet') {
+      frame = t => {
+        const p = (t * .5) % 1, fwd = p < .65, f = ease(fwd ? p / .65 : (p - .65) / .35);
+        const x = fwd ? -12 + 14 * f : 2 - 14 * f, lift = fwd ? 0 : 4.5 * Math.sin(Math.PI * f);   /* stroke head to back, lift, go again */
+        const top = 15.5 - 4 * cl((x + 12) / 12, 0, 1);   /* over his head, then down along his back */
+        arm(-1, wrist(cb.x + x, cb.y + top + lift, cb.z + 1).add(V(0, 0, 0)), V(-.6, -1, .1), 0, V(.05, -.3 - .2 * f * (fwd ? 1 : 0), 1));
+        arm(1, wrist(d.bx - 2.75, 114, FIX.BL - 58.25), V(.8, -1, -.2), -1);   /* her other hand on the ladder */
+        headG.rotation.set(.02, -.05, .08 * Math.sin(t * .4));
+      };
+    } else if (act === 'phone') {
+      const phone = new THREE.Group(); jg.add(phone);
+      const pb = new THREE.Mesh(new THREE.BoxGeometry(7, 14.5, .8), mat('phone')); phone.add(pb);
+      if (!bp) { const sc = new THREE.Mesh(new THREE.PlaneGeometry(6.3, 13.6), new THREE.MeshBasicMaterial({map: feedTex()})); sc.position.z = -.42; sc.rotation.y = Math.PI; phone.add(sc); }
+      phone.rotation.x = .8;   /* screen toward her eyes, top away from her */
+      frame = t => {
+        const k = (t % 1.7) / 1.7, flick = k < .22 ? Math.sin(k / .22 * Math.PI) : 0;
+        const Pp = V(-1.5, py + 35 + .4 * Math.sin(t * .8), pz + 22);
+        phone.position.copy(Pp);
+        arm(-1, Pp.clone().add(V(-2.5, -4.5, -6)), V(-.5, -1, -.4));
+        arm(1, Pp.clone().add(V(3.6, -4.8 + 2.4 * flick, -5.4)), V(.5, -1, -.4));   /* thumb flicks the feed up */
+        if (!bp) feedTex().offset.y = .5 - ((Math.floor(t / 1.7) + ease(Math.min(1, k / .3))) * .11) % 1;
+        headG.rotation.set(.3, 0, .05 * Math.sin(t * .5));
+      };
+    } else {
+      /* at the desk: typing (keyboard and mouse, or the laptop) or writing in the notebook */
+      const at = (a, b, y) => { const [x, z] = d.TP(a, b); return wrist(x, y, z); };
+      const st = act === 'pc' ? {1: at(P.kbX + 1, P.kbZ + 6.5, ky + 3), '-1': at(d.msX + 1, d.msZ, ky + 3.6)}
+        : act === 'laptop' ? {1: at(P.kbX + 1, P.kbZ + 6, H + 3), '-1': at(d.msX + 1, d.msZ, ky + 3.6)}
+        : {1: at(P.kbX + 2, P.kbZ + 8, H + 3), '-1': at(d.msX + 2, d.msZ, H + 2.5)};
+      frame = t => {
+        const wr = act === 'study';
+        arm(1, st[1].clone().add(wr ? V(0, 0, 0) : V(.5 * Math.sin(t * 11), .7 * Math.max(0, Math.sin(t * 17)), 0)), V(.7, -1, -.5), -1.2);
+        arm(-1, st[-1].clone().add(wr ? V(1.5 * Math.sin(t * .9), .4 * Math.max(0, Math.sin(t * 9)), .6 * Math.sin(t * 9)) : V(Math.sin(t * 1.3), 0, 1.4 * Math.cos(t * .9))), V(-.7, -1, -.5), -1.2);
+        headG.rotation.set(wr ? .3 : .04 * Math.sin(t * .4), .05 * Math.sin(t * .27), 0);
+      };
+    }
+    frame(performance.now() / 1000); anims.push(frame);
     tgt = grp;
   }
+  if (P.cat && P.catAt === 'bed') buildCat(d.catBed.x, d.catBed.y, d.catBed.z, true, !!P.jireh && jAct(P.chair && (d.sit || pov)) === 'pet');
 
   /* ---------- light ---------- */
   if (bp) return;
@@ -1462,9 +1718,17 @@ function pick(e) {
   const id = o.userData.drawer; flip.has(id) ? flip.delete(id) : flip.add(id);
   setHL('drawers'); build3D();
 }
+/* idle animations: Jireh, Bingsu and the game on the monitor (held still when the device asks for reduced motion) */
+function animate() {
+  const t = still.matches ? 3 : performance.now() / 1000;
+  for (const f of anims) f(t);
+  const g = texCache.game;
+  if (g && mode !== 'bp' && P.setup !== 'study' && !still.matches && t - g.game.last > 1 / 30) { g.game.last = t; g.game.draw(t); g.needsUpdate = true; }
+}
 function loop() {
   if (pov) povCam(); else controls.update();
   const c = camera.position; for (const w of cutList) w.g.visible = w.vis(c);
+  animate();
   paintHL();
   renderer.render(scene, camera); requestAnimationFrame(loop);
 }
