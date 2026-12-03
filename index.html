@@ -399,13 +399,12 @@ function westBoard(d) {
   const w = Math.min(80, L - 12), y0 = Math.max(under + 8, 128), h = Math.min(56, P.ceil - 12 - y0);
   return h < 25 ? null : {z0: (L - w) / 2, w, y0, h};
 }
-/* posters: on the west wall past the desk, and a big one on the south wall */
+/* posters: on the west wall past the desk */
 function posterSpots(d) {
   if (!P.posters) return [];
   const out = [], z0 = d.L + 10, z1 = FIX.RL - 8, pw = 40, ph = 55, n = Math.max(0, Math.min(3, Math.floor((z1 - z0 + 8) / (pw + 8))));
   const s = z0 + (z1 - z0 - (n * pw + (n - 1) * 8)) / 2;
   for (let i = 0; i < n; i++) out.push({wall: 'west', z: s + i * (pw + 8), w: pw, h: ph, y: 120, k: i});
-  out.push({wall: 'south', x: Math.max(6, (d.bx - 60) / 2), w: 60, h: 82, y: 108, k: 3});
   return out;
 }
 
@@ -926,7 +925,7 @@ function drawParts() {
   }
   if (P.cat) rows.push(['Bingsu', 'about 40 long', P.catAt === 'bed' ? 'grey and fluffy, lying on the top bunk by the ladder (decoration only)' : 'grey and fluffy, loafing on the counter (decoration only)']);
   { const b = westBoard(d); if (P.board !== 'none') rows.push([P.board === 'cork' ? 'Cork board' : 'Pegboard', b ? `${f1(b.w)} × ${f1(b.h)}` : 'no room', b ? `on the west wall over the ${vA ? 'desk setup' : 'vanity'}, bottom edge ${f1(b.y0)} from the floor, centred ${f1(b.z0 + b.w / 2)} from the north wall` + (P.board === 'peg' ? '; hooks, a little shelf and a basket' : '; photos, notes and a ticket pinned up') : 'the wall above the west arm is too short for it under this ceiling']); }
-  if (P.posters) { const ps = posterSpots(d); rows.push(['Posters', `${ps.length}`, ps.map(p => p.wall === 'west' ? `${p.w} × ${p.h} on the west wall past the desk` : `${p.w} × ${p.h} on the south wall`).join('; ')]); }
+  if (P.posters) { const ps = posterSpots(d); rows.push(['Posters', `${ps.length}`, ps.length ? `${ps[0].w} × ${ps[0].h} each, on the west wall past the desk` : 'no room on the west wall past the desk']); }
   document.getElementById('parts').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
   document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or the wall drawing it stands against to move it.';
 }
@@ -1196,8 +1195,7 @@ function build3D() {
   part = 'wall';
   sect(c => c.x > 0, () => box(WT, CH, RL + WT, -WT, 0, -WT, 'wall', true));             /* west wall */
   sect(c => c.x < EW, () => box(WT, CH, RL + WT, EW, 0, -WT, 'wall', true));             /* east wall, by the bed */
-  sect(c => c.z < RL, () => box(EW + 2 * WT, CH, WT, -WT, 0, RL, 'wall', true));           /* south wall, behind you */
-  /* the cork board or pegboard, and posters: they hang on the west and south walls, and hide with them */
+  /* the cork board or pegboard, and posters: they hang on the west wall, and hide with it */
   { const wb = westBoard(d), ps = posterSpots(d);
     const pic = (tex, w, h, x, y, z, ry) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), bp ? mat('frame') : reg(new THREE.MeshStandardMaterial({map: tex, roughness: .85})))); m.position.set(x, y, z); m.rotation.y = ry; return m; };
     sect(c => c.x > 0, () => {
@@ -1219,7 +1217,6 @@ function build3D() {
       part = 'posters';
       for (const p of ps) if (p.wall === 'west') pic(posterTex(p.k), p.w, p.h, .4, p.y + p.h / 2, p.z + p.w / 2, Math.PI / 2);
     });
-    sect(c => c.z < RL, () => { part = 'posters'; for (const p of ps) if (p.wall === 'south') pic(posterTex(p.k), p.w, p.h, p.x + p.w / 2, p.y + p.h / 2, RL - .4, Math.PI); });
     part = 'room';
   }
   part = 'ceiling';
