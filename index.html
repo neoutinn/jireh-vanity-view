@@ -146,8 +146,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   <div class="cap">Share this design <div class="capr"><button class="btn x" type="button" aria-label="Close">×</button></div></div>
   <div class="body"><div class="ctl">
     <p class="note" style="padding:0">Everything set in Adjust travels in these links. Open one on any device to pick up the same design. This device also remembers the last design by itself.</p>
-    <div class="shr"><span class="lab">Link on claude.ai</span><input id="shA" readonly aria-label="claude.ai link"><button class="btn" type="button" data-copy="shA">Copy</button></div>
-    <div class="shr"><span class="lab">Link for the iPad (no sign-in)</span><input id="shB" readonly aria-label="iPad link"><button class="btn" type="button" data-copy="shB">Copy</button></div>
+    <div class="shr"><span class="lab">Link (no sign-in)</span><input id="shB" readonly aria-label="iPad link"><button class="btn" type="button" data-copy="shB">Copy</button></div>
     <div class="shr"><span class="lab">Design code (to paste or text)</span><textarea id="shC" readonly aria-label="Design code"></textarea><button class="btn" type="button" data-copy="shC">Copy</button></div>
     <div class="sec">Open a design</div>
     <div class="shr"><input id="shIn" placeholder="Paste a link or a code" aria-label="Link or code to open"><button class="btn" type="button" id="shLoad">Open</button></div>
@@ -1794,7 +1793,7 @@ addEventListener('keydown', e => {
 
 /* ---------- share: the whole design travels as a short code, in a link or on its own ---------- */
 const B32 = 'abcdefghijklmnopqrstuvwxyz234567', STORE = 'jireh-vanity-design';
-const LINKS = {shA: 'https://claude.ai/artifact/33viEcMGaHd2uG8BAhMgy4', shB: 'https://neoutinn.github.io/jireh-vanity-view/'};
+const LINKS = {shB: 'https://neoutinn.github.io/jireh-vanity-view/'};
 function enc(str) {
   let v = 0, bits = 0, o = '';
   for (const x of new TextEncoder().encode(str)) { v = (v << 8) | x; bits += 8; while (bits >= 5) { o += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } v &= (1 << bits) - 1; }
