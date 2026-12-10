@@ -199,7 +199,7 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   day: true, shade: false, lamp: true, bulbsOn: true,
   chair: true, chairAt: 'pc', seatH: 46, jireh: true, jPose: 'stand',
   /* real-part sizes: the desk top's thickness, the mirror riser (width 0 = as wide as the mirror), the slim drawer (width 0 = fit the space) and the chair */
-  topT: 2.5, riserW: 0, riserD: 18, riserH: 12, drW: 0, drD: 40, drH: 10, chW: 42, chD: 42, chBase: 46,
+  topT: 2.5, glassW: 0, mirLift: 0, standD: 10, riserW: 0, riserD: 18, riserH: 12, drW: 0, drD: 40, drH: 10, chW: 42, chD: 42, chBase: 46,
   /* what she is buying for each part ('own' = the design's own sizes, nothing picked) */
   buyTop: 'own', buyLegs: 'own', buyDrawer: 'own', buyMirror: 'own', buyRiser: 'own', buyShelf: 'own', buyLed: 'own', buyChair: 'own', buyArm: 'own'};
 const riserBox = () => ({w: P.riserW || P.mirW, d: P.riserD, h: P.riserH});
@@ -224,14 +224,14 @@ const SHOP = [
   {key: 'buyDrawer', name: 'Slim drawer under the vanity', keys: ['drawers'], need: h => h.drawers === 'none' ? 'none' : 'a slim drawer hung under the open front of the vanity, about 46 × 40 × 10', opts: [
     {id: 'uplite', name: 'Uplite ultra-slim under-desk drawer (DA1-W), white', store: 'Staples.ca', price: 43.99, url: 'https://www.staples.ca/products/3134127-en-uplite-under-desk-storage-drawer-ultra-slim-pull-out-organizer-white', size: '42 × 27, about 5 tall',
       set: {drawers: 'slim', drW: 42, drD: 27, drH: 5}, note: 'Metal, holds 10 kg. The height isn’t listed; about 5 cm going by the same drawer sold under another name. Mount it with screws shorter than 1.9 cm.'},
-    {id: 'vivo', name: 'VIVO 16″ pull-out under-desk drawer (DESK-AC03A-W), white', store: AZ, price: null, url: 'https://www.amazon.ca/VIVO-Pull-Out-Organizer-Workstation-DESK-AC03A-W/dp/B0BHF62P4N', size: '45 (with its brackets) × 22.9 × 10.7',
-      set: {drawers: 'slim', drW: 45, drD: 22.9, drH: 10.7}, note: 'The same height as her design’s drawer, with only about 1 cm to spare across. Needs a top at least 3/4″ thick (the melamine is exactly that). No price showed when checked.'},
+    {id: 'vivo', name: 'VIVO 16″ pull-out under-desk drawer (DESK-AC03A-W), white', store: AZ, price: 69.99, url: 'https://www.amazon.ca/VIVO-Pull-Out-Organizer-Workstation-DESK-AC03A-W/dp/B0BHF62P4N', size: '45 (with its brackets) × 22.9 × 10.7',
+      set: {drawers: 'slim', drW: 45, drD: 22.9, drH: 10.7}, note: 'The same height as her design’s drawer, with only about 1 cm to spare across. Needs a top at least 3/4″ thick (the melamine is exactly that).'},
     {id: 'none', name: 'No drawer', price: 0, set: {drawers: 'none'}}]},
   {key: 'buyMirror', name: 'Vanity mirror', keys: ['mirW', 'mirH', 'mirLight', 'mirOn'], need: h => `${h.mirW} × ${h.mirH}, ${h.mirLight === 'glow' ? 'lit all the way round' : 'with bulbs'}`, opts: [
-    {id: 'bteirac', name: 'Bteirac 22″ × 18″ LED vanity mirror, lit all round, 3 colours, dimmable', store: AZ, price: 89, url: 'https://www.amazon.ca/Vanity-Mirror-Magnifying-Mounted-Bedroom/dp/B0GC7CFTFC', size: '55 × 45',
-      set: {mirOn: true, mirW: 55, mirH: 45, mirLight: 'glow'}, note: 'Sold as a wall or desk mirror: check the photos show its desk stand before ordering. Comes with a 10× magnifier.'},
-    {id: 'rolove', name: 'ROLOVE 22″ × 18″ lighted vanity mirror, tabletop, detachable base', store: AZ, price: 156.12, url: 'https://www.amazon.ca/ROLOVE-Dimmable-Detachable-Magnification-Dressing/dp/B0BR9RRRPQ', size: '55.9 × 45.7',
-      set: {mirOn: true, mirW: 55.9, mirH: 45.7, mirLight: 'glow'}, note: 'A sure tabletop mirror with its own base, 3 colours, turns 360°. Some reviewers say it isn’t very bright.'}]},
+    {id: 'kimloong', name: 'KIMLOONG 19″ × 16″ LED vanity mirror, lit all round, on a stand, white', store: AZ, price: 65.99, url: 'https://www.amazon.ca/dp/B0HBWSX19W', size: 'glass 48.3 × 40.6, stand about 54 wide × 11 deep',
+      set: {mirOn: true, mirW: 54.2, glassW: 48.3, mirH: 40.6, standD: 11, mirLift: 3, mirLight: 'glow'}, note: 'Its stand takes almost exactly the 54 cm her mirror took, so her shelf keeps nearly its size. The glass is a little smaller than her 54 × 46. 3 colours, dimmable, turns 360°, 10× magnifier. The stand’s width is worked out from the photos (the listing gives the glass size only).'},
+    {id: 'bteirac', name: 'Bteirac 22″ × 18″ LED vanity mirror, lit all round, on a stand, white', store: AZ, price: 89, url: 'https://www.amazon.ca/Vanity-Mirror-Magnifying-Mounted-Bedroom/dp/B0GC7CFTFC', size: 'glass 55.1 × 45, stand 61 × 11.9',
+      set: {mirOn: true, mirW: 61, glassW: 55.1, mirH: 45, standD: 11.9, mirLift: 3, mirLight: 'glow'}, note: 'Bigger glass, closest to her 54 × 46, but its stand is 61 cm wide, so the shelf beside it can only be about 30 cm. Can also hang on a wall.'}]},
   {key: 'buyRiser', name: 'Shelf under the mirror', keys: ['riser'], need: h => h.riser ? `${h.mirW} × 18 × 12, as wide as the mirror` : 'none', opts: [
     {id: 'diy', name: 'Build it from the leftover melamine', store: 'from the same sheet', price: 0, size: 'as wide as the mirror × 18 × 12',
       set: {riser: true, riserW: 0, riserD: 18, riserH: 12}, note: 'A top and two ends, screwed together through the top, edges banded.'},
@@ -242,18 +242,20 @@ const SHOP = [
     {id: 'none', name: 'No riser: the mirror stands on the desk', price: 0, set: {riser: false}}]},
   {key: 'buyShelf', name: 'Side shelf', keys: ['shelfW', 'shelfD', 'shelfH', 'tiers', 'shelfStyle', 'shelfN'], need: h => `${h.shelfN} shelf, ${f1(h.shelfW)} × ${h.shelfD} × ${h.shelfH}, ${h.tiers} tiers, ${h.shelfStyle === 'curved' ? 'curved on the ' + h.curve : h.shelfStyle}`, opts: [
     {id: 'diy', name: 'Build it from the leftover melamine, curved like her design', store: 'from the same sheet', price: 0, size: 'fills the space beside the mirror × 13 × 58, 3 tiers',
-      set: diyShelf, note: 'Two 58 cm sides and three boards. Round the right front corner of each board with a jigsaw (trace a 25 cm circle), or leave it square. Band the edges.'},
-    {id: 'sidianban', name: 'SIDIANBAN 3-tier desktop organizer shelf, white', store: AZ, price: 32.29, url: 'https://www.amazon.ca/Desktop-Organizer-Adjustable-Bookshelf-Bathroom/dp/B0CGZWV66V', size: '37 × 16.5 × 46',
-      set: {shelfN: 1, shelfStyle: 'open', shelfW: 37, shelfD: 16.5, shelfH: 46, tiers: 3}, note: 'Square corners and 12 cm shorter than her design. $32.29 is what the black one cost; check the white.'},
+      set: diyShelf, note: 'A back and a left side, 58 cm tall, with three boards screwed to both. The rounded right front corner takes almost the whole depth, so there is no right side: round each board’s corner with a jigsaw (trace a 21 cm circle). Band the edges.'},
+    {id: 'sidianban', name: 'SIDIANBAN 3-tier desktop organizer shelf, white', store: AZ, price: 33.85, url: 'https://www.amazon.ca/Desktop-Organizer-Adjustable-Bookshelf-Bathroom/dp/B0CGZWV66V', size: '37 × 16.5 × 46',
+      set: {shelfN: 1, shelfStyle: 'open', shelfW: 37, shelfD: 16.5, shelfH: 46, tiers: 3}, note: 'White wire side frames and white boards, square corners, 12 cm shorter than her design.'},
     {id: 'none', name: 'No shelf', price: 0, set: {shelfN: 0}}]},
   {key: 'buyLed', name: 'LED glow under the shelf tiers', keys: ['led'], need: h => h.led ? `${h.tiers} warm-white strips, about ${f1(h.shelfW - 3)} long` : 'none', opts: [
-    {id: 'tumemut', name: 'Tumemut magnetic rechargeable LED bars, 30 cm, 3-pack', store: AZ, price: 39.99, url: 'https://www.amazon.ca/Lighting-Tempurature-Dimmable-Magnetic-Rechargeable/dp/B0BR9PPLLK', size: '30 × 4 × 0.9 each', bar: 30,
-      set: {led: true, ledCol: 'warm'}, note: 'One under the front of each tier. Warm, neutral or cool white, dimmable, motion or always on; they charge over USB. Stick the metal plates that come with them under the boards.'},
+    {id: 'ezv12', name: 'EZVALO 12″ magnetic rechargeable LED bars, 3-pack', store: AZ, price: 41.39, url: 'https://www.amazon.ca/dp/B0F93LXXRP', size: '30 × 4 × 1 each', bar: 30,
+      set: {led: true, ledCol: 'warm'}, note: 'One under each tier, about 6 cm back from the front edge. Warm, neutral or cool white, dimmable, with a remote; motion or always on; they charge over USB-C. Stick the metal plates that come with them under the boards.'},
+    {id: 'ezv9', name: 'EZVALO 9″ magnetic rechargeable LED bars, 3-pack', store: AZ, price: 32.99, url: 'https://www.amazon.ca/dp/B0D8BLQJJ1', size: '23 × 4.4 × 1.7 each', bar: 23,
+      set: {led: true, ledCol: 'warm'}, note: 'The shorter version, for a narrow shelf (the one that fits beside the Bteirac mirror). Same remote, colours and charging.'},
     {id: 'none', name: 'No LEDs', price: 0, set: {led: false}}]},
   {key: 'buyChair', name: 'Chair', need: h => `compact and armless, seat ${h.seatH} high, at the ${h.chairAt === 'pc' ? 'desk setup' : 'vanity'}`, opts: [
     {id: 'naesinge', name: 'NÄSINGE chair, white / beige-grey', store: IK, price: 75, url: 'https://www.ikea.com/ca/en/p/naesinge-chair-white-tibbleby-beige-gray-80587582/', size: 'seat 42 × 40, 48 high, 42 wide × 54 deep', seat: [48, 48],
       set: {chair: true, chW: 42, chD: 40, chBase: 42}, note: 'Almost exactly the design’s chair: armless, 42 wide, seat 48 high (she set 49). Four legs, no wheels, so it pushes in under the vanity front in the narrow gap between the west arm and the bed.'},
-    {id: 'aceqlyt', name: 'ACEQLYT adjustable swivel vanity stool with storage, white', store: AZ, price: 83.99, url: 'https://www.amazon.ca/ACEQLYT-Adjustable-Storage-Bathroom-Multifunctional/dp/B0C5HCN92M', size: '30.5 round, 46–58 high, no back', seat: [46, 58],
+    {id: 'aceqlyt', name: 'ACEQLYT adjustable swivel vanity stool with storage, white', store: AZ, price: 105.29, url: 'https://www.amazon.ca/ACEQLYT-Adjustable-Storage-Bathroom-Multifunctional/dp/B0C5HCN92M', size: '30.5 round, 46–58 high, no back', seat: [46, 58],
       set: {chair: true, chW: 31, chD: 31, chBase: 31}, note: 'Tiny footprint and height-adjustable, with storage inside the seat, but no backrest.'},
     {id: 'loberget', name: 'LOBERGET / MALSKÄR swivel chair, white', store: IK, price: 79, url: 'https://www.ikea.com/ca/en/p/loberget-malskaer-swivel-chair-white-s19445469/', size: 'seat 40 × 43, 45–56 high, base 67 across', seat: [45, 56],
       set: {chair: true, chW: 40, chD: 43, chBase: 67}, note: 'Armless office chair. Its 67 cm wheel base is wider than the 53 cm gap in front of the vanity, so it can’t roll in: fine for the PC, not for makeup.'},
@@ -261,12 +263,12 @@ const SHOP = [
       set: {chair: true, chW: 46, chD: 49, chBase: 71}, note: 'Armless (armrests are extra), mesh back, beige or black. Its 71 cm wheel base is too wide for the vanity gap.'},
     {id: 'none', name: 'She already has a chair', price: 0, set: {chW: 42, chD: 42, chBase: 46}}]},
   {key: 'buyArm', name: 'Monitor arm', need: () => `holds the ${P.mon}″ screen ${P.monY} above the desk`, opts: [
-    {id: 'mountup', name: 'MOUNTUP Freelift Pro single monitor arm, white', store: AZ, price: 49.99, url: 'https://www.amazon.ca/Single-Monitor-Screen-Grommet-Freelift/dp/B0DMF71GN8', size: 'clamp or grommet, screens 4.4–22 lb',
-      note: 'Often $39.70 with the coupon. The desk sits right against the wall, so clamp it to the free south end of the west arm, or use the grommet base through a hole drilled in the top.'},
+    {id: 'mountup', name: 'MOUNTUP Freelift Pro single monitor arm, white', store: AZ, price: 37.71, url: 'https://www.amazon.ca/Single-Monitor-Screen-Grommet-Freelift/dp/B0DMF71GN8', size: 'clamp or grommet, screens 4.4–22 lb',
+      note: 'The desk sits right against the wall, so clamp it to the free south end of the west arm, or use the grommet base through a hole drilled in the top.'},
     {id: 'none', name: 'Keep the monitor’s own stand', price: 0}]}
 ];
 const HARDWARE = {price: 35, text: 'about $35 at Home Depot: white iron-on edge banding (about 8 m), 4 flat mending plates to join the two tops underneath, 4 corner braces for the bed-side panel, #8 × 5/8″ screws for the legs and plates, and 2½″ screws to fix the wall strips into the studs'};
-const REC = {buyTop: 'mel', buyLegs: 'olov', buyDrawer: 'uplite', buyMirror: 'bteirac', buyRiser: 'diy', buyShelf: 'diy', buyLed: 'tumemut', buyChair: 'naesinge', buyArm: 'mountup'};
+const REC = {buyTop: 'mel', buyLegs: 'olov', buyDrawer: 'uplite', buyMirror: 'kimloong', buyRiser: 'diy', buyShelf: 'diy', buyLed: 'ezv12', buyChair: 'naesinge', buyArm: 'mountup'};
 const shopOpt = (key, id) => (SHOP.find(c => c.key === key).opts.find(o => o.id === id));
 const MON = {22: [48.7, 27.4], 24: [53.1, 29.9], 27: [59.8, 33.6]};
 const LEDC = {warm: 0xffcf8a, cool: 0xeef4ff, pink: 0xff8cc6, purple: 0xb592ff, blue: 0x7cc8ff};
@@ -276,6 +278,7 @@ const flip = new Set();   /* drawers tapped open (or shut, when "drawers open" i
 
 /* the vanity can stand ahead (north run, under the window) or on the left (west arm); the desk setup takes the other run */
 const Lnow = () => P.vanAt === 'left' ? P.L : FIX.L0;                                   /* west arm length */
+const vRunNow = () => vRun();
 const vRun = () => P.vanAt === 'ahead' ? FIX.N - (P.panel && P.panelUp > 0 ? 1.8 : 0) : Lnow();
 const vDep = () => P.vanAt === 'ahead' ? FIX.D : P.A;
 const pRun = () => P.vanAt === 'ahead' ? Lnow() : FIX.N;
@@ -402,6 +405,10 @@ function fit(k) {
   P.winH = cl(P.winH, 40, P.ceil - P.winSill - 5);
 }
 
+/* desk legs: the design's square legs at the corners, or OLOV round legs set 6 cm in so their mounting plates sit on the top */
+function legSpots(L) { return P.panel ? [[0, 0], [0, L - 5], [P.A - 5, L - 5]] : [[0, 0], [FIX.N - 5, 0], [FIX.N - 5, FIX.D - 5], [0, L - 5], [P.A - 5, L - 5]]; }
+const olovAt = (x, z) => [x < 1 ? 6 : x - 1, z < 1 ? 6 : z - 1];
+function legRects(L) { return legSpots(L).map(([x, z]) => { if (P.buyLegs !== 'olov') return [x, x + 5, z, z + 5]; const [cx, cz] = olovAt(x, z); return [cx - 2.4, cx + 2.4, cz - 2.4, cz + 2.4]; }); }
 /* PC tower footprint (20 wide, 45 deep, 45 high), its front facing south into the room */
 function towerBox(L) {
   if (P.towerAt === 'none') return null;
@@ -503,11 +510,11 @@ function posterSpots(d) {
    her body (above the desk top) can't be over the desk at all. */
 let chairMemo = {key: '', v: null};
 function placeChair(c) {
-  const key = [P.chW, P.chD, P.chBase, P.chairAt, P.kbX, P.kbZ, P.A, c.L, P.vanAt, P.towerAt, P.mirOn, P.mirX, P.mirW, P.panel, c.stackW && c.stackW.join(' ')].join();
+  const key = [P.buyLegs, P.chW, P.chD, P.chBase, P.chairAt, P.kbX, P.kbZ, P.A, c.L, P.vanAt, P.towerAt, P.mirOn, P.mirX, P.mirW, P.panel, c.stackW && c.stackW.join(' ')].join();
   if (chairMemo.key === key) return chairMemo.v;
   const {N, D, EW, BL} = FIX, L = c.L, bx = N + FIX.bedGap, tw = towerBox(L);
   const walls = [[-999, 0, -999, 999], [-999, 999, -999, 0], [EW, 999, -999, 999]], bed = [bx, EW, 0, BL], ladder = [bx - 4.5, bx, BL - 60, BL - 20.5];
-  const legs = (P.panel ? [[0, 0], [0, L - 5], [P.A - 5, L - 5]] : [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]).map(([x, z]) => [x, x + 5, z, z + 5]);
+  const legs = legRects(L);
   if (P.panel) legs.push([N - 2, N, 0, D]);
   if (tw) legs.push([tw.x, tw.x + tw.w, tw.z, tw.z + tw.d]);
   if (c.stackW) legs.push(c.stackW);
@@ -910,8 +917,15 @@ function drawElev(id) {
     if (P.mirOn) {
       o += `<g data-k="mirX" data-p="mirror">`;
       if (P.riser) o += rect(X(P.mirX), Y(Hm), P.mirW * s, 1.5 * s, {fill: 'var(--deep)'}) + rect(X(P.mirX), Y(Hm), 1.5 * s, rz * s) + rect(X(P.mirX + P.mirW - 1.5), Y(Hm), 1.5 * s, rz * s);
+      if (P.glassW) {
+        const gx = P.mirX + (P.mirW - P.glassW) / 2, gT = Hm + 1.2 + P.mirLift + P.mirH;
+        o += rect(X(P.mirX), Y(Hm + 1.2), P.mirW * s, 1.2 * s, {fill: 'var(--deep)'}) + rect(X(P.mirX), Y(Hm + P.mirH * .55 + P.mirLift + 2.2), 2.6 * s, (P.mirH * .55 + P.mirLift + 1) * s) + rect(X(P.mirX + P.mirW - 2.6), Y(Hm + P.mirH * .55 + P.mirLift + 2.2), 2.6 * s, (P.mirH * .55 + P.mirLift + 1) * s);
+        o += rect(X(gx), Y(gT), P.glassW * s, P.mirH * s, {sw: 2, fill: 'rgba(220,235,255,.18)'});
+        if (d.glow) o += rect(X(gx + 2.8), Y(gT - 2.8), (P.glassW - 5.6) * s, (P.mirH - 5.6) * s, {stroke: S.bulb, sw: 3});
+      } else {
       o += rect(X(P.mirX), Y(mT), P.mirW * s, P.mirH * s, {sw: 2, fill: 'var(--deep)'}) + rect(X(P.mirX + 4), Y(mT - 4), (P.mirW - 8) * s, (P.mirH - 8) * s, {fill: 'rgba(220,235,255,.18)', sw: 1});
       if (d.glow) o += rect(X(P.mirX + 2), Y(mT - 2), (P.mirW - 4) * s, (P.mirH - 4) * s, {stroke: S.bulb, sw: 3.5});
+      }
       const r = Math.max(2, 2.1 * s);
       for (const x of topBulbs(d)) o += circ(X(x), Y(mT - 2), r, {fill: S.bulb});
       for (const y of sideBulbs(d, Hm)) o += circ(X(P.mirX + 2), Y(y), r, {fill: S.bulb}) + circ(X(P.mirX + P.mirW - 2), Y(y), r, {fill: S.bulb});
@@ -986,7 +1000,7 @@ function drawParts() {
     ['Finish', `${col}, ${P.finish === 'gloss' ? 'glossy' : 'matte'}`, P.finish === 'gloss' ? 'high-gloss lacquer or gloss laminate on the tops, panel and drawer fronts' : 'matte laminate or satin paint on the tops, panel and drawer fronts']
   ];
   if (P.panel) rows.push(['Bed-side panel', `2 × ${D} × ${f1(H + P.panelUp)}`, `solid wood (or the desk finish) closing the east end of the north run, in place of its two legs` + (P.panelUp ? `; rises ${f1(P.panelUp)} above the desk between it and the bunk bed` : '')]);
-  if (P.mirOn) rows.push(['Vanity mirror', `${P.mirW} × ${P.mirH}`, (d.glow ? 'LED glow bar all the way round the frame, in place of bulbs' : d.bulbs ? `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side)` : 'no bulbs') + `; left edge ${f1(P.mirX)} from the ${endL()}` + (vA ? '' : ' of the west arm')]);
+  if (P.mirOn) rows.push(['Vanity mirror', P.glassW ? `${f1(P.glassW)} × ${f1(P.mirH)} glass, stand ${f1(P.mirW)} × ${f1(P.standD)}` : `${P.mirW} × ${P.mirH}`, (d.glow ? 'LED glow bar all the way round the frame, in place of bulbs' : d.bulbs ? `${d.bulbs} bulbs (${d.topN} along the top, ${d.sideN} down each side)` : 'no bulbs') + `; left edge ${f1(P.mirX)} from the ${endL()}` + (vA ? '' : ' of the west arm')]);
   if (P.mirOn && P.riser) rows.push(['Shelf under the mirror', `${f1(riserBox().w)} × ${f1(P.riserD)} × ${f1(P.riserH)}`, 'open-fronted riser the mirror stands on, with room for brushes and palettes underneath']);
   if (P.shelfN) {
     const st = {cubby: 'enclosed cubbies', open: 'open shelves', curved: `curved open shelves, rounded on the ${{out: 'outside front corner', left: 'left front corner', right: 'right front corner', both: 'both front corners'}[P.curve]}`}[P.shelfStyle];
@@ -1038,8 +1052,10 @@ const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0x
   winFrame: 0xf8f6f2, winGlass: 0xcfe6f7, shade: 0xf1eadf, kbcase: 0xeeeaf3, key: 0xfbfaff, keyA: 0xf2a7c3, keyB: 0xc5b4ef, mouse: 0xf4f2f7, wheel: 0x8a8d96,
   deskmat: 0xc9bfe0, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, dark: 0x1b1416, lip: 0xc27b74, fixture: 0xfffaf0,
   handle: 0xd6bd88, inner: 0xf3eee6, laptop: 0xd8d5dd, lapKey: 0x45434b, paper: 0xfbf8f1, cover: 0x8fb3d9, notebook: 0xf2b8c8, pen: 0x2b2c31, lampC: 0xf4f1ec, cup: 0xc5b4ef,
+  olov: 0xf3f2ef, woodW: 0xf4f1ea, foot: 0xdedbd5, steelW: 0xf4f4f2, chrome: 0xd9dde2, bamboo: 0xd8b98a, cushionG: 0xbcb7ad, leatherW: 0xf6f1e8, flintan: 0xd9cfc4, flintanBase: 0x8d8a86, mesh: 0xcfc4b8, ledBar: 0xeceef0, mirFrame: 0xf7f7f5,
   brush: 0x2b2c31, brushTip: 0xe79aa8, compact: 0xe8c8d4, phone: 0x2b2c31, corkFrame: 0xf4f1ec, peg: 0xe3d8f5, pegItem: 0xf2b8c8};
-const SPEC = {glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
+const SPEC = {olov: {roughness: .4}, steelW: {roughness: .45}, woodW: {roughness: .6}, chrome: {roughness: .12, metalness: .9}, leatherW: {roughness: .45}, mirFrame: {roughness: .35}, mesh: {transparent: true, opacity: .55}, ledBar: {roughness: .35},
+  glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
   hair: {roughness: .5}, dark: {roughness: .4}, handle: {roughness: .3, metalness: .7}, compact: {roughness: .3, metalness: .6}, laptop: {roughness: .35, metalness: .5}};
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
@@ -1233,7 +1249,7 @@ function build3D() {
     ? new THREE.MeshPhysicalMaterial({color: P.deskCol, roughness: .2, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, envMap: envTex(), envMapIntensity: P.day ? .2 : .07})
     : new THREE.MeshStandardMaterial({color: P.deskCol, roughness: .85, metalness: 0});
   const mat = k => { const key = k + '|' + part; return mats[key] || (mats[key] = reg(bp ? new THREE.MeshBasicMaterial({color: 0x2f6fc0, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide})
-    : k === 'wood' ? deskMat() : new THREE.MeshStandardMaterial(Object.assign({color: COL[k], roughness: .7, metalness: 0}, SPEC[k] || {})))); };
+    : k === 'wood' ? deskMat() : new THREE.MeshStandardMaterial(Object.assign({color: COL[k], roughness: .7, metalness: 0}, SPEC[k] || {}, k === 'chrome' ? {envMap: envTex(), envMapIntensity: 1} : {})))); };
   const edgeMat = () => edgeMats[part] || (edgeMats[part] = reg(new THREE.LineBasicMaterial({color: 0xdcebff})));
   const add = o => { tgt.add(o); return o; };
   const edges = (g, o) => { if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edgeMat()); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); } };
@@ -1322,7 +1338,18 @@ function build3D() {
   part = 'top'; box(N, T, D, 0, H - T, 0, 'wood');
   part = 'arm'; box(P.A, T, L - D, 0, H - T, D, 'wood');
   part = 'top';
-  for (const [x, z] of P.panel ? [[0, 0], [0, L - 5], [P.A - 5, L - 5]] : [[0, 0], [N - 5, 0], [N - 5, D - 5], [0, L - 5], [P.A - 5, L - 5]]) box(5, H - T, 5, x, 0, z, 'leg');
+  for (const [x, z] of legSpots(L)) {
+    if (P.buyLegs !== 'olov') { box(5, H - T, 5, x, 0, z, 'leg'); continue; }
+    /* IKEA OLOV: round mounting plate with four screws, a long upper tube, a collar, a thinner telescoping lower tube and a plastic foot */
+    const [cx, cz] = olovAt(x, z), lh = H - T;
+    cyl(5.6, 5.6, .35, cx, lh - .35, cz, 'olov', 28);
+    if (!bp) for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; cyl(.55, .55, .4, cx + Math.cos(a) * 4.2, lh - .75, cz + Math.sin(a) * 4.2, 'chrome', 8); }
+    cyl(2.4, 2.4, lh - 30.35, cx, 30, cz, 'olov', 22); cyl(2.6, 2.6, 1.4, cx, 28.6, cz, 'olov', 22);
+    cyl(2.05, 2.05, 27.4, cx, 1.2, cz, 'olov', 20); cyl(2.2, 2.2, 1.2, cx, 0, cz, 'foot', 20);
+  }
+  if (P.buyTop !== 'own') {   /* melamine wall strips screwed into the studs, under the back edges of the tops */
+    box(vRunNow(), 5, T, 0, H - T - 5, 0, 'wood'); box(T, 5, L - 6, 0, H - T - 5, T, 'wood');
+  }
   if (P.panel) { part = 'panel'; box(2, H - T, D, N - 2, 0, 0, 'wood'); if (P.panelUp > 0) box(1.8, P.panelUp, D, N - 1.8, H, 0, 'wood'); }
 
   /* ---------- vanity: built as if on the north run, then turned onto the west wall when it stands on the left ---------- */
@@ -1335,6 +1362,7 @@ function build3D() {
   const ledHex = LEDC[P.ledCol];
   for (const sh of d.shelves) {
     part = sh.id;
+    if (P.buyShelf === 'diy' || P.buyShelf === 'sidianban') { realShelf(sh); continue; }
     const sx = sh.x, sw = sh.w, sd = P.shelfD, z0 = 1, gap = d.tierGap, st = P.shelfStyle;
     const sides = st === 'cubby' || (st === 'open' && sh.exposed), r = st === 'curved' ? sh.r : 0;
     const cL = st === 'curved' && sh.cL, cR = st === 'curved' && sh.cR;
@@ -1373,25 +1401,81 @@ function build3D() {
       }
     }
   }
+  /* real shelves. DIY: a melamine back and left side with the boards screwed to both, the right front corner rounded.
+     SIDIANBAN: white wire side frames (front and back posts with rungs), three white boards */
+  function realShelf(sh) {
+    const sx = sh.x, sw = sh.w, sd = P.shelfD, t = FIX.T, ledHexR = LEDC[P.ledCol];
+    let levels = [];
+    if (P.buyShelf === 'diy') {
+      box(sw, P.shelfH, t, sx, H, 0, 'wood'); box(t, P.shelfH, sd - t, sx, H, t, 'wood');
+      for (let i = 1; i <= P.tiers; i++) {
+        const y = H + i * (P.shelfH - t) / P.tiers, bs = {...sh, x: sx + t, w: sw - t, r: Math.min(sh.r, sd - t - .5)};
+        const s2 = new THREE.Shape(), pts = curvePts(bs, t, sd - t); s2.moveTo(...pts[0]); for (const q of pts.slice(1)) s2.lineTo(...q);
+        const g = new THREE.ExtrudeGeometry(s2, {depth: t, bevelEnabled: false}), m = add(new THREE.Mesh(g, mat('wood'))); m.rotation.x = Math.PI / 2; m.position.y = y; edges(g, m);
+        levels.push(y - t);
+      }
+    } else {
+      const ys = [1, (P.shelfH - 5) / 2 + 1, P.shelfH - 5];
+      for (const y of ys) box(sw - 1.6, 1.2, sd - 1.6, sx + .8, H + y, .8, 'shelf');
+      for (const x of [sx + .5, sx + sw - .5]) {
+        for (const z of [.6, sd - .6]) rod([x, H, z], [x, H + P.shelfH, z], .35, 'steelW');
+        rod([x, H + P.shelfH, .6], [x, H + P.shelfH, sd - .6], .35, 'steelW');
+        for (let y = 4; y < P.shelfH - 1; y += 5.5) rod([x, H + y, .6], [x, H + y, sd - .6], .25, 'steelW');
+      }
+      rod([sx + .5, H + 3, .6], [sx + sw - .5, H + 3, .6], .25, 'steelW');
+      levels = ys.slice(1).map(y => H + y);
+    }
+    if (!bp) {   /* bottles on each level */
+      const rnd = rng(Math.round(sx * 97) + 7), floors = [H + (P.buyShelf === 'diy' ? 0 : 2.2), ...levels.map(y => y + (P.buyShelf === 'diy' ? t : 1.2))].slice(0, P.buyShelf === 'diy' ? P.tiers : 3);
+      floors.forEach((fy, i) => { for (let x = sx + 3.5; x < sx + sw - (P.buyShelf === 'diy' ? 4 + sh.r * .6 : 4); x += 3 + rnd() * 2.5) {
+        const h = 4 + rnd() * 7, c = new THREE.Color().setHSL(rnd(), .55, .6), m = add(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, h, 10), reg(new THREE.MeshStandardMaterial({color: c, roughness: .4}))));
+        m.position.set(x + 1, fy + h / 2, 3 + sd / 2 + (rnd() - .5) * 3); } });
+    }
+    if (P.led) {   /* the LED bars, centred under each level, about 6 cm back from the front edge */
+      part = 'led';
+      const o = shopOpt('buyLed', P.buyLed), len = o && o.bar ? o.bar : sw - 4, lm = bp ? basic(0xffd27a) : basic(ledHexR), zc = sd - 6, xc = sx + (P.buyShelf === 'diy' ? t : 0) + (sw - (P.buyShelf === 'diy' ? t + 1.8 : 0)) / 2 - len / 2;
+      for (const y of levels) { box(len, 1, 4, xc, y - 1, zc - 2, o && o.bar ? 'ledBar' : lm, !o); if (o && o.bar) box(len - 3, .1, 2.6, xc + 1.5, y - 1.1, zc - 1.3, lm, true); }
+      part = sh.id;
+    }
+  }
   /* mirror, standing on its riser if it has one */
   const lit = P.bulbsOn && P.mirOn, mx = P.mirX, Hm = H + d.rz;
   if (P.mirOn) {
     if (P.riser) {
       part = 'riser';
       const {w: rw, d: rd, h: rh} = riserBox(), rx = mx + (P.mirW - rw) / 2;
-      box(rw, 1.5, rd, rx, H + rh - 1.5, 0, 'shelf'); box(1.5, rh - 1.5, rd, rx, H, 0, 'shelf'); box(1.5, rh - 1.5, rd, rx + rw - 1.5, H, 0, 'shelf');
+      if (P.buyRiser === 'beygorm') {   /* two-tier white box: top, two ends, a low shelf 5 cm up */
+        box(rw, 1.5, rd, rx, H + rh - 1.5, 0, 'shelf'); box(1.5, rh - 1.5, rd, rx, H, 0, 'shelf'); box(1.5, rh - 1.5, rd, rx + rw - 1.5, H, 0, 'shelf');
+        box(rw - 3, 1.5, rd - 1, rx + 1.5, H + 3.5, 0, 'shelf');
+      } else if (P.buyRiser === 'elloven') {   /* bent white steel with a bamboo drawer underneath */
+        box(rw, .5, rd, rx, H + rh - .5, 0, 'steelW'); box(.5, rh - .5, rd, rx, H, 0, 'steelW'); box(.5, rh - .5, rd, rx + rw - .5, H, 0, 'steelW');
+        box(rw - 2, 5, rd - 2, rx + 1, H + rh - 6, 0, 'bamboo'); box(10, 1, .6, rx + rw / 2 - 5, H + rh - 4, rd - 2, 'steelW', true);
+      } else { const t = P.buyRiser === 'diy' ? FIX.T : 1.5; box(rw, t, rd, rx, H + rh - t, 0, P.buyRiser === 'diy' ? 'wood' : 'shelf'); box(t, rh - t, rd, rx, H, 0, P.buyRiser === 'diy' ? 'wood' : 'shelf'); box(t, rh - t, rd, rx + rw - t, H, 0, P.buyRiser === 'diy' ? 'wood' : 'shelf'); }
       if (!bp) { const rnd = rng(5); for (let x = rx + 5; x < rx + rw - 6; x += 5 + rnd() * 3) cyl(1.8, 1.8, 2 + rnd() * 3, x, H, 6 + rnd() * 6, reg(new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(.9 + rnd() * .2, .4, .75), roughness: .3}))); }
     }
     part = 'mirror';
+    if (P.glassW) {   /* LED mirror on a stand: a base plate, a post at each end, rounded glass with a lit band inset all round */
+      const fw = P.mirW, gw = P.glassW, gh = P.mirH, sd = P.standD, gx = mx + (fw - gw) / 2, gy = Hm + 1.2 + P.mirLift, zc = 2 + sd / 2;
+      box(fw, 1.2, sd, mx, Hm, 2, 'mirFrame');
+      for (const x of [mx, mx + fw - 2.6]) { box(2.6, gh * .55 + P.mirLift + 1, 1.8, x, Hm + 1.2, zc - .9, 'mirFrame'); cyl(1.1, 1.1, 1, x + 1.3, gy + gh * .5, zc, 'mirFrame', 12).rotation.z = Math.PI / 2; }
+      const rr = (w, h, r) => { const q = new THREE.Shape(); q.moveTo(-w / 2 + r, -h / 2); q.lineTo(w / 2 - r, -h / 2); q.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); q.lineTo(w / 2, h / 2 - r); q.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); q.lineTo(-w / 2 + r, h / 2); q.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); q.lineTo(-w / 2, -h / 2 + r); q.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return q; };
+      const cxm = gx + gw / 2, cym = gy + gh / 2;
+      const pg = new THREE.ExtrudeGeometry(rr(gw, gh, 3.5), {depth: 2.5, bevelEnabled: false}), pm = add(new THREE.Mesh(pg, mat('mirFrame'))); pm.position.set(cxm, cym, zc - 1.25); edges(pg, pm);
+      const gg = new THREE.ShapeGeometry(rr(gw - 1, gh - 1, 3)), gm2 = add(new THREE.Mesh(gg, mat('glass'))); gm2.position.set(cxm, cym, zc + 1.27);
+      if (!bp && mirrorR) { mirrorR.scale.set(gw - 1.4, gh - 1.4, 1); mirrorR.position.set(cxm, cym, zc + 1.29); vg.add(mirrorR); }
+      if (d.glow) { const ring = rr(gw - 4, gh - 4, 3); ring.holes.push(rr(gw - 7.6, gh - 7.6, 2.2)); const lg = new THREE.ShapeGeometry(ring), lm2 = add(new THREE.Mesh(lg, bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : reg(new THREE.MeshStandardMaterial({color: 0xf1ede6, roughness: .4})))); lm2.position.set(cxm, cym, zc + 1.33); }
+      if (!bp) for (let i = -1; i <= 1; i++) { const b = add(new THREE.Mesh(new THREE.CircleGeometry(.7, 14), basic(0xd9d9d9))); b.position.set(cxm + i * 2.4, gy + 4.5, zc + 1.35); }
+    } else {
     box(P.mirW, 2, 10, mx, Hm, 0, 'frame'); box(P.mirW, P.mirH, 3, mx, Hm, 1.5, 'frame');
     box(P.mirW - 8, P.mirH - 8, .5, mx + 4, Hm + 4, 4.5, 'glass', true);
     if (!bp && mirrorR) { mirrorR.scale.set(P.mirW - 8, P.mirH - 8, 1); mirrorR.position.set(mx + P.mirW / 2, Hm + P.mirH / 2, 5.02); vg.add(mirrorR); }
+    }
     part = 'bulbs';
     const bulbMat = bp ? basic(0xffd27a) : lit ? basic(0xfff4d6) : reg(new THREE.MeshStandardMaterial({color: 0xe2ded6, roughness: .3}));
     const bulb = (x, y) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(2.1, 14, 10), bulbMat)); m.position.set(x, y, 5.6); };
     for (const x of topBulbs(d)) bulb(x, Hm + P.mirH - 2);
     for (const y of sideBulbs(d, Hm)) { bulb(mx + 2, y); bulb(mx + P.mirW - 2, y); }
-    if (d.glow) {   /* LED glow bar all the way round the frame, in place of the bulbs */
+    if (d.glow && !P.glassW) {   /* LED glow bar all the way round the frame, in place of the bulbs */
       part = 'glow';
       const gm = bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : reg(new THREE.MeshStandardMaterial({color: 0xf1ede6, roughness: .4})), t = 1.6, i = 1.2, W2 = P.mirW, H2 = P.mirH;
       box(W2 - 2 * i, t, 1, mx + i, Hm + H2 - i - t, 4.5, gm, true); box(W2 - 2 * i, t, 1, mx + i, Hm + i, 4.5, gm, true);
@@ -1408,6 +1492,18 @@ function build3D() {
       const g = new THREE.Group(); g.userData.drawer = dr.id; tgt.add(g); const prev = tgt; tgt = g;
       if (isOpen(dr.id)) g.position.z = dr.dep * .62;
       const fz = dr.v0 + dr.dep - 1.8, inH = dr.h - 2.5;
+      if (dr.kind === 'slim' && (P.buyDrawer === 'uplite' || P.buyDrawer === 'vivo')) {
+        /* bought drawer: brackets stay screwed under the top, the tray slides out on ball-bearing runners; front with a folded lip to pull */
+        tgt = prev;
+        const bw = P.buyDrawer === 'vivo' ? 1.2 : .6, top = dr.y0 + dr.h;
+        for (const x of [dr.u0, dr.u0 + dr.w - .25]) { box(.25, dr.h - .5, dr.dep, x, dr.y0 + .5, dr.v0, 'steelW'); box(bw + .25, .25, dr.dep, x < dr.u0 + 1 ? x : x - bw, top - .25, dr.v0, 'steelW', true); }
+        tgt = g;
+        const tw = dr.w - 2 * (bw + .3), tx = dr.u0 + bw + .3, th = dr.h - 1.2;
+        box(tw, .3, dr.dep - .5, tx, dr.y0, dr.v0, 'steelW'); box(.3, th, dr.dep - .5, tx, dr.y0, dr.v0, 'steelW', true); box(.3, th, dr.dep - .5, tx + tw - .3, dr.y0, dr.v0, 'steelW', true); box(tw, th, .3, tx, dr.y0, dr.v0, 'steelW', true);
+        box(tw, th, .6, tx, dr.y0, fz + 1.2, 'steelW'); box(tw, .4, 1.4, tx, dr.y0 + th - .4, fz + 1.8, 'steelW');
+        if (!bp && isOpen(dr.id)) { const rnd = rng(17); for (let x = tx + 3; x < tx + tw - 5; x += 3.5 + rnd() * 3) box(2.4, Math.min(1.6, th - .5), 5 + rnd() * 4, x, dr.y0 + .3, dr.v0 + 2 + rnd() * (dr.dep - 10), reg(new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(.85 + rnd() * .25, .45, .6), roughness: .35})), true); }
+        tgt = prev; continue;
+      }
       box(dr.w, dr.h, 1.8, dr.u0, dr.y0, fz, 'wood');
       box(Math.min(14, dr.w * .4), 1.1, 1.3, dr.u0 + dr.w / 2 - Math.min(7, dr.w * .2), dr.y0 + dr.h * (dr.kind === 'slim' ? .45 : .62), fz + 1.8, 'handle');
       box(1, inH, dr.dep - 2, dr.u0 + 1, dr.y0 + 1, dr.v0, 'inner', true); box(1, inH, dr.dep - 2, dr.u0 + dr.w - 2, dr.y0 + 1, dr.v0, 'inner', true);
@@ -1480,10 +1576,19 @@ function build3D() {
   if (P.setup === 'pc') {
     part = 'monitor';
     const ym = y0 + d.monH * .55, ex = mX / 2 + 1;
+    if (P.buyArm === 'mountup') {   /* MOUNTUP Freelift Pro, white: grommet base through the top, short pole, a lower arm and a gas-spring upper arm, tilting VESA head */
+      cyl(4.5, 4.5, 1.2, 5, H, d.zc, 'steelW', 24); cyl(2, 2, T + 1, 5, H - T - 1, d.zc, 'chrome', 12);
+      cyl(1.9, 1.9, 14, 5, H + 1.2, d.zc, 'steelW', 18); cyl(2.3, 2.3, 3, 5, H + 12, d.zc, 'steelW', 18);
+      const e = [ex + 2, H + 14, d.zc + 10], hd = [mX - 5, ym, d.zc];
+      rod([5, H + 14, d.zc], e, 1.9, 'steelW'); cyl(2.2, 2.2, 4, e[0], e[1] - 2, e[2], 'steelW', 16); rod(e, [hd[0], hd[1], hd[2]], 2.1, 'steelW');
+      rod([e[0] + 1.5, e[1] - .5, e[2] - 1], [hd[0] - 2, hd[1] - 2, hd[2] - .5], .8, 'chrome');
+      box(2.5, 10, 10, mX - 5.5, ym - 5, d.zc - 5, 'steelW');
+    } else {
     box(7, 1.5, 8, 0, H, d.zc - 4, 'black'); box(7, 1.5, 8, 0, H - T - 1.5, d.zc - 4, 'black'); box(1.5, T + 3, 8, 5.5, H - T - 1.5, d.zc - 4, 'black');
     rod([3.5, H, d.zc], [3.5, ym + 6, d.zc], 1.6, 'black');
     rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
     box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
+    }
     box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black');
     if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: gameTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
       scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); }
@@ -1578,13 +1683,45 @@ function build3D() {
     part = 'chair';
     tgt = holder(d.chX, d.chZ, d.chYaw); const sh = P.seatH;
     const put = (geo, k, x, y, z, ry = 0) => { const o = add(new THREE.Mesh(geo, mat(k))); o.position.set(x, y, z); o.rotation.y = ry; edges(geo, o); return o; };
-    const R = P.chBase / 2 - 2;
+    const R = P.chBase / 2 - 2, star = (k, wk) => { for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5; put(new THREE.BoxGeometry(3.2, 2.6, R), k, Math.sin(a) * R / 2, 5.5, Math.cos(a) * R / 2, a); put(new THREE.SphereGeometry(2.4, 12, 8), wk, Math.sin(a) * R, 2.4, Math.cos(a) * R); } };
+    if (P.buyChair === 'naesinge') {   /* NÄSINGE: white wooden frame, slatted back, beige-grey seat cushion */
+      const hw = P.chW / 2, fd = P.chD / 2, lw = 3.2;
+      for (const sx of [-1, 1]) {
+        put(new THREE.BoxGeometry(lw, sh - 4, lw), 'woodW', sx * (hw - lw / 2), (sh - 4) / 2, fd - lw / 2);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(lw, sh + 42, lw), mat('woodW')); add(post); post.position.set(sx * (hw - lw / 2 - 1.5), (sh + 42) / 2, -fd + lw / 2 - 1); post.rotation.x = -.06; edges(post.geometry, post);
+        put(new THREE.BoxGeometry(1.8, 4, P.chD - 2), 'woodW', sx * (hw - .9), sh - 6, 0);
+      }
+      put(new THREE.BoxGeometry(P.chW - 2, 4, 1.8), 'woodW', 0, sh - 6, fd - 1); put(new THREE.BoxGeometry(P.chW - 2, 4, 1.8), 'woodW', 0, sh - 6, -fd + 1.5);
+      put(new THREE.BoxGeometry(P.chW - 6, 2, 1.6), 'woodW', 0, 12, 0);
+      put(new THREE.BoxGeometry(P.chW - 2, 4.5, P.chD - 2), 'cushionG', 0, sh - 2.25, .5);
+      const by = sh + 36, bz = -fd - 1.6;
+      put(new THREE.BoxGeometry(P.chW - 6, 6, 2), 'woodW', 0, by + 3, bz - .5); put(new THREE.BoxGeometry(P.chW - 6, 3, 2), 'woodW', 0, sh + 11, bz + 1);
+      for (let i = 0; i < 6; i++) put(new THREE.BoxGeometry(2.6, 24, 1.4), 'woodW', -((P.chW - 12) / 2) + i * (P.chW - 12) / 5, sh + 24, bz + .3);
+    } else if (P.buyChair === 'aceqlyt') {   /* ACEQLYT: chrome disc base and gas column, round tufted white leather seat with storage, a lever */
+      put(new THREE.CylinderGeometry(15.5, 15.5, 1.3, 36), 'chrome', 0, .65, 0); put(new THREE.CylinderGeometry(2.6, 2.6, sh - 16, 18), 'chrome', 0, (sh - 16) / 2 + 1, 0);
+      put(new THREE.CylinderGeometry(4, 4, 2, 18), 'chrome', 0, sh - 17, 0);
+      put(new THREE.CylinderGeometry(15.5, 15.2, 16, 36), 'leatherW', 0, sh - 8, 0);
+      if (!bp) for (const [a, r] of [[0, 0], [0, 7], [1.26, 7], [2.51, 7], [3.77, 7], [5.03, 7]]) put(new THREE.SphereGeometry(.6, 8, 6), 'chairBase', Math.sin(a) * r, sh + .1, Math.cos(a) * r);
+      const lv = put(new THREE.BoxGeometry(1, 1, 11), 'chairBase', 7, sh - 19, 5); lv.rotation.x = .35;
+    } else if (P.buyChair === 'loberget') {   /* LOBERGET / MALSKÄR: white five-star base, white bowl shell with a cut-out in the back */
+      star('olov', 'olov'); put(new THREE.CylinderGeometry(2.4, 2.4, sh - 12, 14), 'chairBase', 0, 6 + (sh - 12) / 2, 0);
+      const sg = new THREE.SphereGeometry(22, 32, 16, 0, Math.PI * 2, Math.PI * .55, Math.PI * .3); const seat = put(sg, 'olov', 0, sh + 8, 0); seat.scale.set(1, .45, 1);
+      const bg = new THREE.CylinderGeometry(21, 18, 28, 32, 1, true, Math.PI * .62, Math.PI * .76); const back = add(new THREE.Mesh(bg, bp ? mat('olov') : reg(new THREE.MeshStandardMaterial({color: COL.olov, roughness: .5, side: THREE.DoubleSide})))); back.position.set(0, sh + 17, 2); back.rotation.x = -.18;
+      put(new THREE.CylinderGeometry(18, 18, 1.5, 32), 'olov', 0, sh - .5, 1);
+    } else if (P.buyChair === 'flintan') {   /* FLINTAN: grey five-star base, beige seat, beige frame with a mesh back */
+      star('flintanBase', 'chairBase'); put(new THREE.CylinderGeometry(2.4, 2.4, sh - 12, 14), 'chairBase', 0, 6 + (sh - 12) / 2, 0);
+      put(new THREE.BoxGeometry(P.chW, 7, P.chD - 4), 'flintan', 0, sh - 3.5, 1);
+      put(new THREE.BoxGeometry(4, 22, 2), 'flintanBase', 0, sh + 5, -P.chD / 2 + 1);
+      const bk = put(new THREE.BoxGeometry(P.chW - 4, 46, 2.5), 'flintan', 0, sh + 30, -P.chD / 2 - 1); bk.rotation.x = -.08;
+      const ms = put(new THREE.BoxGeometry(P.chW - 9, 40, 2.7), 'mesh', 0, sh + 30, -P.chD / 2 - 1); ms.rotation.x = -.08;
+    } else {
     for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5; put(new THREE.BoxGeometry(2.6, 2.2, R), 'chairBase', Math.sin(a) * R / 2, 5, Math.cos(a) * R / 2, a); put(new THREE.SphereGeometry(2.2, 12, 8), 'chairBase', Math.sin(a) * R, 2.2, Math.cos(a) * R); }
     put(new THREE.CylinderGeometry(2.4, 2.4, sh - 10, 14), 'chairBase', 0, 5 + (sh - 10) / 2, 0);
     put(new THREE.BoxGeometry(30, 2, 30), 'chairBase', 0, sh - 6.5, 0);
     put(new THREE.BoxGeometry(P.chW, 6, P.chD), 'chair', 0, sh - 3, 1);
     put(new THREE.BoxGeometry(5, 18, 2.5), 'chairBase', 0, sh + 4, -P.chD / 2);
     put(new THREE.BoxGeometry(P.chW - 4, 21, 5), 'chair', 0, sh + 19.5, -P.chD / 2 - 1);
+    }
     tgt = grp;
   }
 
@@ -1956,9 +2093,9 @@ function shopPost() {
   if (P.mirOn) P.mirX = vRun() - P.mirW;
   fit(); update(); after();
 }
-function shopPick(key, id) { P[key] = id; shopApply(shopOpt(key, id)); shopPost(); }
+function shopPick(key, id) { P[key] = id; if (key === 'buyMirror' && id === 'own') P.glassW = 0; shopApply(shopOpt(key, id)); shopPost(); }
 /* moving a slider that a bought part fixes means that part is no longer the one picked */
-function shopTouch(k) { for (const c of SHOP) if (c.keys && c.keys.includes(k) && P[c.key] !== 'own' && P[c.key] !== 'diy') P[c.key] = 'own'; }
+function shopTouch(k) { for (const c of SHOP) if (c.keys && c.keys.includes(k) && P[c.key] !== 'own' && P[c.key] !== 'diy') { P[c.key] = 'own'; if (c.key === 'buyMirror') P.glassW = 0; } }
 
 /* the melamine cut list: every piece as a strip of the sheet (rip) cut to length, kerf 0.32 */
 function sheetCut() {
@@ -1966,7 +2103,7 @@ function sheetCut() {
   if (P.panel) ps.push(['Bed-side panel', FIX.H + P.panelUp, FIX.D]);
   ps.push(['Wall strip, north wall', vRun(), 5], ['Wall strip, west wall', L - 6, 5]);
   if (P.buyRiser === 'diy' && P.riser && P.mirOn) { const r = riserBox(); ps.push(['Riser top', r.w, r.d], ['Riser end', r.d, r.h - t], ['Riser end', r.d, r.h - t]); }
-  if (P.buyShelf === 'diy') for (let s = 0; s < P.shelfN; s++) { ps.push(['Shelf side', P.shelfH, P.shelfD], ['Shelf side', P.shelfH, P.shelfD]); for (let i = 0; i < P.tiers; i++) ps.push(['Shelf board', P.shelfW - 2 * t, P.shelfD]); }
+  if (P.buyShelf === 'diy') for (let s = 0; s < P.shelfN; s++) { ps.push(['Shelf back', P.shelfW, P.shelfH], ['Shelf side', P.shelfH, P.shelfD - t]); for (let i = 0; i < P.tiers; i++) ps.push(['Shelf board (round one corner)', P.shelfW - t, P.shelfD - t]); }
   const pcs = ps.map(([n, a, b]) => ({n, l: Math.max(a, b), w: Math.min(a, b)})).sort((p, q) => q.w - p.w || q.l - p.l);
   const SW = 124.46, SL = 246.38, k = .32, rips = [];
   for (const p of pcs) {
@@ -1991,13 +2128,19 @@ function shopCheck(c, d) {
     case 'buyDrawer': { if (!o || P.drawers === 'none') return {ok: null, t: ''}; const q = d.drs.find(q => q.kind === 'slim');
       return q ? {ok: true, t: `${f1(d.slimRoom - q.w)} cm to spare across the ${f1(d.slimRoom)} cm open front; ${f1(H - FIX.T - q.h - 1)} cm of knee room under it.`} : {ok: false, t: `Too wide: the open front under the vanity is ${f1(d.slimRoom)} cm between the west arm and the bed-side panel.`}; }
     case 'buyMirror': if (!o) return {ok: null, t: ''};
-      return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + `; its top is ${f1(H + d.rz + P.mirH)} from the floor.`};
+      return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + (P.glassW ? ` (its stand is ${f1(P.mirW)} wide)` : '') + `; its top is ${f1(H + d.rz + P.mirH + (P.glassW ? 1.2 + P.mirLift : 0))} from the floor.`};
     case 'buyShelf': if (!o || !P.shelfN) return {ok: null, t: ''};
       return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + `; its top is ${f1(H + P.shelfH)} from the floor.`};
     case 'buyRiser': { if (!o || !P.riser || !P.mirOn) return {ok: null, t: ''}; const r = riserBox(), roomR = d.VL - side;
-      return r.w <= roomR + .05 ? {ok: true, t: `Leaves ${f1(d.VD - r.d)} cm of desk in front of it` + (r.w < P.mirW - 4 ? `; ${f1(P.mirW - r.w)} cm narrower than the mirror, which overhangs it a little.` : '.')} : {ok: false, t: `${f1(r.w - roomR)} cm too wide beside the shelf.`}; }
-    case 'buyLed': { if (!o || !o.bar || !P.shelfN) return {ok: null, t: ''}; const inner = P.shelfW - (P.buyShelf === 'diy' ? 2 * FIX.T : 2);
-      return o.bar <= inner ? {ok: true, t: `${o.bar} cm bars under ${f1(inner)} cm tiers: one each, ${P.tiers} tiers.`} : {ok: false, t: `${o.bar} cm bars are longer than the ${f1(inner)} cm tiers.`}; }
+      if (r.w > roomR + .05) return {ok: false, t: `${f1(r.w - roomR)} cm too wide beside the shelf.`};
+      const over = (P.mirW - r.w) / 2, what = P.glassW ? 'the mirror’s stand' : 'the mirror';
+      if (P.glassW && r.d < P.standD) return {ok: false, t: `Only ${f1(r.d)} deep: ${what} needs ${f1(P.standD)}.`};
+      if (over > 4) return {ok: false, t: `${f1(over)} cm of ${what} would hang off each end: too much to stand safely.`};
+      return {ok: over > .5 ? 'tight' : true, t: `Leaves ${f1(d.VD - r.d)} cm of desk in front of it` + (over > .5 ? `; ${what} hangs ${f1(over)} cm past each end.` : '.')}; }
+    case 'buyLed': { if (!o || !o.bar || !P.shelfN) return {ok: null, t: ''};
+      const rb = Math.min((d.shelves[0] || {r: 0}).r, P.shelfD - FIX.T - .5), inset = P.shelfStyle === 'curved' && rb > 6 ? rb - Math.sqrt(rb * rb - (rb - 6) ** 2) : 0;
+      const inner = P.buyShelf === 'diy' ? P.shelfW - FIX.T - inset - 1 : P.shelfW - 2;
+      return o.bar <= inner ? {ok: true, t: `${o.bar} cm bars, with ${f1(inner)} cm of board for each where they mount, 6 cm back from the front.`} : {ok: false, t: `${o.bar} cm bars are longer than the ${f1(inner)} cm of board there is for them: pick the shorter bars.`}; }
     case 'buyChair': { if (!o || !o.seat) return {ok: null, t: ''}; const inR = P.seatH >= o.seat[0] && P.seatH <= o.seat[1];
       if (!inR) return {ok: false, t: `Its seat goes ${o.seat[0]}–${o.seat[1]}; the design wants ${P.seatH}.`};
       return d.fits && !d.far ? {ok: true, t: (o.seat[0] === o.seat[1] ? `Seat fixed at ${P.seatH}.` : `Seat set to ${P.seatH} (it goes ${o.seat[0]}–${o.seat[1]}).`) + ` Its ${P.chBase} cm footprint goes in at the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'} without hitting a leg, the tower or the bed posts.`}
