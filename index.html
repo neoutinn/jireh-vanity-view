@@ -212,62 +212,62 @@ const HD = 'Home Depot', IK = 'IKEA', AZ = 'Amazon.ca';
 const diyShelf = () => ({shelfN: 1, shelfStyle: 'curved', curve: 'right', shelfD: 13, shelfH: 58, tiers: 3, shelfW: Math.min(38.18, Math.floor((vRun() - (P.mirOn ? P.mirW : 0) - 1) * 10) / 10)})   /* 1 cm clear of the mirror */;
 const SHOP = [
   {key: 'buyTop', name: 'Desk tops and bed-side panel', need: h => `north top ${f1(vRun())} × ${FIX.D}, west arm ${f1(FIX.L0)} × ${h.A}, bed-side panel ${FIX.D} × ${f1(FIX.H + h.panelUp)}, in ${(SWATCH.find(s => s[0] === h.deskCol) || [0, h.deskCol])[1].toLowerCase()}`, opts: [
-    {id: 'mel', name: 'Uniboard white melamine, 3/4″, one 4×8 sheet, cut to the cut list below', store: HD, price: 68.98, url: 'https://www.homedepot.ca/product/uniboard-3-4-inch-4x8-melamine-white/1000117180', size: '124.5 × 246.4 × 1.9',
+    {id: 'mel', name: 'Uniboard white melamine 3/4″, 4×8 sheet', store: HD, price: 68.98, url: 'https://www.homedepot.ca/product/uniboard-3-4-inch-4x8-melamine-white/1000117180', size: '124.5 × 246.4 × 1.9',
       set: {topT: 1.9, deskCol: '#f6f3ee', finish: 'matte'}, hw: true,
-      note: 'Ask the cutting desk to make the long straight cuts (the rips and the big pieces) so it fits in the car. Pieces under 30 cm and the shelf’s rounded corner are easier at home with a jigsaw. Iron white edge banding onto every cut edge that shows.'},
-    {id: 'windsor', name: 'White melamine, 3/4″, cut to the exact cut list by the store', store: 'Windsor Plywood, 13315 Comber Way, Surrey', price: null, url: 'https://www.windsorplywood.com/collections/melamine/plywood-sheet-goods', size: 'cut to size',
+      note: 'Get the long cuts done in store. Small pieces + rounded corner: jigsaw at home. Edge band the cut edges.'},
+    {id: 'windsor', name: 'White melamine 3/4″, cut to size', store: 'Windsor Plywood, 13315 Comber Way, Surrey', price: null, url: 'https://www.windsorplywood.com/collections/melamine/plywood-sheet-goods', size: 'cut to size',
       set: {topT: 1.9, deskCol: '#f6f3ee', finish: 'matte'}, hw: true,
-      note: 'Bring the cut list and ask for a quote: they cut every piece, small ones included, with clean edges. Costs more than doing it at Home Depot.'}]},
-  {key: 'buyLegs', name: 'Legs (3)', need: () => `3 legs, ${f1(FIX.H - FIX.T)} tall: one in the north-west corner, two at the south end of the west arm`, opts: [
+      note: 'They cut every piece. Bring the cut list for a quote.'}]},
+  {key: 'buyLegs', name: 'Legs (3)', need: () => `3 legs, ${f1(FIX.H - FIX.T)} tall`, opts: [
     {id: 'olov', name: 'OLOV adjustable leg, white, ×3 ($15 each)', store: IK, price: 45, url: 'https://www.ikea.com/ca/en/p/olov-leg-adjustable-white-10264302/', size: '60–90 cm tall, 13 kg each',
-      note: 'IKEA rates these for tops 1″ or thicker; on 3/4″ melamine use #8 × 5/8″ screws instead of the ones in the box, so nothing pokes through the top.'}]},
-  {key: 'buyDrawer', name: 'Slim drawer under the vanity', keys: ['drawers'], need: h => h.drawers === 'none' ? 'none' : 'a slim drawer hung under the open front of the vanity, about 46 × 40 × 10', opts: [
+      note: 'Use 5/8″ screws, not the ones in the box (top is only 3/4″).'}]},
+  {key: 'buyDrawer', name: 'Slim drawer under the vanity', keys: ['drawers'], need: h => h.drawers === 'none' ? 'none' : 'slim drawer, ~46 × 40 × 10', opts: [
     {id: 'uplite', name: 'Uplite ultra-slim under-desk drawer (DA1-W), white', store: 'Staples.ca', price: 43.99, url: 'https://www.staples.ca/products/3134127-en-uplite-under-desk-storage-drawer-ultra-slim-pull-out-organizer-white', size: '42 × 27, about 5 tall',
-      set: {drawers: 'slim', drW: 42, drD: 27, drH: 5}, note: 'Metal, holds 10 kg. The height isn’t listed; about 5 cm going by the same drawer sold under another name. Mount it with screws shorter than 1.9 cm.'},
+      set: {drawers: 'slim', drW: 42, drD: 27, drH: 5}, note: 'Metal, holds 10 kg. Height not listed, ~5 cm.'},
     {id: 'vivo', name: 'VIVO 16″ pull-out under-desk drawer (DESK-AC03A-W), white', store: AZ, price: 69.99, url: 'https://www.amazon.ca/VIVO-Pull-Out-Organizer-Workstation-DESK-AC03A-W/dp/B0BHF62P4N', size: '45 (with its brackets) × 22.9 × 10.7',
-      set: {drawers: 'slim', drW: 45, drD: 22.9, drH: 10.7}, note: 'The same height as her design’s drawer, with only about 1 cm to spare across. Needs a top at least 3/4″ thick (the melamine is exactly that).'},
+      set: {drawers: 'slim', drW: 45, drD: 22.9, drH: 10.7}, note: 'Same height as her drawer. Only ~1 cm spare across.'},
     {id: 'none', name: 'No drawer', price: 0, set: {drawers: 'none'}}]},
-  {key: 'buyMirror', name: 'Vanity mirror', keys: ['mirW', 'mirH', 'mirLight', 'mirOn'], need: h => `${h.mirW} × ${h.mirH}, ${h.mirLight === 'glow' ? 'lit all the way round' : 'with bulbs'}`, opts: [
+  {key: 'buyMirror', name: 'Vanity mirror', keys: ['mirW', 'mirH', 'mirLight', 'mirOn'], need: h => `${h.mirW} × ${h.mirH}, ${h.mirLight === 'glow' ? 'glow bar' : 'bulbs'}`, opts: [
     {id: 'kimloong', name: 'KIMLOONG 19″ × 16″ LED vanity mirror, lit all round, on a stand, white', store: AZ, price: 65.99, url: 'https://www.amazon.ca/dp/B0HBWSX19W', size: 'glass 48.3 × 40.6, stand about 54 wide × 11 deep',
-      set: {mirOn: true, mirW: 54.2, glassW: 48.3, mirH: 40.6, standD: 11, mirLift: 3, mirLight: 'glow'}, note: 'Its stand takes almost exactly the 54 cm her mirror took, so her shelf keeps nearly its size. The glass is a little smaller than her 54 × 46. 3 colours, dimmable, turns 360°, 10× magnifier. The stand’s width is worked out from the photos (the listing gives the glass size only).'},
+      set: {mirOn: true, mirW: 54.2, glassW: 48.3, mirH: 40.6, standD: 11, mirLift: 3, mirLight: 'glow'}, note: 'Stand is ~54 wide, same as her mirror. Glass a bit smaller. 10× magnifier.'},
     {id: 'bteirac', name: 'Bteirac 22″ × 18″ LED vanity mirror, lit all round, on a stand, white', store: AZ, price: 89, url: 'https://www.amazon.ca/Vanity-Mirror-Magnifying-Mounted-Bedroom/dp/B0GC7CFTFC', size: 'glass 55.1 × 45, stand 61 × 11.9',
-      set: {mirOn: true, mirW: 61, glassW: 55.1, mirH: 45, standD: 11.9, mirLift: 3, mirLight: 'glow'}, note: 'Bigger glass, closest to her 54 × 46, but its stand is 61 cm wide, so the shelf beside it can only be about 30 cm. Can also hang on a wall.'}]},
-  {key: 'buyRiser', name: 'Shelf under the mirror', keys: ['riser'], need: h => h.riser ? `${h.mirW} × 18 × 12, as wide as the mirror` : 'none', opts: [
-    {id: 'diy', name: 'Build it from the leftover melamine', store: 'from the same sheet', price: 0, size: 'as wide as the mirror × 18 × 12',
-      set: {riser: true, riserW: 0, riserD: 18, riserH: 12}, note: 'A top and two ends, screwed together through the top, edges banded.'},
+      set: {mirOn: true, mirW: 61, glassW: 55.1, mirH: 45, standD: 11.9, mirLift: 3, mirLight: 'glow'}, note: 'Bigger glass, but the 61 cm stand means a ~30 cm shelf.'}]},
+  {key: 'buyRiser', name: 'Shelf under the mirror', keys: ['riser'], need: h => h.riser ? `${h.mirW} × 18 × 12` : 'none', opts: [
+    {id: 'diy', name: 'DIY, leftover melamine', store: 'same sheet', price: 0, size: 'mirror width × 18 × 12',
+      set: {riser: true, riserW: 0, riserD: 18, riserH: 12}, note: 'Top + two ends from the leftover melamine.'},
     {id: 'beygorm', name: 'BEYGORM 2-tier monitor riser, white', store: AZ, price: 45.99, url: 'https://www.amazon.ca/Monitor-Computer-Printer-Multifunctional-Organizer/dp/B08YRWP7B8', size: '54.9 × 19.8 × 13.2',
-      set: {riser: true, riserW: 54.9, riserD: 19.8, riserH: 13.2}, note: 'Almost exactly the design’s size, with a lower tier for palettes.'},
+      set: {riser: true, riserW: 54.9, riserD: 19.8, riserH: 13.2}, note: 'Almost her exact size. Lower tier for palettes.'},
     {id: 'elloven', name: 'ELLOVEN monitor stand with drawer, white', store: IK, price: 34.99, url: 'https://www.ikea.com/ca/en/p/elloven-monitor-stand-with-drawer-white-50474770/', size: '47 × 26 × 10',
-      set: {riser: true, riserW: 47, riserD: 26, riserH: 10}, note: 'Has a bamboo drawer for brushes. Deeper than the design, so less desk in front of it, and narrower than the mirror.'},
-    {id: 'none', name: 'No riser: the mirror stands on the desk', price: 0, set: {riser: false}}]},
+      set: {riser: true, riserW: 47, riserD: 26, riserH: 10}, note: 'Bamboo drawer for brushes. Deeper and narrower than hers.'},
+    {id: 'none', name: 'No riser', price: 0, set: {riser: false}}]},
   {key: 'buyShelf', name: 'Side shelf', keys: ['shelfW', 'shelfD', 'shelfH', 'tiers', 'shelfStyle', 'shelfN'], need: h => `${h.shelfN} shelf, ${f1(h.shelfW)} × ${h.shelfD} × ${h.shelfH}, ${h.tiers} tiers, ${h.shelfStyle === 'curved' ? 'curved on the ' + h.curve : h.shelfStyle}`, opts: [
-    {id: 'diy', name: 'Build it from the leftover melamine, curved like her design', store: 'from the same sheet', price: 0, size: 'fills the space beside the mirror × 13 × 58, 3 tiers',
-      set: diyShelf, note: 'A back and a left side, 58 cm tall, with three boards screwed to both. The rounded right front corner takes almost the whole depth, so there is no right side: round each board’s corner with a jigsaw (trace a 21 cm circle). Band the edges.'},
+    {id: 'diy', name: 'DIY, leftover melamine, curved', store: 'same sheet', price: 0, size: 'fills the gap × 13 × 58, 3 tiers',
+      set: diyShelf, note: 'Back + left side + 3 boards. Jigsaw the right front corners.'},
     {id: 'sidianban', name: 'SIDIANBAN 3-tier desktop organizer shelf, white', store: AZ, price: 33.85, url: 'https://www.amazon.ca/Desktop-Organizer-Adjustable-Bookshelf-Bathroom/dp/B0CGZWV66V', size: '37 × 16.5 × 46',
-      set: {shelfN: 1, shelfStyle: 'open', shelfW: 37, shelfD: 16.5, shelfH: 46, tiers: 3}, note: 'White wire side frames and white boards, square corners, 12 cm shorter than her design.'},
+      set: {shelfN: 1, shelfStyle: 'open', shelfW: 37, shelfD: 16.5, shelfH: 46, tiers: 3}, note: 'Square corners, 12 cm shorter than hers.'},
     {id: 'none', name: 'No shelf', price: 0, set: {shelfN: 0}}]},
-  {key: 'buyLed', name: 'LED glow under the shelf tiers', keys: ['led'], need: h => h.led ? `${h.tiers} warm-white strips, about ${f1(h.shelfW - 3)} long` : 'none', opts: [
+  {key: 'buyLed', name: 'LED glow under the shelf tiers', keys: ['led'], need: h => h.led ? `${h.tiers} warm strips, ~${f1(h.shelfW - 3)} long` : 'none', opts: [
     {id: 'ezv12', name: 'EZVALO 12″ magnetic rechargeable LED bars, 3-pack', store: AZ, price: 41.39, url: 'https://www.amazon.ca/dp/B0F93LXXRP', size: '30 × 4 × 1 each', bar: 30,
-      set: {led: true, ledCol: 'warm'}, note: 'One under each tier, about 6 cm back from the front edge. Warm, neutral or cool white, dimmable, with a remote; motion or always on; they charge over USB-C. Stick the metal plates that come with them under the boards.'},
+      set: {led: true, ledCol: 'warm'}, note: 'One per tier, magnetic, USB-C. Warm/neutral/cool, remote.'},
     {id: 'ezv9', name: 'EZVALO 9″ magnetic rechargeable LED bars, 3-pack', store: AZ, price: 32.99, url: 'https://www.amazon.ca/dp/B0D8BLQJJ1', size: '23 × 4.4 × 1.7 each', bar: 23,
-      set: {led: true, ledCol: 'warm'}, note: 'The shorter version, for a narrow shelf (the one that fits beside the Bteirac mirror). Same remote, colours and charging.'},
+      set: {led: true, ledCol: 'warm'}, note: 'Shorter bars for the narrow shelf (with the Bteirac).'},
     {id: 'none', name: 'No LEDs', price: 0, set: {led: false}}]},
-  {key: 'buyChair', name: 'Chair', need: h => `compact and armless, seat ${h.seatH} high, at the ${h.chairAt === 'pc' ? 'desk setup' : 'vanity'}`, opts: [
+  {key: 'buyChair', name: 'Chair', need: h => `armless, seat ${h.seatH} high`, opts: [
     {id: 'naesinge', name: 'NÄSINGE chair, white / beige-grey', store: IK, price: 75, url: 'https://www.ikea.com/ca/en/p/naesinge-chair-white-tibbleby-beige-gray-80587582/', size: 'seat 42 × 40, 48 high, 42 wide × 54 deep', seat: [48, 48],
-      set: {chair: true, chW: 42, chD: 40, chBase: 42}, note: 'Almost exactly the design’s chair: armless, 42 wide, seat 48 high (she set 49). Four legs, no wheels, so it pushes in under the vanity front in the narrow gap between the west arm and the bed.'},
+      set: {chair: true, chW: 42, chD: 40, chBase: 42}, note: 'Closest to her chair. No wheels, fits the vanity gap.'},
     {id: 'aceqlyt', name: 'ACEQLYT adjustable swivel vanity stool with storage, white', store: AZ, price: 105.29, url: 'https://www.amazon.ca/ACEQLYT-Adjustable-Storage-Bathroom-Multifunctional/dp/B0C5HCN92M', size: '30.5 round, 46–58 high, no back', seat: [46, 58],
-      set: {chair: true, chW: 31, chD: 31, chBase: 31}, note: 'Tiny footprint and height-adjustable, with storage inside the seat, but no backrest.'},
+      set: {chair: true, chW: 31, chD: 31, chBase: 31}, note: 'Small, adjustable, storage in the seat. No back.'},
     {id: 'loberget', name: 'LOBERGET / MALSKÄR swivel chair, white', store: IK, price: 79, url: 'https://www.ikea.com/ca/en/p/loberget-malskaer-swivel-chair-white-s19445469/', size: 'seat 40 × 43, 45–56 high, base 67 across', seat: [45, 56],
-      set: {chair: true, chW: 40, chD: 43, chBase: 67}, note: 'Armless office chair. Its 67 cm wheel base is wider than the 53 cm gap in front of the vanity, so it can’t roll in: fine for the PC, not for makeup.'},
+      set: {chair: true, chW: 40, chD: 43, chBase: 67}, note: '67 cm base won’t fit the vanity gap. OK at the PC.'},
     {id: 'flintan', name: 'FLINTAN office chair, beige', store: IK, price: 99, url: 'https://www.ikea.com/ca/en/p/flintan-office-chair-beige-00492205/', size: 'seat 46 × 49, 45–58 high, base 71 across', seat: [45, 58],
-      set: {chair: true, chW: 46, chD: 49, chBase: 71}, note: 'Armless (armrests are extra), mesh back, beige or black. Its 71 cm wheel base is too wide for the vanity gap.'},
-    {id: 'none', name: 'She already has a chair', price: 0, set: {chW: 42, chD: 42, chBase: 46}}]},
-  {key: 'buyArm', name: 'Monitor arm', need: () => `holds the ${P.mon}″ screen ${P.monY} above the desk`, opts: [
+      set: {chair: true, chW: 46, chD: 49, chBase: 71}, note: '71 cm base won’t fit the vanity gap.'},
+    {id: 'none', name: 'Keep her current chair', price: 0, set: {chW: 42, chD: 42, chBase: 46}}]},
+  {key: 'buyArm', name: 'Monitor arm', need: () => `${P.mon}″ screen, ${P.monY} above the desk`, opts: [
     {id: 'mountup', name: 'MOUNTUP Freelift Pro single monitor arm, white', store: AZ, price: 37.71, url: 'https://www.amazon.ca/Single-Monitor-Screen-Grommet-Freelift/dp/B0DMF71GN8', size: 'clamp or grommet, screens 4.4–22 lb',
-      note: 'The desk sits right against the wall, so clamp it to the free south end of the west arm, or use the grommet base through a hole drilled in the top.'},
-    {id: 'none', name: 'Keep the monitor’s own stand', price: 0}]}
+      note: 'Clamp to the south end of the arm, or drill for the grommet.'},
+    {id: 'none', name: 'Keep the monitor stand', price: 0}]}
 ];
-const HARDWARE = {price: 35, text: 'about $35 at Home Depot: white iron-on edge banding (about 8 m), 4 flat mending plates to join the two tops underneath, 4 corner braces for the bed-side panel, #8 × 5/8″ screws for the legs and plates, and 2½″ screws to fix the wall strips into the studs'};
+const HARDWARE = {price: 35, text: '~$35 at Home Depot: white edge banding, 4 mending plates, 4 corner braces, #8 × 5/8″ screws, 2½″ screws for the wall strips'};
 const REC = {buyTop: 'mel', buyLegs: 'olov', buyDrawer: 'uplite', buyMirror: 'kimloong', buyRiser: 'diy', buyShelf: 'diy', buyLed: 'ezv12', buyChair: 'naesinge', buyArm: 'mountup'};
 const shopOpt = (key, id) => (SHOP.find(c => c.key === key).opts.find(o => o.id === id));
 const MON = {22: [48.7, 27.4], 24: [53.1, 29.9], 27: [59.8, 33.6]};
@@ -2119,33 +2119,33 @@ function sheetCut() {
 function shopCheck(c, d) {
   const id = P[c.key], o = id === 'own' ? null : shopOpt(c.key, id), H = FIX.H;
   const side = P.shelfN * P.shelfW, spare = d.VL - side - (P.mirOn ? P.mirW : 0);
-  const room = spare >= -.05 ? `${f1(Math.max(0, spare))} cm to spare along the ${f1(d.VL)} cm vanity` : `${f1(-spare)} cm too long: the shelf and mirror need ${f1(side + P.mirW)} cm and the vanity is ${f1(d.VL)}`;
+  const room = spare >= -.05 ? `${f1(Math.max(0, spare))} cm spare` : `${f1(-spare)} cm too long with the shelf`;
   switch (c.key) {
     case 'buyTop': { if (!o) return {ok: null, t: ''}; const s = sheetCut();
-      return s.ok ? {ok: true, t: `All ${s.n} pieces come out of one sheet (${f1(s.across)} of 124.5 cm across used).`} : {ok: false, t: `${s.out.map(p => p.n).join(', ')} won’t fit on the sheet: buy a second sheet or a 2×4 handy panel.`}; }
+      return s.ok ? {ok: true, t: `All ${s.n} pieces fit on one sheet.`} : {ok: false, t: `${s.out.map(p => p.n).join(', ')} won’t fit. Needs a second sheet.`}; }
     case 'buyLegs': { if (!o) return {ok: null, t: ''}; const lh = H - FIX.T;
-      return lh >= 60 && lh <= 90 ? {ok: true, t: `Set each leg to ${f1(lh)} cm, so the top is at ${H}.`} : {ok: false, t: `The legs need to be ${f1(lh)} cm, outside OLOV’s 60–90.`}; }
+      return lh >= 60 && lh <= 90 ? {ok: true, t: `Set to ${f1(lh)} cm for a ${H} top.`} : {ok: false, t: `Needs ${f1(lh)} cm, outside 60–90.`}; }
     case 'buyDrawer': { if (!o || P.drawers === 'none') return {ok: null, t: ''}; const q = d.drs.find(q => q.kind === 'slim');
-      return q ? {ok: true, t: `${f1(d.slimRoom - q.w)} cm to spare across the ${f1(d.slimRoom)} cm open front; ${f1(H - FIX.T - q.h - 1)} cm of knee room under it.`} : {ok: false, t: `Too wide: the open front under the vanity is ${f1(d.slimRoom)} cm between the west arm and the bed-side panel.`}; }
+      return q ? {ok: true, t: `${f1(d.slimRoom - q.w)} cm spare. ${f1(H - FIX.T - q.h - 1)} cm knee room.`} : {ok: false, t: `Too wide for the ${f1(d.slimRoom)} cm space.`}; }
     case 'buyMirror': if (!o) return {ok: null, t: ''};
-      return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + (P.glassW ? ` (its stand is ${f1(P.mirW)} wide)` : '') + `; its top is ${f1(H + d.rz + P.mirH + (P.glassW ? 1.2 + P.mirLift : 0))} from the floor.`};
+      return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + `. Top at ${f1(H + d.rz + P.mirH + (P.glassW ? 1.2 + P.mirLift : 0))}.`};
     case 'buyShelf': if (!o || !P.shelfN) return {ok: null, t: ''};
-      return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + `; its top is ${f1(H + P.shelfH)} from the floor.`};
+      return {ok: spare < -.05 ? false : spare < .9 ? 'tight' : true, t: room + `. Top at ${f1(H + P.shelfH)}.`};
     case 'buyRiser': { if (!o || !P.riser || !P.mirOn) return {ok: null, t: ''}; const r = riserBox(), roomR = d.VL - side;
-      if (r.w > roomR + .05) return {ok: false, t: `${f1(r.w - roomR)} cm too wide beside the shelf.`};
-      const over = (P.mirW - r.w) / 2, what = P.glassW ? 'the mirror’s stand' : 'the mirror';
-      if (P.glassW && r.d < P.standD) return {ok: false, t: `Only ${f1(r.d)} deep: ${what} needs ${f1(P.standD)}.`};
-      if (over > 4) return {ok: false, t: `${f1(over)} cm of ${what} would hang off each end: too much to stand safely.`};
-      return {ok: over > .5 ? 'tight' : true, t: `Leaves ${f1(d.VD - r.d)} cm of desk in front of it` + (over > .5 ? `; ${what} hangs ${f1(over)} cm past each end.` : '.')}; }
+      if (r.w > roomR + .05) return {ok: false, t: `${f1(r.w - roomR)} cm too wide.`};
+      const over = (P.mirW - r.w) / 2;
+      if (P.glassW && r.d < P.standD) return {ok: false, t: `Too shallow for the stand (${f1(P.standD)}).`};
+      if (over > 4) return {ok: false, t: `Stand hangs ${f1(over)} cm off each end.`};
+      return {ok: over > .5 ? 'tight' : true, t: `${f1(d.VD - r.d)} cm of desk in front.` + (over > .5 ? ` Stand overhangs ${f1(over)} cm each end.` : '')}; }
     case 'buyLed': { if (!o || !o.bar || !P.shelfN) return {ok: null, t: ''};
       const rb = Math.min((d.shelves[0] || {r: 0}).r, P.shelfD - FIX.T - .5), inset = P.shelfStyle === 'curved' && rb > 6 ? rb - Math.sqrt(rb * rb - (rb - 6) ** 2) : 0;
       const inner = P.buyShelf === 'diy' ? P.shelfW - FIX.T - inset - 1 : P.shelfW - 2;
-      return o.bar <= inner ? {ok: true, t: `${o.bar} cm bars, with ${f1(inner)} cm of board for each where they mount, 6 cm back from the front.`} : {ok: false, t: `${o.bar} cm bars are longer than the ${f1(inner)} cm of board there is for them: pick the shorter bars.`}; }
+      return o.bar <= inner ? {ok: true, t: `${o.bar} cm bars, ${f1(inner)} cm of room.`} : {ok: false, t: `${o.bar} cm bars, only ${f1(inner)} cm of room.`}; }
     case 'buyChair': { if (!o || !o.seat) return {ok: null, t: ''}; const inR = P.seatH >= o.seat[0] && P.seatH <= o.seat[1];
-      if (!inR) return {ok: false, t: `Its seat goes ${o.seat[0]}–${o.seat[1]}; the design wants ${P.seatH}.`};
-      return d.fits && !d.far ? {ok: true, t: (o.seat[0] === o.seat[1] ? `Seat fixed at ${P.seatH}.` : `Seat set to ${P.seatH} (it goes ${o.seat[0]}–${o.seat[1]}).`) + ` Its ${P.chBase} cm footprint goes in at the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'} without hitting a leg, the tower or the bed posts.`}
-        : {ok: false, t: `Its ${P.chBase} cm base and ${P.chW} cm seat can’t pull up to the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'}: it hits the west arm’s leg, the bed-side panel or the bed${d.far ? ', so the model parks it off to one side' : ''}.`}; }
-    case 'buyArm': return o && id !== 'none' ? {ok: true, t: `The 1.9 cm top suits a clamp or grommet; the screen sits ${f1(P.monX)} from the wall, centred ${f1(d.zc)} from the north wall.`} : {ok: null, t: ''};
+      if (!inR) return {ok: false, t: `Seat ${o.seat[0]}–${o.seat[1]}, design is ${P.seatH}.`};
+      return d.fits && !d.far ? {ok: true, t: (o.seat[0] === o.seat[1] ? `Seat ${P.seatH}.` : `Seat set to ${P.seatH}.`) + ` Clears the legs and bed.`}
+        : {ok: false, t: `${P.chBase} cm base hits the legs or bed.`}; }
+    case 'buyArm': return o && id !== 'none' ? {ok: true, t: `Works on the 1.9 cm top.`} : {ok: null, t: ''};
   }
   return {ok: null, t: ''};
 }
@@ -2167,15 +2167,15 @@ function shopRender() {
         + (on && q.note ? `<br><span class="m">${q.note}</span>` : '') + `</span></label>`;
     }
     h += '</div>';
-    if (chk.ok !== null) h += `<div class="fit ${chk.ok === 'tight' ? 'warn' : chk.ok ? 'ok' : 'bad'}">${chk.ok === 'tight' ? '! Just fits, no room to spare.' : chk.ok ? '✓ Fits.' : '✗ Doesn’t fit.'} ${chk.t}</div>`;
+    if (chk.ok !== null) h += `<div class="fit ${chk.ok === 'tight' ? 'warn' : chk.ok ? 'ok' : 'bad'}">${chk.ok === 'tight' ? '! Tight.' : chk.ok ? '✓ Fits.' : '✗ Doesn’t fit.'} ${chk.t}</div>`;
     if (c.key === 'buyTop' && o) {
       const s = sheetCut();
-      h += `<div class="cut"><b>Cut list</b> (one 4×8 sheet; rip each strip first, then cut it to length)<table><tbody>` + s.rips.map((r, i) => `<tr><td class="n">Strip ${i + 1}: ${f1(r.w)} wide</td><td class="m">${r.pcs.map(p => `${p.n} ${f1(p.l)}${p.w < r.w - .05 ? ` (then ${f1(p.w)} wide)` : ''}`).join(' · ')}</td></tr>`).join('') + `</tbody></table></div>`
-        + `<div class="need">Plus hardware, ${HARDWARE.text}.</div>`;
+      h += `<div class="cut"><b>Cut list</b> (one 4×8 sheet)<table><tbody>` + s.rips.map((r, i) => `<tr><td class="n">Strip ${i + 1}: ${f1(r.w)} wide</td><td class="m">${r.pcs.map(p => `${p.n} ${f1(p.l)}${p.w < r.w - .05 ? ` (then ${f1(p.w)} wide)` : ''}`).join(' · ')}</td></tr>`).join('') + `</tbody></table></div>`
+        + `<div class="need">Hardware: ${HARDWARE.text}</div>`;
     }
   }
   const sum = `<div class="tot">${money(total)}<span> before tax · about ${money(total * (1 + TAX))} with GST and PST${quote.length ? ` · plus a quote from ${quote.join(' and ')}` : ''}${miss ? ` · ${miss} part${miss > 1 ? 's' : ''} not picked yet` : ''}</span></div>`;
-  document.getElementById('shop').innerHTML = `<p class="note" style="padding:0">Real things to buy for every part but the PC, monitor, keyboard, mouse and mouse mat. Pick one and the model takes its real size; the line under each part says whether it fits. Prices as checked ${SHOP_DATE}; they change, so check before buying.</p>
+  document.getElementById('shop').innerHTML = `
     <div class="inline"><button class="btn" type="button" data-shop="rec">Recommended set</button><button class="btn" type="button" data-shop="her">Back to Jireh’s design</button></div>` + sum + h + sum;
 }
 document.getElementById('shop').addEventListener('change', e => { const r = e.target.closest('input[type=radio]'); if (r) shopPick(r.name, r.value); });
