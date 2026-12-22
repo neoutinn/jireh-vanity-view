@@ -209,21 +209,12 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   topT: 2.5, glassW: 0, mirLift: 0, standD: 10, riserW: 0, riserD: 18, riserH: 12, drW: 0, drD: 40, drH: 10, chW: 42, chD: 42, chBase: 46,
   /* what she is buying for each part ('own' = the design's own sizes, nothing picked) */
   buyDesk: 'own', buyTop: 'own', buyLegs: 'own', buyDrawer: 'own', buyMirror: 'own', buyRiser: 'own', buyShelf: 'own', buyLed: 'own', buyChair: 'own', buyArm: 'own'};
-/* ---------- IKEA presets: real IKEA desks and tops, drawn 1:1 in place of the built L (IKEA CA, checked Dec 17, 2026) ----------
+/* ---------- ready-made desks, drawn 1:1 in place of the built L ----------
    Each piece stands on the north wall ('n', run along x from u0) or the west wall ('w', run along z from u0, front facing east).
    NW × D is the north top, A × (L − D) the west arm past it, H the height things on top stand at. */
 const IKP = 'https://www.ikea.com/ca/en/p/', FB = 'https://www.facebook.com/marketplace/item/';
 const fb = (id, t) => `<a href="${FB}${id}/" target="_blank" rel="noopener">${t}</a>`;
-const MICKE = {k: 'micke', wall: 'n', u0: 0, len: 73, dep: 50, h: 75, n: 'MICKE desk 73 × 50'};
-const LINN = u0 => ({k: 'linnmon', wall: 'w', u0, len: 100, dep: 45, h: 75, n: 'LINNMON 100 × 45 on OLOV legs'});
-const MKT = {
-  i1: {vanAt: 'left', NW: 73, D: 50, A: 45, L: 150, H: 75, T: 3.4, set: {towerAt: 'corner', shelfN: 1}, vanLen: 100, pcs: [MICKE, LINN(50)]},
-  i2: {vanAt: 'ahead', NW: 73, D: 50, A: 45, L: 150, H: 75, T: 2.5, set: {towerAt: 'arm', shelfN: 1}, pcs: [MICKE, LINN(50)]},
-  i3: {vanAt: 'ahead', NW: 75, D: 60, A: 45, L: 160, H: 75, T: 2.5, set: {towerAt: 'arm', shelfN: 1},
-    pcs: [{k: 'tonstad', wall: 'n', u0: 0, len: 75, dep: 60, h: 75, n: 'TONSTAD desk 75 × 60'}, LINN(60)]},
-  i4: {vanAt: 'ahead', NW: 91, D: 60, A: 45, L: 160, H: 75, T: 2.5, set: {towerAt: 'arm', shelfN: 1},
-    pcs: [{k: 'relatera', wall: 'n', u0: 0, len: 91, dep: 60, h: 75, n: 'RELATERA desk 91 × 60'}, LINN(60)]}
-};
+const MKT = {};
 /* ---------- drafts: two separate desks that fit her room (IKEA CA + Facebook Marketplace near Surrey, checked Dec 21, 2026) ----------
    The vanity desk stands in the corner, against the west wall; its T-legs sit at the ends, clear of her knees;
    TORALD 65 × 40 stands on the west wall just past it, for the PC. X0: where the north desk starts. tw: where the PC tower stands. HP: PC desk height. */
@@ -249,15 +240,7 @@ const HER = 'd-pmreyir2geytklbcierdunbtfqrgizltnnbw63bchircgzrwmyzwkzjcfqrhaylom
 const HD = 'Home Depot', IK = 'IKEA', AZ = 'Amazon.ca';
 const diyShelf = () => ({shelfN: 1, shelfStyle: 'curved', curve: 'right', shelfD: 13, shelfH: 58, tiers: 3, shelfW: Math.min(38.18, Math.floor((vRun() - (P.mirOn ? P.mirW : 0) - 1) * 10) / 10)})   /* 1 cm clear of the mirror */;
 const SHOP = [
-  {key: 'buyDesk', name: 'IKEA presets (no cutting)', drafts: 'Draft: two desks that fit (Dec 21, 2026)', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'an L that fits 94 under the window and up to ~140 along the west wall', opts: [
-    {id: 'i1', name: 'Preset 1: vanity on LINNMON 100 × 45 (west wall), PC on MICKE 73 × 50 under the window', store: IK, price: 194, url: IKP + 'linnmon-tabletop-white-00596217/',
-      size: 'LINNMON $35 + 4 OLOV legs $60 + MICKE $99', note: `100 cm of vanity: her mirror and curved shelf both fit. OLOV legs set to 75, level with the <a href="${IKP}micke-desk-white-30213076/" target="_blank" rel="noopener">MICKE</a>. Reaches 150 from the north wall.`},
-    {id: 'i2', name: 'Preset 2: vanity on MICKE 73 × 50 under the window, PC on LINNMON 100 × 45', store: IK, price: 194, url: IKP + 'micke-desk-white-30213076/',
-      size: 'MICKE $99 + LINNMON $35 + 4 OLOV legs $60', note: 'Daylight at the vanity, but 73 cm fits the mirror and only a narrow shelf. MICKE has a drawer and a cable outlet.'},
-    {id: 'i3', name: 'Preset 3: vanity on TONSTAD 75 × 60 (off-white, soft-close drawer) under the window, PC on LINNMON', store: IK, price: 294, url: IKP + 'tonstad-desk-off-white-30538202/',
-      size: 'TONSTAD $199 + LINNMON $35 + 4 OLOV legs $60', note: 'Nicest looking. 60 deep, so the LINNMON reaches 160 from the north wall. Listing card showed $249: check the price.'},
-    {id: 'i4', name: 'Preset 4: vanity on RELATERA 91 × 60 under the window, PC on LINNMON', store: IK, price: 254, url: IKP + 'relatera-desk-white-s69552857/',
-      size: 'RELATERA $159 + LINNMON $35 + 4 OLOV legs $60', note: 'Uses 91 of the 94 under the window: the most vanity counter there. From IKEA’s kids range. LINNMON reaches 160.'},
+  {key: 'buyDesk', name: 'Draft: two desks that fit (Dec 21, 2026)', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'vanity desk in the corner under the window, a PC desk on the west wall: 94 under the window, up to 140 along the west wall, 56 left for the chair', opts: [
     /* draft: vanity desk in the corner under the window, TORALD on the west wall for the PC. Prices are the cheapest picks; used ones have no tax */
     {id: 'd1', draft: true, name: 'RELATERA 90 × 60 (white) under the window, TORALD 65 × 40 on the west wall', store: 'IKEA + Marketplace', price: 179, taxed: 159, url: IKP + 'relatera-desk-white-s69552857/',
       size: 'RELATERA $159 new + TORALD $20 used', note: `The closest to her design: her mirror and a ${'35'} cm shelf fit. Ends 125 from the north wall. Tower under the RELATERA’s west end. TORALD: ${fb('1146655221430408', '$20 White Rock')}, ${fb('2259233415017793', '$25 Vancouver')}, ${fb('1703991721329297', '$40 Surrey')}, or <a href="${IKP}torald-desk-white-90493955/" target="_blank" rel="noopener">$34.99 new</a>.`}]},
@@ -347,7 +330,6 @@ const CTL = [
   ['h', 'Draft: two desks that fit'],
   ['dr', 'buyDesk', 'Draft', [['d1', 'RELATERA + TORALD', 'vanity 90 × 60, PC 65 × 40 · ends 125 · about $179']]],
   ['h', 'Desk'],
-  ['s', 'buyDesk', 'IKEA preset', [['own', 'none: build Jireh’s L'], ['i1', '1: vanity LINNMON + PC MICKE ($194)'], ['i2', '2: vanity MICKE + PC LINNMON ($194)'], ['i3', '3: TONSTAD + LINNMON ($294)'], ['i4', '4: RELATERA + LINNMON ($254)'], ['d', 'a draft (see Drafts)']]],
   ['k', 'deskCol', 'Colour', SWATCH],
   ['g', 'finish', 'Finish', [['matte', 'Matte'], ['gloss', 'Glossy']]],
   ['c', 'panel', 'Wood panel on the bed side'],
@@ -649,7 +631,6 @@ const lbl = v => typeof v === 'function' ? v() : v;
     else h += `<div class="row" id="w_${c[1]}" data-hl="${c[1]}"><label for="c_${c[1]}"><span id="t_${c[1]}">${t}</span><output id="o_${c[1]}"></output></label><input type="range" id="c_${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`;
   });
   flush(); ctl.innerHTML = h;
-  const o = ctl.querySelector('#c_buyDesk option[value="d"]'); o.disabled = o.hidden = true;
 }
 const ftin = cm => { const i = Math.round(cm / 2.54); return `${Math.floor(i / 12)}′${i % 12}″`; };
 function syncInputs() {
@@ -2221,7 +2202,6 @@ function shopPost() {
   if (P.buyShelf === 'diy') Object.assign(P, diyShelf());
   if (P.shelfN === 1) P.sLX = 0;
   if (P.mirOn) P.mirX = vRun() - P.mirW;
-  { const mk = mkt(); if (mk && mk.vanLen) { P.sLX = 0; if (P.mirOn) P.mirX = Math.max(P.shelfN ? P.shelfW + 2 : 0, mk.vanLen - P.mirW - 2); } }
   fit(); update(); after();
 }
 function shopPick(key, id) { P[key] = id; if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
@@ -2299,7 +2279,6 @@ function shopRender() {
     const chk = shopCheck(c, d);
     h += `<div class="sec">${c.name}</div><div class="need">Her design: ${c.need(her)}</div><div class="opts">`;
     for (const q of [{id: 'own', name: 'Not picked yet', price: null}, ...c.opts]) {
-      if (q.draft && !c.opts[c.opts.indexOf(q) - 1].draft) h += `</div><div class="sec">${c.drafts}</div><div class="need">Vanity desk in the corner under the window; TORALD on the west wall for the PC. Fits 94 under the window, 140 along the west wall, and leaves 56 for the chair.</div><div class="opts">`;
       const on = id === q.id, pr = q.id === 'own' ? '' : q.price == null ? 'price: ask' : q.price ? money(q.price) : '$0';
       h += `<label class="opt${on ? ' on' : ''}"><input type="radio" name="${c.key}" value="${q.id}"${on ? ' checked' : ''}><span><b>${q.name}</b>${pr ? ` <span class="pr">${pr}</span>` : ''}`
         + (q.store ? `<br><span class="m">${q.store}${q.size ? ' · ' + q.size : ''}${q.url ? ` · <a href="${q.url}" target="_blank" rel="noopener">open</a>` : ''}</span>` : '')
