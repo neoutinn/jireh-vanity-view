@@ -93,6 +93,11 @@ td.m{color:var(--soft)}
 .shr textarea{height:76px;overflow-wrap:anywhere}
 .pop.wide{width:min(580px,calc(100vw - 24px))}
 .need{color:var(--soft);font-size:14px;margin-top:-6px}
+.drafts{display:grid;gap:6px}
+.drafts .btn{display:block;text-align:left;padding:8px 11px;line-height:1.3}
+.drafts .btn small{display:block;color:var(--soft);font-size:13px}
+.drafts .btn[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.drafts .btn[aria-pressed=true] small{color:var(--deep)}
 .opts{display:grid;gap:2px}
 .opt{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35;cursor:pointer;padding:6px 8px;border:1.5px solid transparent}
 .opt.on{border-color:rgba(255,210,122,.55);background:rgba(255,210,122,.06)}
@@ -186,6 +191,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 const FIX = {N: 93.98, D: 49, L0: 90, H: 79, T: 2.5, gap: 2, bedGap: 2, BW: 100, BL: 200, RL: 230};
 FIX.EW = FIX.N + FIX.bedGap + FIX.BW;   /* east wall */
 FIX.NW = FIX.N;                         /* north top width: the whole run, unless a ready-made desk is narrower */
+FIX.X0 = 0;                             /* where the north top starts, from the west wall (a draft's desk is pushed against the bed end) */
 const KB = {W: 29.5, D: 10};            /* 60% keyboard */
 const LAP = {W: 32.5, D: 22.5, S: 21, tilt: .3};   /* 14-inch laptop, screen tipped back */
 const BOOK = {W: 30, D: 22};            /* open textbook */
@@ -206,7 +212,8 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
 /* ---------- IKEA presets: real IKEA desks and tops, drawn 1:1 in place of the built L (IKEA CA, checked Dec 17, 2026) ----------
    Each piece stands on the north wall ('n', run along x from u0) or the west wall ('w', run along z from u0, front facing east).
    NW × D is the north top, A × (L − D) the west arm past it, H the height things on top stand at. */
-const IKP = 'https://www.ikea.com/ca/en/p/';
+const IKP = 'https://www.ikea.com/ca/en/p/', FB = 'https://www.facebook.com/marketplace/item/';
+const fb = (id, t) => `<a href="${FB}${id}/" target="_blank" rel="noopener">${t}</a>`;
 const MICKE = {k: 'micke', wall: 'n', u0: 0, len: 73, dep: 50, h: 75, n: 'MICKE desk 73 × 50'};
 const LINN = u0 => ({k: 'linnmon', wall: 'w', u0, len: 100, dep: 45, h: 75, n: 'LINNMON 100 × 45 on OLOV legs'});
 const MKT = {
@@ -217,12 +224,26 @@ const MKT = {
   i4: {vanAt: 'ahead', NW: 91, D: 60, A: 45, L: 160, H: 75, T: 2.5, set: {towerAt: 'arm', shelfN: 1},
     pcs: [{k: 'relatera', wall: 'n', u0: 0, len: 91, dep: 60, h: 75, n: 'RELATERA desk 91 × 60'}, LINN(60)]}
 };
+/* ---------- drafts: two separate desks that fit her room (IKEA CA + Facebook Marketplace near Surrey, checked Dec 21, 2026) ----------
+   The vanity desk is pushed against the bed end of the north wall (2 from the bed), so her knees clear its west leg or side panel;
+   TORALD 65 × 40 stands on the west wall just past it, for the PC. X0: where the north desk starts. tw: where the PC tower stands. HP: PC desk height. */
+const TORALD = u0 => ({k: 'torald', wall: 'w', u0, len: 65, dep: 40, h: 75, n: 'TORALD desk 65 × 40'});
+const atBed = len => +(FIX.N - len).toFixed(2);
+MKT.d1 = {draft: true, vanAt: 'ahead', NW: 90, D: 60, A: 40, L: 125, H: 75, T: 2.5, X0: atBed(90.5), set: {towerAt: 'corner', shelfN: 1}, tw: {x: 12, z: 2, w: 20, d: 45},
+  pcs: [{k: 'relatera', wall: 'n', u0: atBed(90.5), len: 90, dep: 60, h: 75, n: 'RELATERA desk 90 × 60 (91 with its legs)'}, TORALD(60)]};
+MKT.d2 = {draft: true, vanAt: 'ahead', NW: 73, D: 50, A: 40, L: 115, H: 75, T: 2.5, X0: atBed(73), set: {towerAt: 'corner', shelfN: 1}, tw: {x: .5, z: 2, w: 20, d: 45},
+  pcs: [{...MICKE, u0: atBed(73)}, TORALD(50)]};
+MKT.d3 = {draft: true, vanAt: 'ahead', NW: 70, D: 42, A: 40, L: 107, H: 77, HP: 75, T: 2.5, X0: atBed(70), set: {towerAt: 'corner', shelfN: 1}, tw: {x: 26, z: .5, w: 20, d: 45},
+  pcs: [{k: 'brimnes', wall: 'n', u0: atBed(70), len: 70, dep: 42, h: 77, n: 'BRIMNES dressing table 70 × 42'}, TORALD(42)]};
+MKT.d4 = {draft: true, vanAt: 'ahead', NW: 75, D: 60, A: 40, L: 125, H: 75, T: 2.5, X0: atBed(75), set: {towerAt: 'corner', shelfN: 1}, tw: {x: 25, z: 2, w: 20, d: 45},
+  pcs: [{k: 'tonstad', oak: true, wall: 'n', u0: atBed(75), len: 75, dep: 60, h: 75, n: 'TONSTAD desk 75 × 60, oak veneer'}, TORALD(60)]};
 const mkt = () => MKT[P.buyDesk] || null;
 /* a piece's footprint in the room, and where it touches the floor (legs or side panels) */
 const pcRect = p => p.wall === 'n' ? [p.u0, p.u0 + p.len, 0, p.dep] : [0, p.dep, p.u0, p.u0 + p.len];
 function pcFeet(p) {
   const lg = p.k === 'linnmon' ? 4.8 : 4, i = p.k === 'linnmon' ? 3.6 : 1;
-  const loc = p.k === 'micke' ? [[0, 1.8, 0, p.dep], [p.len - 1.8, p.len, 0, p.dep]]
+  const loc = ['micke', 'torald', 'brimnes'].includes(p.k) ? [[0, 1.8, 0, p.dep], [p.len - 1.8, p.len, 0, p.dep]]   /* side panels */
+    : p.k === 'relatera' ? [[2.5, 6.5, 1, p.dep - 1], [p.len - 6.5, p.len - 2.5, 1, p.dep - 1]]                      /* T-legs: a post on a foot bar */
     : [[i, i + lg, i, i + lg], [p.len - i - lg, p.len - i, i, i + lg], [i, i + lg, p.dep - i - lg, p.dep - i], [p.len - i - lg, p.len - i, p.dep - i - lg, p.dep - i]];
   return loc.map(([a, b, c, e]) => p.wall === 'n' ? [p.u0 + a, p.u0 + b, c, e] : [c, e, p.u0 + p.len - b, p.u0 + p.len - a]);
 }
@@ -235,7 +256,7 @@ const HER = 'd-pmreyir2geytklbcierdunbtfqrgizltnnbw63bchircgzrwmyzwkzjcfqrhaylom
 const HD = 'Home Depot', IK = 'IKEA', AZ = 'Amazon.ca';
 const diyShelf = () => ({shelfN: 1, shelfStyle: 'curved', curve: 'right', shelfD: 13, shelfH: 58, tiers: 3, shelfW: Math.min(38.18, Math.floor((vRun() - (P.mirOn ? P.mirW : 0) - 1) * 10) / 10)})   /* 1 cm clear of the mirror */;
 const SHOP = [
-  {key: 'buyDesk', name: 'IKEA presets (no cutting)', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'an L that fits 94 under the window and up to ~140 along the west wall', opts: [
+  {key: 'buyDesk', name: 'IKEA presets (no cutting)', drafts: 'Drafts: two desks that fit (Dec 21, 2026)', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'an L that fits 94 under the window and up to ~140 along the west wall', opts: [
     {id: 'i1', name: 'Preset 1: vanity on LINNMON 100 × 45 (west wall), PC on MICKE 73 × 50 under the window', store: IK, price: 194, url: IKP + 'linnmon-tabletop-white-00596217/',
       size: 'LINNMON $35 + 4 OLOV legs $60 + MICKE $99', note: `100 cm of vanity: her mirror and curved shelf both fit. OLOV legs set to 75, level with the <a href="${IKP}micke-desk-white-30213076/" target="_blank" rel="noopener">MICKE</a>. Reaches 150 from the north wall.`},
     {id: 'i2', name: 'Preset 2: vanity on MICKE 73 × 50 under the window, PC on LINNMON 100 × 45', store: IK, price: 194, url: IKP + 'micke-desk-white-30213076/',
@@ -243,7 +264,16 @@ const SHOP = [
     {id: 'i3', name: 'Preset 3: vanity on TONSTAD 75 × 60 (off-white, soft-close drawer) under the window, PC on LINNMON', store: IK, price: 294, url: IKP + 'tonstad-desk-off-white-30538202/',
       size: 'TONSTAD $199 + LINNMON $35 + 4 OLOV legs $60', note: 'Nicest looking. 60 deep, so the LINNMON reaches 160 from the north wall. Listing card showed $249: check the price.'},
     {id: 'i4', name: 'Preset 4: vanity on RELATERA 91 × 60 under the window, PC on LINNMON', store: IK, price: 254, url: IKP + 'relatera-desk-white-s69552857/',
-      size: 'RELATERA $159 + LINNMON $35 + 4 OLOV legs $60', note: 'Uses 91 of the 94 under the window: the most vanity counter there. From IKEA’s kids range. LINNMON reaches 160.'}]},
+      size: 'RELATERA $159 + LINNMON $35 + 4 OLOV legs $60', note: 'Uses 91 of the 94 under the window: the most vanity counter there. From IKEA’s kids range. LINNMON reaches 160.'},
+    /* drafts: vanity desk against the bed end of the north wall, TORALD on the west wall for the PC. Prices are the cheapest picks; used ones have no tax */
+    {id: 'd1', draft: true, name: 'Draft 1: RELATERA 90 × 60 (white) under the window, TORALD 65 × 40 on the west wall', store: 'IKEA + Marketplace', price: 179, taxed: 159, url: IKP + 'relatera-desk-white-s69552857/',
+      size: 'RELATERA $159 new + TORALD $20 used', note: `The closest to her design: her mirror and a ${'35'} cm shelf fit. Ends 125 from the north wall. Tower under the RELATERA’s west end. TORALD: ${fb('1146655221430408', '$20 White Rock')}, ${fb('2259233415017793', '$25 Vancouver')}, ${fb('1703991721329297', '$40 Surrey')}, or <a href="${IKP}torald-desk-white-90493955/" target="_blank" rel="noopener">$34.99 new</a>.`},
+    {id: 'd2', draft: true, name: 'Draft 2: MICKE 73 × 50 (white) against the bed, TORALD 65 × 40 on the west wall', store: 'Marketplace or IKEA', price: 50, taxed: 0, url: FB + '1989302019147534/',
+      size: 'MICKE $30 used + TORALD $20 used', note: `Cheapest, and ends 115 from the north wall, the same as her design. The tower stands in the 21 cm corner. Only about 18 cm of shelf beside the mirror. MICKE: ${fb('1989302019147534', '$30 Langley')}, ${fb('1699394938356487', '$40 Pitt Meadows')}, ${fb('2225427404708793', '$80 Surrey, like new')}, or <a href="${IKP}micke-desk-white-30213076/" target="_blank" rel="noopener">$99 new</a>. TORALD as in draft 1.`},
+    {id: 'd3', draft: true, name: 'Draft 3: BRIMNES dressing table 70 × 42 (white) against the bed, TORALD 65 × 40 on the west wall', store: 'Marketplace or IKEA', price: 80, taxed: 0, url: FB + '2390492771701461/',
+      size: 'BRIMNES $60 used + TORALD $20 used', note: `A real vanity: flip-up mirror and storage under the lid (with her lit mirror on top, the lid stays shut). 77 tall, 2 above the TORALD. Only about 15 cm of shelf beside the mirror. Ends 107. Tower under its west end. BRIMNES: ${fb('2390492771701461', '$60 Richmond')}, ${fb('4067149563592703', '$70 Maple Ridge, can deliver')}, ${fb('1000755442812386', '$45 Vancouver, with stool')}, or <a href="${IKP}brimnes-dressing-table-white-70290459/" target="_blank" rel="noopener">$129 new</a>.`},
+    {id: 'd4', draft: true, name: 'Draft 4: TONSTAD 75 × 60 (oak veneer) against the bed, TORALD 65 × 40 on the west wall', store: 'Marketplace', price: 70, taxed: 0, url: FB + '1483751159942818/',
+      size: 'TONSTAD $50 new in box + TORALD $20 used', note: `The warmest look: oak next to white. Soft-close drawer. Ends 125. Tower under its west end. About 20 cm of shelf beside the mirror. TONSTAD: ${fb('1483751159942818', '$50 Burnaby, new in a slightly damaged box')} (<a href="${IKP}tonstad-desk-oak-veneer-40538206/" target="_blank" rel="noopener">$249 at IKEA</a>). TORALD as in draft 1.`}]},
   {key: 'buyTop', name: 'Desk tops and bed-side panel', need: h => `north top ${f1(vRun())} × ${FIX.D}, west arm ${f1(FIX.L0)} × ${h.A}, bed-side panel ${FIX.D} × ${f1(FIX.H + h.panelUp)}, in ${(SWATCH.find(s => s[0] === h.deskCol) || [0, h.deskCol])[1].toLowerCase()}`, opts: [
     {id: 'mel', name: 'Uniboard white melamine 3/4″, 4×8 sheet', store: HD, price: 68.98, url: 'https://www.homedepot.ca/product/uniboard-3-4-inch-4x8-melamine-white/1000117180', size: '124.5 × 246.4 × 1.9',
       set: {topT: 1.9, deskCol: '#f6f3ee', finish: 'matte'}, hw: true,
@@ -316,6 +346,7 @@ const vRun = () => P.vanAt === 'ahead' ? FIX.NW - (P.panel && P.panelUp > 0 ? 1.
 const vDep = () => P.vanAt === 'ahead' ? FIX.D : P.A;
 const pRun = () => P.vanAt === 'ahead' ? Lnow() : FIX.NW;
 const pDep = () => P.vanAt === 'ahead' ? P.A : FIX.D;
+const pZ0 = () => P.vanAt === 'ahead' && MKT[P.buyDesk] && MKT[P.buyDesk].pcs.some(p => p.wall === 'w') ? FIX.D : 0;   /* a ready-made PC desk on the west wall starts past the north desk */
 const kwid = () => P.setup === 'laptop' ? LAP.W : P.setup === 'study' ? BOOK.W : KB.W;
 const endL = () => P.vanAt === 'ahead' ? 'west end' : 'south end';
 const pcFrom = () => P.vanAt === 'ahead' ? 'from the north wall' : 'from the east end';
@@ -326,8 +357,11 @@ const CTL = [
   ['h', 'Setup'],
   ['g', 'vanAt', 'Vanity', [['ahead', 'Ahead'], ['left', 'On the left']]],
   ['g', 'setup', 'On the desk', [['pc', 'PC'], ['laptop', 'Laptop'], ['study', 'Studying']]],
+  ['h', 'Drafts: two desks that fit'],
+  ['dr', 'buyDesk', 'Draft', [['d1', '1: RELATERA + TORALD', 'vanity 90 × 60, PC 65 × 40 · ends 125 · about $179'], ['d2', '2: MICKE + TORALD', 'vanity 73 × 50, PC 65 × 40 · ends 115 · about $50 used'],
+    ['d3', '3: BRIMNES + TORALD', 'dressing table 70 × 42, PC 65 × 40 · ends 107 · about $80 used'], ['d4', '4: TONSTAD oak + TORALD', 'vanity 75 × 60, PC 65 × 40 · ends 125 · about $70 used']]],
   ['h', 'Desk'],
-  ['s', 'buyDesk', 'IKEA preset', [['own', 'none: build Jireh’s L'], ['i1', '1: vanity LINNMON + PC MICKE ($194)'], ['i2', '2: vanity MICKE + PC LINNMON ($194)'], ['i3', '3: TONSTAD + LINNMON ($294)'], ['i4', '4: RELATERA + LINNMON ($254)']]],
+  ['s', 'buyDesk', 'IKEA preset', [['own', 'none: build Jireh’s L'], ['i1', '1: vanity LINNMON + PC MICKE ($194)'], ['i2', '2: vanity MICKE + PC LINNMON ($194)'], ['i3', '3: TONSTAD + LINNMON ($294)'], ['i4', '4: RELATERA + LINNMON ($254)'], ['d', 'a draft (see Drafts)']]],
   ['k', 'deskCol', 'Colour', SWATCH],
   ['g', 'finish', 'Finish', [['matte', 'Matte'], ['gloss', 'Glossy']]],
   ['c', 'panel', 'Wood panel on the bed side'],
@@ -398,7 +432,7 @@ const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
 function fit(k) {
   P.sLOn = P.shelfN >= 1; P.sROn = P.shelfN === 2;
   const mk = mkt();
-  Object.assign(FIX, mk ? {NW: mk.NW, D: mk.D, H: mk.H, L0: mk.L, T: mk.T} : {NW: FIX.N, D: 49, H: 79, L0: 90, T: P.topT});
+  Object.assign(FIX, mk ? {NW: mk.NW, D: mk.D, H: mk.H, L0: mk.L, T: mk.T, X0: mk.X0 || 0} : {NW: FIX.N, D: 49, H: 79, L0: 90, T: P.topT, X0: 0});
   if (mk) { P.vanAt = mk.vanAt; P.A = mk.A; P.L = mk.L; P.panel = false; } else P.L = cl(P.L, 90, 140);
   const N = vRun(), ns = P.shelfN;
   P.shelfW = cl(P.shelfW, 10, ns === 1 ? 45 : 25);
@@ -427,13 +461,13 @@ function fit(k) {
   P.bTop = cl(P.bTop, 0, Math.floor((P.mirW - 10) / 4.4) + 1);
   P.bSide = cl(P.bSide, 0, Math.floor((P.mirH - 14) / 4.4) + 1);
   /* screen stays behind the keyboard; keyboard, laptop or book and the mouse stay on the desk */
-  const PD = pDep(), PL = pRun(), kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
+  const PD = pDep(), PL = pRun(), kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2, z0 = pZ0();   /* z0: where the PC desk starts along its wall */
   if (k === 'monX') { P.monX = cl(P.monX, 8, PD - 13); P.kbX = Math.max(P.kbX, P.monX + 8); }
   P.kbX = cl(P.kbX, P.setup === 'laptop' ? 21 : 16, PD - KB.D / 2);
   if (P.setup === 'pc') P.monX = cl(P.monX, 8, P.kbX - 8);
-  P.kbZ = cl(P.kbZ, kw / 2 + 8, PL - kw / 2 - 1);
-  P.msGap = cl(P.msGap, 2, P.kbZ - kw / 2 - 2 * half);
-  P.monZ = cl(P.monZ, 20, PL - 20);
+  P.kbZ = cl(P.kbZ, z0 + kw / 2 + 8, PL - kw / 2 - 1);
+  P.msGap = cl(P.msGap, 2, P.kbZ - kw / 2 - 2 * half - z0);
+  P.monZ = cl(P.monZ, z0 + 20, PL - 20);
   /* window stays inside the north wall and under the ceiling */
   const EW = FIX.EW;
   if (k === 'winW') P.winW = Math.min(P.winW, EW - P.winX); else P.winX = Math.min(P.winX, EW - P.winW);
@@ -448,6 +482,7 @@ function legRects(L) { const mk = mkt(); if (mk) return mk.pcs.flatMap(pcFeet); 
 /* PC tower footprint (20 wide, 45 deep, 45 high), its front facing south into the room */
 function towerBox(L) {
   if (P.towerAt === 'none') return null;
+  { const mk = mkt(); if (mk && mk.tw) return {...mk.tw}; }
   return P.towerAt === 'corner' ? {x: FIX.N - FIX.NW >= 21 ? FIX.NW + 1 : FIX.N - 26, z: 2, w: 20, d: 45} : {x: 2, z: L - 47, w: 20, d: 45};
 }
 
@@ -456,7 +491,7 @@ function derive() {
   const VL = vRun(), VD = vDep(), PL = pRun(), PD = pDep();
   /* each setup is drawn in its own frame: the vanity's u runs from its left end along the wall, v out from the wall;
      the desk setup keeps the frame it always had on the west arm (x out from the wall, z along it) */
-  const TV = vA ? (u, v) => [u, v] : (u, v) => [v, L - u];
+  const TV = vA ? (u, v) => [FIX.X0 + u, v] : (u, v) => [v, L - u];
   const TP = vA ? (a, b) => [a, b] : (a, b) => [FIX.NW - b, a];
   const mon = MON[P.mon], monW = mon[0], monH = mon[1];
   const rz = P.mirOn && P.riser ? P.riserH : 0;
@@ -464,8 +499,8 @@ function derive() {
   const dc = (u, w) => vA ? u : VL - u - w, near = (u, w) => dc(u, w) < P.monX + 2;
   const deep = Math.max(P.sLOn && near(P.sLX, P.shelfW) ? P.shelfD + 1 : 0, P.sROn && near(P.sRX, P.shelfW) ? P.shelfD + 1 : 0,
     P.mirOn && near(P.mirX, P.mirW) ? (P.riser ? P.riserD : 10) : 0);
-  let lo = monW / 2 + 1, hi = PL - monW / 2 - 1;
-  if (deep) { if (vA) lo += deep + g; else hi -= deep + g; }
+  let lo = pZ0() + monW / 2 + 1, hi = PL - monW / 2 - 1;
+  if (deep && !pZ0()) { if (vA) lo += deep + g; else hi -= deep + g; }
   const zc = cl(P.monZ, lo, hi);
   const bx = N + FIX.bedGap;
   /* shelves: an end of the vanity with no wall beside it is "exposed" */
@@ -480,7 +515,7 @@ function derive() {
   });
   /* drawers: only under the stretch of the vanity whose front edge is open (never buried in the corner of the L),
      with their fronts flush with that edge. A stack goes at the open end, a slim drawer under the mirror */
-  const drs = [], oLo = vA ? P.A : 0, oHi = vA ? VL : L - D;
+  const drs = [], oLo = vA ? Math.max(0, P.A - FIX.X0) : 0, oHi = vA ? VL : L - D;
   const eLo = vA ? .5 : 5.5, eHi = vA ? (P.panel ? 2.5 : 5.5) : .5;   /* clear of the legs */
   let stack = null, stackW = null, noStack = '', slimRoom = 0;
   if (P.drawers === 'stack' || P.drawers === 'both') {
@@ -488,7 +523,7 @@ function derive() {
     let lo = oLo + eLo, hi = oHi - eHi, blocked = false;
     const tw = towerBox(L);
     if (tw) {
-      const [a, b] = vA ? [tw.x, tw.x + tw.w] : [L - tw.z - tw.d, L - tw.z], [va, vb] = vA ? [tw.z, tw.z + tw.d] : [tw.x, tw.x + tw.w];
+      const [a, b] = vA ? [tw.x - FIX.X0, tw.x + tw.w - FIX.X0] : [L - tw.z - tw.d, L - tw.z], [va, vb] = vA ? [tw.z, tw.z + tw.d] : [tw.x, tw.x + tw.w];
       if (va < VD && vb > v0 && a < hi && b > lo) { blocked = true; if (a - lo >= hi - b) hi = a - 1; else lo = b + 1; }
     }
     const w = Math.min(40, hi - lo);
@@ -514,7 +549,7 @@ function derive() {
   const kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
   const msX = P.kbX + P.msDX, msZ = P.kbZ - kw / 2 - P.msGap - half;
   /* desk mat under the keyboard and mouse */
-  const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(PD, P.kbX + 10), z0: Math.max(0, msZ - 7), z1: Math.min(PL, P.kbZ + kw / 2 + 4)};
+  const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(PD, P.kbX + 10), z0: Math.max(pZ0(), msZ - 7), z1: Math.min(PL, P.kbZ + kw / 2 + 4)};
   const ctx = {L, TV, TP, VL, VD, nV: vA ? [0, 1] : [1, 0], nP: vA ? [1, 0] : [0, 1], stackW};
   const {chX, chZ, chYaw, fits, far} = placeChair(ctx);
   const sit = P.chair && P.jPose === 'sit';
@@ -557,7 +592,7 @@ function placeChair(c) {
   /* the base rolls under the bed rails, but not through a post */
   const base = [...walls, ...legs, [bx, bx + 6, 0, 6], [bx, bx + 6, BL - 6, BL], [bx - 4.5, bx - 1, BL - 60, BL - 56.5], [bx - 4.5, bx - 1, BL - 24, BL - 20.5]];
   const low = [...walls, bed, ladder, ...legs];                       /* seat, her legs: may tuck under the desk top */
-  const high = [...walls, bed, ladder, [0, FIX.NW, 0, D], [0, P.A, D, L]]; /* backrest and her body: may not */
+  const high = [...walls, bed, ladder, [FIX.X0, FIX.X0 + FIX.NW, 0, D], [0, P.A, D, L]]; /* backrest and her body: may not */
   const polyHit = (p, r) => {
     const q = [[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]];
     for (const [ax, az] of [[1, 0], [0, 1], [p[1][0] - p[0][0], p[1][1] - p[0][1]], [p[3][0] - p[0][0], p[3][1] - p[0][1]]]) {
@@ -620,6 +655,7 @@ const lbl = v => typeof v === 'function' ? v() : v;
     if (c[0] === 'c') { chk.push(`<label class="chk" data-hl="${c[1]}"><input type="checkbox" id="c_${c[1]}"> <span id="t_${c[1]}">${t}</span></label>`); return; }
     flush();
     if (c[0] === 'h') h += `<div class="sec" id="h_${i}">${lbl(c[1])}</div>`;
+    else if (c[0] === 'dr') h += `<div class="drafts" data-hl="${c[1]}">${c[3].map(([v, tt, sub]) => `<button class="btn" type="button" data-draft="${v}" aria-pressed="false">${tt}<small>${sub}</small></button>`).join('')}</div>`;
     else if (c[0] === 'b') h += `<div class="inline" data-hl="arr">${c[1].map(([v, tt]) => `<button class="btn" type="button" data-arr="${v}">${tt}</button>`).join('')}</div>`;
     else if (c[0] === 's') h += `<div class="inline" data-hl="${c[1]}"><label class="chk" for="c_${c[1]}"><span id="t_${c[1]}">${t}</span> <select id="c_${c[1]}">${c[3].map(([v, tt]) => `<option value="${v}">${tt}</option>`).join('')}</select></label></div>`;
     else if (c[0] === 'g') h += `<div class="seg" id="w_${c[1]}" data-hl="${c[1]}"><span class="lab" id="t_${c[1]}">${t}</span><div class="segb">${c[3].map(([v, tt]) => `<button class="btn" type="button" data-g="${c[1]}" data-v="${v}">${tt}</button>`).join('')}</div></div>`;
@@ -627,6 +663,7 @@ const lbl = v => typeof v === 'function' ? v() : v;
     else h += `<div class="row" id="w_${c[1]}" data-hl="${c[1]}"><label for="c_${c[1]}"><span id="t_${c[1]}">${t}</span><output id="o_${c[1]}"></output></label><input type="range" id="c_${c[1]}" min="${c[3]}" max="${c[4]}" step="${c[5]}"></div>`;
   });
   flush(); ctl.innerHTML = h;
+  const o = ctl.querySelector('#c_buyDesk option[value="d"]'); o.disabled = o.hidden = true;
 }
 const ftin = cm => { const i = Math.round(cm / 2.54); return `${Math.floor(i / 12)}′${i % 12}″`; };
 function syncInputs() {
@@ -634,7 +671,7 @@ function syncInputs() {
   const mx = {mirX: VL - P.mirW, sLX: VL - P.shelfW, sRX: VL - P.shelfW, monX: pDep() - 13, kbX: pDep() - KB.D / 2, kbZ: pRun() - kw / 2 - 1, monZ: pRun() - 20,
     shelfW: P.shelfN === 1 ? 45 : 25, bTop: Math.floor((P.mirW - 10) / 4.4) + 1, bSide: Math.floor((P.mirH - 14) / 4.4) + 1,
     winX: FIX.EW - 40, winSill: P.ceil - 45, winH: P.ceil - P.winSill - 5, winW: FIX.EW};
-  const mn = {kbZ: kw / 2 + 8};
+  const mn = {kbZ: pZ0() + kw / 2 + 8, monZ: pZ0() + 20};
   const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, bTop: !P.mirOn || P.mirLight === 'glow', bSide: !P.mirOn || P.mirLight === 'glow', riser: !P.mirOn, mirLight: !P.mirOn, bulbsOn: !P.mirOn, curve: noSh || P.shelfStyle !== 'curved',
     sLX: !P.sLOn, sRX: !P.sROn, shelfW: noSh, shelfD: noSh, shelfH: noSh, tiers: noSh, shelfStyle: noSh, led: noSh, ledCol: noSh || !P.led,
     seatH: !P.chair, chairAt: !P.chair, jPose: !P.chair || !P.jireh, L: P.vanAt !== 'left', panelUp: !P.panel,
@@ -642,6 +679,7 @@ function syncInputs() {
   CTL.forEach((c, i) => {
     if (c[0] === 'h') { if (typeof c[1] === 'function') document.getElementById('h_' + i).textContent = c[1](); return; }
     if (c[0] === 'b') return;
+    if (c[0] === 'dr') { document.querySelectorAll('[data-draft]').forEach(b => b.setAttribute('aria-pressed', b.dataset.draft === P.buyDesk)); return; }
     const k = c[1];
     if (typeof c[2] === 'function') document.getElementById('t_' + k).textContent = c[2]();
     if (c[0] === 'g') {
@@ -652,7 +690,7 @@ function syncInputs() {
     if (c[0] === 'k') { document.querySelectorAll('[data-col]').forEach(b => b.setAttribute('aria-pressed', b.dataset.col === P[k])); document.getElementById('c_' + k).value = P[k]; return; }
     const el = document.getElementById('c_' + k);
     if (c[0] === 'c') { el.checked = P[k]; el.disabled = !!off[k]; el.closest('label').classList.toggle('off', !!off[k]); }
-    else if (c[0] === 's') { el.value = P[k]; el.disabled = !!off[k]; }
+    else if (c[0] === 's') { el.value = k === 'buyDesk' && MKT[P.buyDesk] && MKT[P.buyDesk].draft ? 'd' : P[k]; el.disabled = !!off[k]; }
     else {
       if (mx[k] != null) el.max = mx[k];
       if (mn[k] != null) el.min = mn[k];
@@ -684,6 +722,7 @@ ctl.addEventListener('click', e => {
     }
     P[k] = v; fit(k); update(); after(); return;
   }
+  const dr = e.target.closest('[data-draft]'); if (dr) { shopPick('buyDesk', P.buyDesk === dr.dataset.draft ? 'own' : dr.dataset.draft); return; }   /* tap again: back to her L */
   const sw = e.target.closest('[data-col]'); if (sw) { P.deskCol = sw.dataset.col; update(); }
 });
 /* one-tap arrangements of the mirror and shelves along the vanity */
@@ -794,7 +833,7 @@ function curvePts(sh, z0, sd) {
 /* ---------- plan, looking down ---------- */
 function drawPlan() {
   const box = document.getElementById('plan'), d = derive(), {N, D} = FIX, L = d.L;
-  const f = frame(box, -34, d.bx + 48, -26, L + 22, false), {X, Y, s} = f;
+  const x0 = FIX.X0, f = frame(box, -34, d.bx + 48, x0 ? -38 : -26, L + 22, false), {X, Y, s} = f;
   const scr = (M, a, b) => { const [x, z] = M(a, b); return [X(x), Y(z)]; };
   /* draw in a setup's own frame, in cm */
   const gM = M => { const p0 = scr(M, 0, 0), pu = scr(M, 1, 0), pv = scr(M, 0, 1); return `<g transform="matrix(${pu[0] - p0[0]} ${pu[1] - p0[1]} ${pv[0] - p0[0]} ${pv[1] - p0[1]} ${p0[0]} ${p0[1]})">`; };
@@ -895,6 +934,7 @@ function drawPlan() {
   o += lab(d.TV, d.VL / 2 + (d.vA ? 6 : 0), d.VD - 4.5, 'vanity counter', {fill: 'var(--soft)'});
   /* dimensions */
   o += dim(X(0), Y(-16), X(N), Y(-16), f1(N), {ext: [[X(0), Y(-6), X(0), Y(-19)], [X(N), Y(-6), X(N), Y(-19)]]});
+  if (x0) o += dim(X(0), Y(-28), X(x0), Y(-28), f1(x0), {ext: [[X(x0), Y(-6), X(x0), Y(-31)]]}) + dim(X(x0), Y(-28), X(x0 + FIX.NW), Y(-28), f1(FIX.NW), {ext: [[X(x0 + FIX.NW), Y(-6), X(x0 + FIX.NW), Y(-31)]]});   /* a draft's desk, pushed against the bed */
   o += dim(X(-26), Y(0), X(-26), Y(L), f1(L), {ext: [[X(-6), Y(L), X(-29), Y(L)]]});
   o += dim(X(-16), Y(0), X(-16), Y(D), f1(D));
   o += dim(X(0), Y(L + 12), X(P.A), Y(L + 12), f1(P.A), {ext: [[X(P.A), Y(L), X(P.A), Y(L + 15)], [X(0), Y(L), X(0), Y(L + 15)]]});
@@ -906,8 +946,9 @@ const sideBulbs = (d, base) => d.sideN === 1 ? [base + P.mirH / 2] : Array.from(
 
 /* ---------- elevations: the north wall (x across) and the west wall (facing west, north on the right) ---------- */
 function drawElev(id) {
-  const box = document.getElementById(id), d = derive(), {N, H, T} = FIX, L = d.L, isN = id === 'north';
-  const len = isN ? FIX.NW : L, vHere = isN === d.vA, rz = d.rz, Hm = H + rz;
+  const box = document.getElementById(id), d = derive(), {N, T} = FIX, L = d.L, isN = id === 'north';
+  const vHere = isN === d.vA, H = !vHere && mkt() && mkt().HP ? mkt().HP : FIX.H;   /* the desk setup stands on its own desk's height */
+  const len = isN ? FIX.NW : L, rz = d.rz, Hm = H + rz;
   const vTop = Math.max(P.mirOn ? rz + P.mirH : 0, P.shelfN ? P.shelfH : 0, isN && P.panel ? P.panelUp : 0);
   const pTop = Math.max(P.setup === 'pc' ? P.monY + d.monH : P.setup === 'laptop' ? 24 : 40, isN && P.panel ? P.panelUp : 0);
   const wb = isN ? null : westBoard(d);
@@ -939,7 +980,7 @@ function drawElev(id) {
   if (mk) {   /* ready-made pieces: the top's edge, the body under it, and the legs or side panels that reach the floor */
     const span = r => isN ? [r[0], r[1]] : [r[2], r[3]];
     for (const p of mk.pcs) {
-      const pt = p.k === 'linnmon' ? 3.4 : 2.5, body = {micke: 12.5, tonstad: 12.5, relatera: 7}[p.k] || pt;
+      const pt = p.k === 'linnmon' ? 3.4 : 2.5, body = {micke: 12.5, tonstad: 12.5, relatera: 7, torald: 10, brimnes: 17}[p.k] || pt;
       const tops = [span(pcRect(p))];
       o += `<g data-p="${p.wall === 'n' ? 'top' : 'arm'}">`;
       for (const [a, b] of tops) o += wr(a, b, p.h - body, p.h - pt, {sw: 1.2}) + wr(a, b, p.h - pt, p.h, {fill: 'rgba(255,255,255,.18)', sw: 2});
@@ -955,7 +996,7 @@ function drawElev(id) {
   }
   if (d.tower) { const t = d.tower; o += `<g data-p="tower">` + (isN ? wr(t.x, t.x + t.w, 0, 45, {dash: '5 4', sw: 1.2}) : wr(t.z, t.z + t.d, 0, 45, {dash: '5 4', sw: 1.2})) + '</g>';
     o += txt(isN ? W(t.x + t.w / 2) : W(t.z + t.d / 2), Y(22), !isN && P.towerAt === 'corner' ? 'tower (far end)' : 'tower'); }
-  if (vHere) {
+  if (vHere) { const X = isN ? u => f.X(u + FIX.X0) : f.X;   /* the vanity's own run: a draft's desk starts X0 from the west wall */
     /* drawers, face on */
     if (d.drs.length) {
       o += `<g data-p="drawers">`;
@@ -1036,7 +1077,7 @@ function drawElev(id) {
     else o += `<g data-p="mouse">` + el('ellipse', {cx: Xp(d.msZ), cy: Y(H + 1.8), rx: 3.1 * s, ry: 1.8 * s, fill: 'var(--deep)', stroke: S.line, 'stroke-width': 1.2}) + '</g>';
     o += dim(X(-14), Y(0), X(-14), Y(H), f1(H), {ext: [[X(0), Y(H), X(-17), Y(H)]]});
   }
-  o += dim(X(0), Y(-1) + 22, X(len), Y(-1) + 22, f1(len));
+  { const a = isN ? FIX.X0 : 0; o += dim(X(a), Y(-1) + 22, X(a + len), Y(-1) + 22, f1(len)); }
   if (isN) {
     /* bunk bed seen end-on, cut off with a break line */
     o += `<g data-p="bed">` + rect(X(bx), Y(d.post), 6 * s, d.post * s, {fill: 'rgba(220,235,255,.1)'});
@@ -1054,7 +1095,7 @@ function drawParts() {
   const rows = [
     ['Room', `ceiling ${f1(P.ceil)} (${ftin(P.ceil)})`, `west wall to east wall ${f1(FIX.EW)}; the bunk bed stands against the east wall, ${FIX.bedGap} from the desk`],
     ['Window, north wall', `${f1(P.winW)} × ${f1(P.winH)}`, `sill ${f1(P.winSill)} from the floor, left edge ${f1(P.winX)} from the west wall; roller shade ${P.shade ? 'down' : 'up'}`],
-    ...(mkt() ? mkt().pcs.map(p => [p.wall === 'n' ? 'Under the window' : 'West wall', p.n + ` × ${p.h} tall`, 'IKEA, no cutting']) : [
+    ...(mkt() ? mkt().pcs.map(p => [p.wall === 'n' ? 'Under the window' : 'West wall', p.n + ` × ${p.h} tall`, p.wall === 'n' && mkt().X0 ? `IKEA, no cutting; ${f1(mkt().X0)} from the west wall, 2 from the bed` : 'IKEA, no cutting']) : [
     ['Desktop, north run', `${f1(N)} × ${D}`, `top at ${H} from the floor; ${vA ? 'the vanity, under the window' : 'the desk setup'}`],
     ['Desktop, west arm', `${f1(L)} × ${P.A}`, `${f1(L - D)} sticks out past the north run; ${vA ? 'the desk setup' : 'the vanity'}` + (L > FIX.L0 ? `, lengthened ${f1(L - FIX.L0)} to fit it` : '')]]),
     ['Finish', `${col}, ${P.finish === 'gloss' ? 'glossy' : 'matte'}`, P.finish === 'gloss' ? 'high-gloss lacquer or gloss laminate on the tops, panel and drawer fronts' : 'matte laminate or satin paint on the tops, panel and drawer fronts']
@@ -1114,8 +1155,8 @@ const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0x
   handle: 0xd6bd88, inner: 0xf3eee6, laptop: 0xd8d5dd, lapKey: 0x45434b, paper: 0xfbf8f1, cover: 0x8fb3d9, notebook: 0xf2b8c8, pen: 0x2b2c31, lampC: 0xf4f1ec, cup: 0xc5b4ef,
   olov: 0xf3f2ef, woodW: 0xf4f1ea, foot: 0xdedbd5, steelW: 0xf4f4f2, chrome: 0xd9dde2, bamboo: 0xd8b98a, cushionG: 0xbcb7ad, leatherW: 0xf6f1e8, flintan: 0xd9cfc4, flintanBase: 0x8d8a86, mesh: 0xcfc4b8, ledBar: 0xeceef0, mirFrame: 0xf7f7f5,
   brush: 0x2b2c31, brushTip: 0xe79aa8, compact: 0xe8c8d4, phone: 0x2b2c31, corkFrame: 0xf4f1ec, peg: 0xe3d8f5, pegItem: 0xf2b8c8,
-  mWhite: 0xf3f2ee, mOff: 0xece5d6};
-const SPEC = {mWhite: {roughness: .5}, mOff: {roughness: .6}, olov: {roughness: .4}, steelW: {roughness: .45}, woodW: {roughness: .6}, chrome: {roughness: .12, metalness: .9}, leatherW: {roughness: .45}, mirFrame: {roughness: .35}, mesh: {transparent: true, opacity: .55}, ledBar: {roughness: .35},
+  mWhite: 0xf3f2ee, mOff: 0xece5d6, mOak: 0xd9be95};
+const SPEC = {mWhite: {roughness: .5}, mOff: {roughness: .6}, mOak: {roughness: .7}, olov: {roughness: .4}, steelW: {roughness: .45}, woodW: {roughness: .6}, chrome: {roughness: .12, metalness: .9}, leatherW: {roughness: .45}, mirFrame: {roughness: .35}, mesh: {transparent: true, opacity: .55}, ledBar: {roughness: .35},
   glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
   hair: {roughness: .5}, dark: {roughness: .4}, handle: {roughness: .3, metalness: .7}, compact: {roughness: .3, metalness: .6}, laptop: {roughness: .35, metalness: .5}};
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
@@ -1413,8 +1454,19 @@ function build3D() {
       for (const [a, b, c, e] of pcFeet({...p, wall: 'n', u0: 0})) { const cx = (a + b) / 2, cz = (c + e) / 2;
         cyl(5.6, 5.6, .35, cx, lh - .35, cz, 'olov', 28); cyl(2.4, 2.4, lh - 30.35, cx, 30, cz, 'olov', 22); cyl(2.6, 2.6, 1.4, cx, 28.6, cz, 'olov', 22);
         cyl(2.05, 2.05, 27.4, cx, 1.2, cz, 'olov', 20); cyl(2.2, 2.2, 1.2, cx, 0, cz, 'foot', 20); }
-    } else {   /* TONSTAD (off-white, drawer) or RELATERA (white): top, apron, four legs */
-      const k = p.k === 'tonstad' ? 'mOff' : 'mWhite', ap = p.k === 'tonstad' ? 10 : 4.5;
+    } else if (p.k === 'torald') {   /* TORALD: top, an open shelf under it, two side panels */
+      box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(1.8, h - 2.5, dep, 0, 0, 0, 'mWhite'); box(1.8, h - 2.5, dep, len - 1.8, 0, 0, 'mWhite');
+      box(len - 3.6, 1.6, dep - 2, 1.8, h - 10, 0, 'mWhite'); box(len - 3.6, 7.5, 1.6, 1.8, h - 10, 0, 'mWhite');   /* shelf and its back */
+    } else if (p.k === 'brimnes') {   /* BRIMNES dressing table: a box on two side panels, the flip-up mirror lid on the left, a drawer on the right, a back rail */
+      box(1.8, h, dep, 0, 0, 0, 'mWhite'); box(1.8, h, dep, len - 1.8, 0, 0, 'mWhite');
+      box(len - 3.6, 15, dep, 1.8, h - 15, 0, 'mWhite'); box(len - 3.6, 10, 1.6, 1.8, h - 25, 0, 'mWhite');
+      box(len * .5 - 2.8, 1.8, dep - 2, 1.8, h - .2, 1, 'mWhite');                    /* lid, shut */
+      box(len * .5 - 2.8, 12, .6, len * .5 + 1, h - 13.5, dep - .2, 'mWhite'); box(8, 1, .6, len * .75 - 4, h - 7.5, dep + .3, 'hole');
+    } else if (p.k === 'relatera') {   /* RELATERA: top on two T-legs, a post on a foot bar */
+      box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(len - 10, 4.5, 3, 5, h - 7, dep / 2 - 1.5, 'mWhite');
+      for (const [a, , c, e] of pcFeet({...p, wall: 'n', u0: 0})) { box(4, 3, e - c, a, 0, c, 'mWhite'); box(4, h - 5.5, 4, a, 3, dep / 2 - 2, 'mWhite'); box(4, 1, e - c - 2, a, h - 3.5, c + 1, 'mWhite'); }
+    } else {   /* TONSTAD (off-white or oak, drawer): top, apron, four legs */
+      const k = p.oak ? 'mOak' : p.k === 'tonstad' ? 'mOff' : 'mWhite', ap = p.k === 'tonstad' ? 10 : 4.5;
       box(len, 2.5, dep, 0, h - 2.5, 0, k); box(len - 8, ap, dep - 8, 4, h - 2.5 - ap, 4, k);
       for (const [a, , c] of pcFeet({...p, wall: 'n', u0: 0})) box(4, h - 2.5, 4, a, 0, c, k);
       if (p.k === 'tonstad') { box(len * .5, ap - 1.5, .8, len * .25, h - 2.5 - ap + .75, dep - 4, k); box(6, 1, 1, len / 2 - 3, h - 2.5 - ap / 2, dep - 3.2, 'handle'); }
@@ -1443,7 +1495,7 @@ function build3D() {
 
   /* ---------- vanity: built as if on the north run, then turned onto the west wall when it stands on the left ---------- */
   const vg = new THREE.Group(); grp.add(vg);
-  if (!d.vA) { vg.position.set(0, 0, L); vg.rotation.y = Math.PI / 2; }
+  if (!d.vA) { vg.position.set(0, 0, L); vg.rotation.y = Math.PI / 2; } else vg.position.set(FIX.X0, 0, 0);
   vg.updateMatrixWorld(true);
   const wv = (x, y, z) => vg.localToWorld(new THREE.Vector3(x, y, z));
   tgt = vg;
@@ -1658,6 +1710,7 @@ function build3D() {
   /* ---------- desk setup: built as if on the west arm, then turned onto the north run when the vanity is on the left ---------- */
   const pg = new THREE.Group(); grp.add(pg);
   if (!d.vA) { pg.position.set(FIX.NW, 0, 0); pg.rotation.y = -Math.PI / 2; }
+  { const mk = mkt(); if (mk && mk.HP) pg.position.y = mk.HP - H; }   /* a PC desk lower than the vanity desk */
   pg.updateMatrixWorld(true);
   const wp = (x, y, z) => pg.localToWorld(new THREE.Vector3(x, y, z));
   tgt = pg;
@@ -2183,7 +2236,10 @@ function shopPost() {
   { const mk = mkt(); if (mk && mk.vanLen) { P.sLX = 0; if (P.mirOn) P.mirX = Math.max(P.shelfN ? P.shelfW + 2 : 0, mk.vanLen - P.mirW - 2); } }
   fit(); update(); after();
 }
-function shopPick(key, id) { P[key] = id; if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}; Object.assign(P, MKT[id] ? {drawers: 'none', ...MKT[id].set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt}); } if (key === 'buyDesk') fit(); if (key === 'buyMirror' && id === 'own') P.glassW = 0; shopApply(shopOpt(key, id)); shopPost(); }
+function shopPick(key, id) { P[key] = id; if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
+  if (m && m.draft) { P.kbZ = m.D + 38; P.monZ = m.D + 32.5; P.msGap = 6; }   /* keyboard and screen centred on the TORALD */
+  if (m && m.draft && P.shelfN) { const w = m.NW - (P.mirOn ? P.mirW : 0) - 1; if (w >= 10) P.shelfW = Math.min(P.shelfW, w); else P.shelfN = 0; } }   /* a draft: the shelf takes what the mirror leaves */
+  if (key === 'buyDesk') fit(); if (key === 'buyMirror' && id === 'own') P.glassW = 0; shopApply(shopOpt(key, id)); shopPost(); }
 /* moving a slider that a bought part fixes means that part is no longer the one picked */
 function shopTouch(k) { for (const c of SHOP) if (c.keys && c.keys.includes(k) && P[c.key] !== 'own' && P[c.key] !== 'diy') { P[c.key] = 'own'; if (c.key === 'buyMirror') P.glassW = 0; } }
 
@@ -2212,6 +2268,7 @@ function shopCheck(c, d) {
   const room = spare >= -.05 ? `${f1(Math.max(0, spare))} cm spare` : `${f1(-spare)} cm too long with the shelf`;
   switch (c.key) {
     case 'buyDesk': { const mk = mkt(); if (!mk) return {ok: null, t: ''};
+      if (mk.draft) return {ok: d.fits && !d.far ? true : false, t: `Under the window ${f1(FIX.X0)} to ${f1(FIX.X0 + mk.pcs[0].len)} of 94, 2 from the bed. West wall: ${mk.L} from the corner. Chair room ${f1(FIX.N + FIX.bedGap - mk.A)}` + (d.fits && !d.far ? ', and the chair clears every leg.' : ', but the chair hits a leg.')};
       return {ok: mk.L > 140 ? 'tight' : true, t: `Under the window ${mk.NW} of 94${FIX.N - mk.NW > 1 ? `, ${f1(FIX.N - mk.NW)} spare by the bed` : ''}. West wall: ${mk.L} from the corner${mk.L > 140 ? ' (past the 140 in the plan)' : ''}.`}; }
     case 'buyTop': { if (!o) return {ok: null, t: ''}; const s = sheetCut();
       return s.ok ? {ok: true, t: `All ${s.n} pieces fit on one sheet.`} : {ok: false, t: `${s.out.map(p => p.n).join(', ')} won’t fit. Needs a second sheet.`}; }
@@ -2245,15 +2302,16 @@ const money = v => '$' + v.toFixed(2);
 function shopRender() {
   if (document.getElementById('p_shop').hidden) return;
   const d = derive(), her = {...DEF, ...(readCode(HER) || {})};
-  let total = 0, quote = [], miss = 0, h = '';
+  let total = 0, taxed = 0, quote = [], miss = 0, h = '';
   for (const c of SHOP) {
     if (mkt() && (c.key === 'buyTop' || c.key === 'buyLegs')) continue;
     const id = P[c.key], o = id === 'own' ? null : shopOpt(c.key, id);
-    if (!o) miss++; else if (o.price == null) quote.push(o.store.split(',')[0]); else total += o.price;
-    if (o && o.hw) total += HARDWARE.price;
+    if (!o) miss++; else if (o.price == null) quote.push(o.store.split(',')[0]); else { total += o.price; taxed += o.taxed != null ? o.taxed : o.price; }
+    if (o && o.hw) { total += HARDWARE.price; taxed += HARDWARE.price; }
     const chk = shopCheck(c, d);
     h += `<div class="sec">${c.name}</div><div class="need">Her design: ${c.need(her)}</div><div class="opts">`;
     for (const q of [{id: 'own', name: 'Not picked yet', price: null}, ...c.opts]) {
+      if (q.draft && !c.opts[c.opts.indexOf(q) - 1].draft) h += `</div><div class="sec">${c.drafts}</div><div class="need">Vanity desk under the window, pushed against the bed; TORALD on the west wall for the PC. Every one fits 94 under the window, 140 along the west wall, and leaves 56 for the chair.</div><div class="opts">`;
       const on = id === q.id, pr = q.id === 'own' ? '' : q.price == null ? 'price: ask' : q.price ? money(q.price) : '$0';
       h += `<label class="opt${on ? ' on' : ''}"><input type="radio" name="${c.key}" value="${q.id}"${on ? ' checked' : ''}><span><b>${q.name}</b>${pr ? ` <span class="pr">${pr}</span>` : ''}`
         + (q.store ? `<br><span class="m">${q.store}${q.size ? ' · ' + q.size : ''}${q.url ? ` · <a href="${q.url}" target="_blank" rel="noopener">open</a>` : ''}</span>` : '')
@@ -2267,7 +2325,7 @@ function shopRender() {
         + `<div class="need">Hardware: ${HARDWARE.text}</div>`;
     }
   }
-  const sum = `<div class="tot">${money(total)}<span> before tax · about ${money(total * (1 + TAX))} with GST and PST${quote.length ? ` · plus a quote from ${quote.join(' and ')}` : ''}${miss ? ` · ${miss} part${miss > 1 ? 's' : ''} not picked yet` : ''}</span></div>`;
+  const sum = `<div class="tot">${money(total)}<span> before tax · about ${money(total + taxed * TAX)} with GST and PST${taxed < total ? ' (none on used)' : ''}${quote.length ? ` · plus a quote from ${quote.join(' and ')}` : ''}${miss ? ` · ${miss} part${miss > 1 ? 's' : ''} not picked yet` : ''}</span></div>`;
   document.getElementById('shop').innerHTML = `
     <div class="inline"><button class="btn" type="button" data-shop="rec">Recommended set</button><button class="btn" type="button" data-shop="her">Back to Jireh’s design</button></div>` + sum + h + sum;
 }
