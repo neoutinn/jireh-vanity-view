@@ -272,18 +272,19 @@ const MKT = {};
 const TORALD = u0 => ({k: 'torald', wall: 'w', u0, len: 65, dep: 40, h: 75, n: 'TORALD desk 65 × 40'});
 MKT.d1 = {draft: true, vanAt: 'ahead', NW: 90, D: 60, A: 40, L: 125, H: 75, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 2, w: 20, d: 45},
   pcs: [{k: 'relatera', wall: 'n', u0: 0, len: 90, dep: 60, h: 75, n: 'RELATERA desk 90 × 60 (91 with its legs)'}, TORALD(60)]};
-/* KJELLARNE corner desk, 138 × 130 × 76, arms 40 and 60 deep (IKEA's drawing). It builds either way round; this is the mirrored build in the
-   manual (AA-2557234): the 138 × 40 arm under the window ends in the drawer-and-door cabinet, the 130 × 60 arm on the west wall in the open shelves.
+/* KJELLARNE corner desk, 138 × 130 × 76, arms 40 and 60 deep (IKEA's drawing), the way round the manual (AA-2557234) pictures it. Facing the corner:
+   on the left, the west wall, the 138 × 40 arm runs right into the corner and ends in the drawer-and-door cabinet, flush with its top; on the right,
+   under the window, the 60-deep arm makes up the 130 and ends in the open shelves, where the top overhangs.
    cw: cabinet width, sd: how deep the shelves are under the 60 top, leg: the flat panel leg in the corner (these three are scaled off IKEA's drawing). */
-const KJ = {n: 40, w: 60, cw: 34, sd: 50, leg: 24, t: 1.6};
-MKT.kj = {draft: true, vanAt: 'ahead', NW: 138, D: KJ.n, A: KJ.w, L: 130, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 4, w: 20, d: 45}, mid: (KJ.n + 130 - KJ.cw) / 2, open: 138 - KJ.cw,
-  note: `Knee space: ${138 - KJ.cw - KJ.w} at the window side, ${130 - KJ.cw - KJ.n} at the west wall, between its cabinets.`,
-  pcs: [{k: 'kjellarne', wall: 'n', u0: 0, len: 138, dep: KJ.n, h: 76, n: `KJELLARNE, long arm 138 × ${KJ.n}, drawer and door cabinet at the bed end`}, {k: 'kjellarne', wall: 'w', u0: KJ.n, len: 130 - KJ.n, dep: KJ.w, h: 76, n: `KJELLARNE, short arm ${130 - KJ.n} × ${KJ.w} past the long one, open shelves at its end`}]};
+const KJ = {n: 60, w: 40, NW: 130, L: 138, cw: 34, sd: 50, leg: 24, t: 1.6};
+MKT.kj = {draft: true, vanAt: 'ahead', NW: KJ.NW, D: KJ.n, A: KJ.w, L: KJ.L, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 4, w: 20, d: 45}, mid: (KJ.n + KJ.L - KJ.cw) / 2, open: KJ.NW - KJ.cw,
+  note: `Knee space: ${KJ.NW - KJ.cw - KJ.w} at the window side, ${KJ.L - KJ.cw - KJ.n} at the west wall, between its cabinets.`,
+  pcs: [{k: 'kjellarne', wall: 'n', u0: KJ.w, len: KJ.NW - KJ.w, dep: KJ.n, h: 76, n: `KJELLARNE, short arm ${KJ.NW - KJ.w} × ${KJ.n} past the long one, open shelves at the bed end`}, {k: 'kjellarne', wall: 'w', u0: 0, len: KJ.L, dep: KJ.w, h: 76, n: `KJELLARNE, long arm ${KJ.L} × ${KJ.w}, drawer and door cabinet at its end`}]};
 const mkt = () => MKT[P.buyDesk] || null;
 /* a piece's footprint in the room, and where it touches the floor (legs or side panels) */
 const pcRect = p => p.wall === 'n' ? [p.u0, p.u0 + p.len, 0, p.dep] : [0, p.dep, p.u0, p.u0 + p.len];
 function pcFeet(p) {
-  if (p.k === 'kjellarne') return p.wall === 'n' ? [[0, KJ.leg, 1, 1 + KJ.t], [p.len - KJ.cw, p.len, 0, p.dep]] : [[0, KJ.sd, p.u0 + p.len - KJ.cw, p.u0 + p.len]];   /* one L: the corner leg, and a cabinet at each end */
+  if (p.k === 'kjellarne') return p.wall === 'w' ? [[1, 1 + KJ.t, 0, KJ.leg], [0, p.dep, p.len - KJ.cw, p.len]] : [[p.u0 + p.len - KJ.cw, p.u0 + p.len, 0, KJ.sd]];   /* one L: the corner leg, and a cabinet at each end */
   const lg = p.k === 'linnmon' ? 4.8 : 4, i = p.k === 'linnmon' ? 3.6 : 1;
   const loc = ['micke', 'torald', 'brimnes'].includes(p.k) ? [[0, 1.8, 0, p.dep], [p.len - 1.8, p.len, 0, p.dep]]   /* side panels */
     : p.k === 'relatera' ? [[2.5, 6.5, 1, p.dep - 1], [p.len - 6.5, p.len - 2.5, 1, p.dep - 1]]                      /* T-legs: a post on a foot bar */
@@ -310,7 +311,7 @@ const HD = 'Home Depot', IK = 'IKEA', AZ = 'Amazon.ca';
 const SHOP = [
   {key: 'buyDesk', name: 'Drafts: desks that fit', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'vanity desk in the corner under the window, a PC desk on the west wall: 143 from the west wall to the bed, up to 140 along the west wall, at least 56 left for the chair', opts: [
     {id: 'kj', draft: true, name: 'KJELLARNE corner desk 138 × 130 (white)', store: 'IKEA', price: 199, url: IKP + 'kjellarne-corner-desk-white-40613677/',
-      size: '138 × 130 × 76, arms 40 and 60 deep, article 406.136.77', note: 'One solid L that builds either way round. Long arm under the window, ending in a cabinet with a drawer and a door (one shelf inside); the 60-deep arm on the west wall, ending in open shelves (two adjustable). Tap the drawer or door in 3D. Comes in two boxes, the longest 142.'},
+      size: '138 × 130 × 76, arms 40 and 60 deep, article 406.136.77', note: 'One solid L that builds either way round. Drawn the way the manual pictures it: the long 40-deep arm on the west wall, ending in a cabinet with a drawer and a door (one shelf inside); the 60-deep arm under the window, ending in open shelves (two adjustable) with the top overhanging them. Tap the drawer or door in 3D. Comes in two boxes, the longest 142.'},
     /* draft: vanity desk in the corner under the window, TORALD on the west wall for the PC. Prices are the cheapest picks; used ones have no tax */
     {id: 'd1', draft: true, name: 'RELATERA 90 × 60 (white) under the window, TORALD 65 × 40 on the west wall', store: 'IKEA + Marketplace', price: 179, taxed: 159, url: IKP + 'relatera-desk-white-s69552857/',
       size: 'RELATERA $159 new + TORALD $20 used', note: `The closest to her design: her mirror on its riser and the corner shelf fit side by side. Ends 125 from the north wall. Tower under the RELATERA’s west end. TORALD: ${fb('1146655221430408', '$20 White Rock')}, ${fb('2259233415017793', '$25 Vancouver')}, ${fb('1703991721329297', '$40 Surrey')}, or <a href="${IKP}torald-desk-white-90493955/" target="_blank" rel="noopener">$34.99 new</a>.`}]},
@@ -384,7 +385,7 @@ const CTL = [
   ['g', 'vanAt', 'Vanity', [['ahead', 'Ahead'], ['left', 'On the left']]],
   ['g', 'setup', 'On the desk', [['pc', 'PC'], ['laptop', 'Laptop'], ['study', 'Studying']]],
   ['h', 'Drafts: desks that fit'],
-  ['dr', 'buyDesk', 'Draft', [['d1', 'RELATERA + TORALD', 'vanity 90 × 60, PC 65 × 40 · ends 125 · about $179'], ['kj', 'KJELLARNE corner desk', '138 under the window, 130 on the west wall · $199']]],
+  ['dr', 'buyDesk', 'Draft', [['d1', 'RELATERA + TORALD', 'vanity 90 × 60, PC 65 × 40 · ends 125 · about $179'], ['kj', 'KJELLARNE corner desk', '130 under the window, 138 on the west wall · $199']]],
   ['h', 'Desk'],
   ['k', 'deskCol', 'Colour', SWATCH],
   ['g', 'finish', 'Finish', [['matte', 'Matte'], ['gloss', 'Glossy']]],
@@ -476,6 +477,8 @@ function pahlHits(d) {
   on(P.setup === 'study' ? 'the notebook' : 'the mouse', d.TP, d.msX - 5.8, d.msX + 5.8, d.msZ - 3.1, d.msZ + 3.1);
   return hit;
 }
+let tookShelf = null;   /* the small shelf the PÅHL took the place of */
+const giveShelf = () => { if (!P.pahl && tookShelf) { if (!P.shelfN) { Object.assign(P, tookShelf); fit(); } tookShelf = null; } };
 /* just added: the emptiest spot, back against a wall if there is one */
 function placePahl() {
   let best = null; const h = PAHL.d / 2;
@@ -483,9 +486,10 @@ function placePahl() {
   for (let x = 32; x <= 138; x += 3) at(x, h, 0, 0);
   for (let z = 32; z <= 140; z += 3) at(h, z, 90, 1);
   at(FIX.X0 + FIX.NW - h, 32, 270, 250); at(32, Lnow() - h, 180, 250);
-  if (P.buyDesk === 'kj' && P.setup === 'pc' && best && best[0] >= 100) {   /* room for everything: PÅHL at the open end of the west arm, the screen on its stand in front of it */
-    const was = {...P}; Object.assign(P, {monX: PAHL.d + STAND.back + .2, kbX: Math.max(P.kbX, PAHL.d + STAND.back + STAND.front + 6), pahlX: h, pahlZ: 98, pahlR: 90}); fit(); fit();
-    if (!pahlHits(derive()).length) return;
+  if (P.buyDesk === 'kj' && P.shelfN && best && best[0] >= 100) {   /* no free spot beside the small shelf: the PÅHL stands in for it, in the corner, until it is taken off again */
+    const was = {...P}; Object.assign(P, {shelfN: 0, pahlX: PAHL.w / 2, pahlZ: h, pahlR: 0}); if (P.buyShelf !== 'own') P.buyShelf = 'none'; fit('mirX');
+    if (P.mirOn) { P.mirX = vRun() - P.mirW - (P.riser ? Math.max(0, (riserBox().w - P.mirW) / 2) : 0); fit('mirX'); }
+    if (!pahlHits(derive()).length) { tookShelf = {shelfN: was.shelfN, buyShelf: was.buyShelf}; return; }
     P = was;
   }
   if (best) [, P.pahlX, P.pahlZ, P.pahlR] = best;
@@ -801,7 +805,7 @@ const after = () => { if (pov) aimPOV(); };
 for (const c of CTL) {
   const k = c[1];
   if (c[0] === 'r') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = +e.target.value; shopTouch(k); fit(k); update(); });
-  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; shopTouch(k); if (k === 'drOpen') flip.clear(); fit(k); if (k === 'pahl' && P.pahl) placePahl(); update(); after(); });
+  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; shopTouch(k); if (k === 'drOpen') flip.clear(); fit(k); if (k === 'pahl') P.pahl ? placePahl() : giveShelf(); update(); after(); });
   if (c[0] === 's') document.getElementById('c_' + k).addEventListener('change', e => { const v = e.target.value; if (k === 'buyDesk') { shopPick(k, v); return; } P[k] = isNaN(+v) ? v : +v; shopTouch(k); fit(k); update(); after(); });
   if (c[0] === 'k') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = e.target.value; update(); });
 }
@@ -1101,8 +1105,8 @@ function drawElev(id) {
       for (const r of pcFeet(p)) { const [a, b] = span(r); o += wr(a, b, 0, p.h - body, {sw: 1}); }
       if (p.k === 'kjellarne' && isN === (p.wall === 'n')) {   /* its back rail, and the cabinet face on */
         const u = p.h - pt, e = p.u0 + p.len, a = e - KJ.cw + KJ.t, b = e - KJ.t;
-        o += wr(isN ? KJ.leg : 1, e - KJ.cw, u - 20, u, {sw: 1}) + wr(a, b, 0, 6, {sw: 1});
-        o += isN ? wr(a, b, u - 10.3, u - .3, {sw: 1}) + wr(a, b, 7.8, u - 14, {sw: 1}) : [6, 36, 58].map(y => wr(a, b, y, y + KJ.t, {sw: 1})).join('');
+        o += wr(isN ? 1 : KJ.leg, e - KJ.cw, u - 20, u, {sw: 1}) + wr(a, b, 0, 6, {sw: 1});
+        o += !isN ? wr(a, b, u - 10.3, u - .3, {sw: 1}) + wr(a, b, 7.8, u - 14, {sw: 1}) : [6, 36, 58].map(y => wr(a, b, y, y + KJ.t, {sw: 1})).join('');
       }
     }
   } else {
@@ -1635,7 +1639,8 @@ function build3DCore() {
   if (mk) for (const p of mk.pcs) {   /* ready-made pieces, true size */
     part = p.wall === 'n' ? 'top' : 'arm';
     const g = new THREE.Group(); grp.add(g); tgt = g;
-    if (p.wall === 'n') g.position.set(p.u0, 0, 0); else { g.position.set(0, 0, p.u0 + p.len); g.rotation.y = Math.PI / 2; }
+    if (p.k === 'kjellarne') { if (p.wall === 'w') { g.rotation.y = -Math.PI / 2; g.scale.z = -1; } else { g.position.x = p.u0 + p.len; g.scale.x = -1; } }
+    else if (p.wall === 'n') g.position.set(p.u0, 0, 0); else { g.position.set(0, 0, p.u0 + p.len); g.rotation.y = Math.PI / 2; }
     const {len, dep, h} = p;
     if (p.k === 'micke') {
       box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(1.8, h - 2.5, dep, 0, 0, 0, 'mWhite'); box(1.8, h - 2.5, dep, len - 1.8, 0, 0, 'mWhite');
@@ -1656,9 +1661,10 @@ function build3DCore() {
       box(len - 3.6, 15, dep, 1.8, h - 15, 0, 'mWhite'); box(len - 3.6, 10, 1.6, 1.8, h - 25, 0, 'mWhite');
       box(len * .5 - 2.8, 1.8, dep - 2, 1.8, h - .2, 1, 'mWhite');                    /* lid, shut */
       box(len * .5 - 2.8, 12, .6, len * .5 + 1, h - 13.5, dep - .2, 'mWhite'); box(8, 1, .6, len * .75 - 4, h - 7.5, dep + .3, 'hole');
-    } else if (p.k === 'kjellarne') {   /* KJELLARNE, built true to the manual (on the west wall this frame runs south to north).
+    } else if (p.k === 'kjellarne') {   /* KJELLARNE, built true to the manual. Both arms are built running out from the corner's side: the drawer arm
+      left to right, the shelf arm right to left, and each frame is mirrored into place.
       Only the shelf end has an overhang: the drawer end is flush with the front edge of its top */
-      const nn = p.wall === 'n', cw = KJ.cw, t = KJ.t, u = h - 2.5, cx = nn ? len - cw : 0, cd = nn ? dep - .1 : KJ.sd, iw = cw - 2 * t, ix = cx + t;
+      const nn = p.wall === 'w', cw = KJ.cw, t = KJ.t, u = h - 2.5, cx = nn ? len - cw : 0, cd = nn ? dep - .1 : KJ.sd, iw = cw - 2 * t, ix = cx + t;
       box(len, 2.5, dep, 0, u, 0, 'mWhite');
       box(t, u, cd, cx, 0, 0, 'mWhite'); box(t, u, cd, cx + cw - t, 0, 0, 'mWhite');                       /* cabinet sides */
       box(iw, 6, t, ix, 0, cd - t - .8, 'mWhite'); box(iw, t, cd - 1, ix, 6, 0, 'mWhite');                   /* plinth and bottom */
@@ -1676,7 +1682,7 @@ function build3DCore() {
         box(iw - .5, u - 14 - 7.8, t, -(iw - .5), 7.8, -t, 'mWhite');
         tgt = g;
       } else {
-        box(len + KJ.n - 1 - t - cw, 20, t, cw, u - 20, 1, 'mWhite'); box(iw, 20, t, ix, u - 20, 1, 'mWhite');   /* back rail into the corner leg; the shelves are open behind below it */
+        box(len + KJ.w - 1 - t - cw, 20, t, cw, u - 20, 1, 'mWhite'); box(iw, 20, t, ix, u - 20, 1, 'mWhite');   /* back rail into the corner leg; the shelves are open behind below it */
         for (const y of [36, 58]) box(iw, t, cd - 4, ix, y, 2.8, 'mWhite');
       }
     } else if (p.k === 'relatera') {   /* RELATERA: top on two T-legs, a post on a foot bar */
@@ -2725,7 +2731,7 @@ function shopPost() {
   fit(); update(); after();
 }
 function shopPick(key, id) { P[key] = id;
-  if (key === 'buyMat' || key === 'buyPahl') { const was = P.pahl; shopApply(shopOpt(key, id)); fit(); if (P.pahl && !was) placePahl(); update(); after(); return; }   /* these move nothing else */
+  if (key === 'buyMat' || key === 'buyPahl') { const was = P.pahl; shopApply(shopOpt(key, id)); fit(); if (P.pahl && !was) placePahl(); giveShelf(); update(); after(); return; }   /* these move nothing else */
   if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
   if (m && m.draft) { P.kbZ = m.mid ? m.mid + 5.5 : m.D + 38; P.monZ = m.mid || m.D + 32.5; P.msGap = 6; P.matX = m.A; P.matZ = P.kbZ - 5; }   /* keyboard and screen centred on the PC desk */
   if (m && m.draft && P.shelfN) { const w = m.NW - (P.mirOn ? P.mirW : 0) - 1; if (w >= 10) P.shelfW = Math.min(P.shelfW, w); else P.shelfN = 0; } }   /* a draft: the shelf takes what the mirror leaves */
@@ -2758,7 +2764,7 @@ function shopCheck(c, d) {
   const room = spare >= -.05 ? `${f1(Math.max(0, spare))} cm spare` : `${f1(-spare)} cm too long with the shelf`;
   switch (c.key) {
     case 'buyDesk': { const mk = mkt(); if (!mk) return {ok: null, t: ''};
-      if (mk.draft) return {ok: d.fits && !d.far ? true : false, t: `Under the window ${f1(FIX.X0)} to ${f1(FIX.X0 + mk.pcs[0].len)} of ${FIX.WB}, flush with the west wall. West wall: ${mk.L} from the corner. Chair room ${f1(FIX.WB - mk.A)}` + (d.fits && !d.far ? ', and the chair clears every leg.' : ', but the chair hits a leg.') + (mk.note ? ' ' + mk.note : '')};
+      if (mk.draft) return {ok: d.fits && !d.far ? true : false, t: `Under the window ${f1(FIX.X0)} to ${f1(FIX.X0 + mk.NW)} of ${FIX.WB}, flush with the west wall. West wall: ${mk.L} from the corner. Chair room ${f1(FIX.WB - mk.A)}` + (d.fits && !d.far ? ', and the chair clears every leg.' : ', but the chair hits a leg.') + (mk.note ? ' ' + mk.note : '')};
       return {ok: mk.L > 140 ? 'tight' : true, t: `Under the window ${mk.NW} of ${FIX.WB}${FIX.WB - mk.NW > 1 ? `, ${f1(FIX.WB - mk.NW)} spare by the bed` : ''}. West wall: ${mk.L} from the corner${mk.L > 140 ? ' (past the 140 in the plan)' : ''}.`}; }
     case 'buyTop': { if (!o) return {ok: null, t: ''}; const s = sheetCut();
       return s.ok ? {ok: true, t: `All ${s.n} pieces fit on one sheet.`} : {ok: false, t: `${s.out.map(p => p.n).join(', ')} won’t fit. Needs a second sheet.`}; }
@@ -2858,7 +2864,7 @@ function readLen(str) {   /* "37.5", "37 1/2", "37½" in inches, or "95.3" in cm
 function tapeData() {
   const d = derive(), {N, D, H, T} = FIX, L = d.L, vA = d.vA, m = mkt(), out = [];
   const desk = [];
-  if (P.buyDesk === 'kj') desk.push({id: 'kj', name: 'KJELLARNE corner desk', note: `One desk: the ${m.NW} arm (${KJ.n} deep) under the window, the ${m.L} arm (${KJ.w} deep) on the west wall. The window side can be no longer than ${r1(FIX.WB)} cm, wall to bed.`,
+  if (P.buyDesk === 'kj') desk.push({id: 'kj', name: 'KJELLARNE corner desk', note: `One desk: the ${m.L} arm (${KJ.w} deep) on the west wall with the drawer and door, the ${m.NW} side (${KJ.n} deep) under the window with the open shelves. The window side can be no longer than ${r1(FIX.WB)} cm, wall to bed.`,
     dims: [['Window side', m.NW, {max: FIX.WB}], ['West wall side', m.L], ['Window arm deep', KJ.n], ['West arm deep', KJ.w], ['Tall', m.H]], buy: 'buyDesk'});
   else if (m) for (const p of m.pcs) desk.push({id: 'pc-' + p.k, name: p.n, note: p.wall === 'n' ? 'Under the window, against the north wall.' : 'On the west wall.', dims: [['Wide', p.len], ['Deep', p.dep], ['Tall', p.h]]});
   else {
