@@ -249,7 +249,7 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   drawers: 'none', drawerN: 3, drOpen: false,
   mirOn: true, riser: false, mirLight: 'bulbs', mirW: 50, mirH: 55, mirX: 21.99, bTop: 5, bSide: 5,
   shelfN: 2, shelfW: 18, sw1: 30, sw2: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98, shelfStyle: 'cubby', curve: 'out', led: false, ledCol: 'warm',
-  mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0, armDZ: 0, catDU: 0, catDV: 0,
+  mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0, catDU: 0, catDV: 0,
   /* the PLÖJA desk pad's middle (out from the PC desk's wall, along it), and the PÅHL shelf's middle in the room and the way it faces */
   mat: true, matX: 30, matZ: 45, pahl: false, pahlX: 60, pahlZ: 8.5, pahlR: 0,
   towerAt: 'arm', cat: true, catAt: 'desk', topM: 125.4, board: 'none', posters: false,
@@ -259,7 +259,7 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   /* real-part sizes: the desk top's thickness, the mirror riser (width 0 = as wide as the mirror), the slim drawer (width 0 = fit the space) and the chair */
   topT: 2.5, glassW: 0, mirLift: 0, standD: 10, riserW: 0, riserD: 18, riserH: 12, drW: 0, drD: 40, drH: 10, chW: 53, chD: 43, chBase: 67,
   /* what she is buying for each part ('own' = the design's own sizes, nothing picked) */
-  buyDesk: 'own', buyTop: 'own', buyLegs: 'own', buyDrawer: 'own', buyMirror: 'own', buyRiser: 'own', buyShelf: 'own', buyLed: 'own', buyChair: 'loberget', buyArm: 'own', buyMat: 'ploeja', buyPahl: 'none'};
+  buyDesk: 'own', buyTop: 'own', buyLegs: 'own', buyDrawer: 'own', buyMirror: 'own', buyRiser: 'own', buyShelf: 'own', buyLed: 'own', buyChair: 'loberget', buyMat: 'ploeja', buyPahl: 'none'};
 /* ---------- ready-made desks, drawn 1:1 in place of the built L ----------
    Each piece stands on the north wall ('n', run along x from u0) or the west wall ('w', run along z from u0, front facing east).
    NW × D is the north top, A × (L − D) the west arm past it, H the height things on top stand at. */
@@ -276,7 +276,7 @@ MKT.d1 = {draft: true, vanAt: 'ahead', NW: 90, D: 60, A: 40, L: 125, H: 75, T: 2
    manual (AA-2557234): the 138 × 40 arm under the window ends in the drawer-and-door cabinet, the 130 × 60 arm on the west wall in the open shelves.
    cw: cabinet width, sd: how deep the shelves are under the 60 top, leg: the flat panel leg in the corner (these three are scaled off IKEA's drawing). */
 const KJ = {n: 40, w: 60, cw: 34, sd: 50, leg: 24, t: 1.6};
-MKT.kj = {draft: true, vanAt: 'ahead', NW: 138, D: KJ.n, A: KJ.w, L: 130, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 4, w: 20, d: 45}, mid: (KJ.n + 130 - KJ.cw) / 2, open: 138 - KJ.cw, arm: 27.5,
+MKT.kj = {draft: true, vanAt: 'ahead', NW: 138, D: KJ.n, A: KJ.w, L: 130, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 4, w: 20, d: 45}, mid: (KJ.n + 130 - KJ.cw) / 2, open: 138 - KJ.cw,
   note: `Knee space: ${138 - KJ.cw - KJ.w} at the window side, ${130 - KJ.cw - KJ.n} at the west wall, between its cabinets.`,
   pcs: [{k: 'kjellarne', wall: 'n', u0: 0, len: 138, dep: KJ.n, h: 76, n: `KJELLARNE, long arm 138 × ${KJ.n}, drawer and door cabinet at the bed end`}, {k: 'kjellarne', wall: 'w', u0: KJ.n, len: 130 - KJ.n, dep: KJ.w, h: 76, n: `KJELLARNE, short arm ${130 - KJ.n} × ${KJ.w} past the long one, open shelves at its end`}]};
 const mkt = () => MKT[P.buyDesk] || null;
@@ -290,25 +290,16 @@ function pcFeet(p) {
     : [[i, i + lg, i, i + lg], [p.len - i - lg, p.len - i, i, i + lg], [i, i + lg, p.dep - i - lg, p.dep - i], [p.len - i - lg, p.len - i, p.dep - i - lg, p.dep - i]];
   return loc.map(([a, b, c, e]) => p.wall === 'n' ? [p.u0 + a, p.u0 + b, c, e] : [c, e, p.u0 + p.len - b, p.u0 + p.len - a]);
 }
-/* what she already has: the Bteirac 22″ × 18″ lit mirror on its stand (glass 55.1 × 45, stand 61 × 11.9), and the MOUNTUP Freelift Pro arm */
+/* what she already has: the Bteirac 22″ × 18″ lit mirror on its stand (glass 55.1 × 45, stand 61 × 11.9) */
 const MIRROR = {mirW: 61, glassW: 55.1, mirH: 45, standD: 11.9, mirLift: 3, mirLight: 'glow'};
-/* MOUNTUP Freelift Pro: a pole with a lower arm turning on top of it and a gas-spring upper arm that tilts; reaches 49.3 (19.4″) and lifts 42 (16.5″) */
+/* her monitor's own stand: a flat foot, a neck and the hub behind the screen. A usual size for a 24-inch screen, not measured.
+   back, front: how far the foot reaches behind and in front of the screen's face */
+const STAND = {w: 24, back: 14, front: 5, h: 1.2};
 /* LOBERGET / MALSKÄR swivel chair, white: shell 53 wide, seat 40 × 43, 45–56 high, 78–90 in all, star base 67 across (IKEA's drawing) */
 /* IKEA PLÖJA desk pad 65 × 45, and PÅHL add-on unit 64 × 17 × 60 with three shelves */
 const MATS = {L: 65, D: 45, t: .2}, PAHL = {w: 64, d: 17, h: 60, y: [4.8, 23, 41]};
 const pahlSize = () => P.pahlR % 180 ? [PAHL.d, PAHL.w] : [PAHL.w, PAHL.d];   /* its footprint east-west, north-south */
 const CHAIR = {buyChair: 'loberget', chW: 53, chD: 43, chBase: 67};
-const ARM = {a1: 21.3, a2: 28, pole: 14, up: 75 * Math.PI / 180, down: -60 * Math.PI / 180};
-const armZ = () => cl((pZ0() + pRun()) / 2 + P.armDZ, pLo() + 5, pRun() - 5);   /* clamped at the back edge, halfway along the PC desk unless she slides it */
-function armReach(dy) { const t = cl(dy, ARM.a2 * Math.sin(ARM.down), ARM.a2 * Math.sin(ARM.up)); return ARM.a1 + ARM.a2 * Math.cos(Math.asin(t / ARM.a2)); }
-/* the arm's joints for a screen whose VESA head is at (hx, hy, hz), in the desk setup's frame; the elbow folds toward the wall when it can */
-function armPose(H, hx, hy, hz) {
-  const px = 5, pz = armZ(), py = H + ARM.pole, dy = hy - py, l2 = Math.sqrt(Math.max(0, ARM.a2 ** 2 - dy * dy)), a1 = ARM.a1;
-  const dx = hx - px, dz = hz - pz, dd = Math.max(1e-6, Math.hypot(dx, dz)), f = Math.atan2(dz, dx);
-  const c = cl((a1 * a1 + dd * dd - l2 * l2) / (2 * a1 * dd), -1, 1), al = Math.acos(c);
-  const cand = [f + al, f - al].map(a => [px + a1 * Math.cos(a), pz + a1 * Math.sin(a)]).sort((p, q) => (p[0] < 2) - (q[0] < 2) || p[0] - q[0]);
-  return {px, pz, py, ex: cand[0][0], ez: cand[0][1], hx, hy, hz};
-}
 const riserBox = () => ({w: P.riserW || P.mirW, d: P.riserD, h: P.riserH});
 
 /* ---------- shop: real things to buy for each part, from stores near Surrey BC. Prices as checked 10 Dec 2026, before tax ----------
@@ -361,13 +352,10 @@ const SHOP = [
     {id: 'none', name: 'No extra shelf', price: 0, set: {pahl: false}}]},
   {key: 'buyChair', name: 'Chair (included)', fixed: true, need: () => 'the LOBERGET / MALSKÄR, no armrests', opts: [
     {id: 'loberget', name: 'LOBERGET / MALSKÄR swivel chair, white', store: IK, price: 79, url: IKP + 'loberget-malskaer-swivel-chair-white-s19445469/', size: 'seat 40 × 43, 45–56 high, shell 53 wide, base 67 across', seat: [45, 56],
-      note: 'One curved shell with an open lower back.'}]},
-  {key: 'buyArm', name: 'Monitor arm (included)', fixed: true, need: () => `${P.mon}″ screen on an arm that reaches 49 cm and lifts 42 cm`, opts: [
-    {id: 'mountup', name: 'MOUNTUP Freelift Pro single monitor arm, white', store: AZ, price: 37.71, url: 'https://www.amazon.ca/Single-Monitor-Screen-Grommet-Freelift/dp/B0DMF71GN8', size: 'clamp or grommet, screens 4.4–22 lb',
-      note: 'Always part of the setup. In 3D, grab the monitor and drag it: it moves as far as the arm really reaches. The clamp slides along the back edge too.'},]}
+      note: 'One curved shell with an open lower back.'}]}
 ];
 const HARDWARE = {price: 35, text: '~$35 at Home Depot: white edge banding, 4 mending plates, 4 corner braces, #8 × 5/8″ screws, 2½″ screws for the wall strips'};
-const REC = {buyTop: 'mel', buyLegs: 'olov', buyDrawer: 'uplite', buyRiser: 'ytk65', buyShelf: 'sezan', buyLed: 'ruik', buyArm: 'mountup'};
+const REC = {buyTop: 'mel', buyLegs: 'olov', buyDrawer: 'uplite', buyRiser: 'ytk65', buyShelf: 'sezan', buyLed: 'ruik'};
 const shopOpt = (key, id) => (SHOP.find(c => c.key === key).opts.find(o => o.id === id));
 const MON = {22: [48.7, 27.4], 24: [53.1, 29.9], 27: [59.8, 33.6]};
 const LEDC = {warm: 0xffcf8a, cool: 0xeef4ff, pink: 0xff8cc6, purple: 0xb592ff, blue: 0x7cc8ff};
@@ -387,6 +375,7 @@ const pZ0 = () => P.vanAt === 'ahead' && MKT[P.buyDesk] && MKT[P.buyDesk].pcs.so
 const kwid = () => P.setup === 'laptop' ? LAP.W : P.setup === 'study' ? BOOK.W : KB.W;
 const endL = () => P.vanAt === 'ahead' ? 'west end' : 'south end';
 const pcFrom = () => P.vanAt === 'ahead' ? 'from the north wall' : 'from the east end';
+const kbLo = () => P.setup === 'laptop' ? 21 : P.setup === 'pc' ? STAND.back + STAND.front + 5.5 : 16;   /* nearest the wall the keyboard, laptop or book can go */
 const thing = () => ({pc: 'Keyboard', laptop: 'Laptop', study: 'Book'})[P.setup];
 
 /* h: heading, c: checkbox, s: select, g: buttons, k: colour, b: one-tap buttons, r: slider [key, label, min, max, step] */
@@ -424,14 +413,13 @@ const CTL = [
   ['r', 'tiers', 'Shelf tiers', 2, 5, 1],
   ['h', () => ({pc: 'Screen, keyboard and mouse', laptop: 'Laptop and mouse', study: 'Study things'})[P.setup]],
   ['s', 'mon', 'Monitor', [[22, '22 inch'], [24, '24 inch'], [27, '27 inch']]],
-  ['r', 'monY', 'Screen height above the desk', 0, 30, 1],
-  ['r', 'monX', 'Screen distance from the wall', 8, 40, 1],
+  ['r', 'monY', 'Bottom of the screen above the desk, on its stand', 5, 20, .5],
+  ['r', 'monX', 'Screen distance from the wall', 14, 40, 1],
   ['r', 'monZ', () => 'Screen position, ' + pcFrom(), 20, 70, .5],
   ['r', 'kbX', () => thing() + ' distance from the wall', 16, 65, .5],
   ['r', 'kbZ', () => thing() + ' position, ' + pcFrom(), 23, 74, .5],
   ['r', 'msGap', () => P.setup === 'study' ? 'Notebook gap, right of the book' : 'Mouse gap, right of the ' + thing().toLowerCase(), 2, 25, .5],
   ['r', 'msDX', () => (P.setup === 'study' ? 'Notebook' : 'Mouse') + ' nearer the wall (−) or you (+)', -25, 25, .5],
-  ['r', 'armDZ', 'Monitor arm’s clamp, along the back edge', -80, 80, 1],
   ['h', 'Desk pad and extra shelf'],
   ['c', 'mat', 'PLÖJA desk pad'], ['c', 'pahl', 'PÅHL shelf'],
   ['s', 'pahlR', 'PÅHL faces', [[0, 'the room, back to the window'], [90, 'the bed, back to the west wall'], [180, 'the window'], [270, 'the west wall']]],
@@ -457,7 +445,7 @@ const HLP = {buyDesk: 'desk', vanAt: 'vanity', setup: 'setup', deskCol: 'desk', 
   drawers: 'drawers', drawerN: 'drawers', drOpen: 'drawers', mirOn: 'mirror', riser: 'riser', mirLight: 'lights', bulbsOn: 'lights', mirX: 'mirror', mirW: 'mirror', mirH: 'mirror',
   bTop: 'bulbs', bSide: 'bulbs', shelfN: 'shelves', shelfStyle: 'shelves', curve: 'shelves', led: 'led', ledCol: 'led', arr: 'vanity', sLX: 'shelf1', sRX: 'shelf2',
   shelfW: 'shelves', shelfD: 'shelves', shelfH: 'shelves', tiers: 'shelves', mon: 'monitor', monY: 'monitor', monX: 'monitor', monZ: 'monitor',
-  kbX: 'kb', kbZ: 'kb', msGap: 'mouse', msDX: 'mouse', armDZ: 'monitor', mat: 'mat', matX: 'mat', matZ: 'mat', pahl: 'pahl', pahlX: 'pahl', pahlZ: 'pahl', pahlR: 'pahl', buyMat: 'mat', buyPahl: 'pahl', chair: 'chair', chairAt: 'chair', seatH: 'chair', jireh: 'jireh', jPose: 'jireh',
+  kbX: 'kb', kbZ: 'kb', msGap: 'mouse', msDX: 'mouse', mat: 'mat', matX: 'mat', matZ: 'mat', pahl: 'pahl', pahlX: 'pahl', pahlZ: 'pahl', pahlR: 'pahl', buyMat: 'mat', buyPahl: 'pahl', chair: 'chair', chairAt: 'chair', seatH: 'chair', jireh: 'jireh', jPose: 'jireh',
   day: 'window', shade: 'window', winX: 'window', winW: 'window', winSill: 'window', winH: 'window', lamp: 'lamp', ceil: 'ceiling', topM: 'bed'};
 const HLX = {vanity: ['mirror', 'bulbs', 'glow', 'riser', 'shelf1', 'shelf2', 'led'], setup: ['monitor', 'kb', 'mouse', 'study', 'mat'], desk: ['top', 'arm', 'panel', 'drawers'],
   mirror: ['mirror', 'bulbs', 'glow', 'riser'], lights: ['bulbs', 'glow'], shelves: ['shelf1', 'shelf2', 'led'], shelf1: ['shelf1'], shelf2: ['shelf2']};
@@ -481,8 +469,7 @@ function pahlHits(d) {
   for (const sh of d.shelves) on('the other shelf', d.TV, sh.x, sh.x + sh.w, 0, P.shelfD);
   if (P.setup === 'pc') {
     if (P.monY < PAHL.h) on('the monitor', d.TP, P.monX - 6, P.monX, d.zc - d.monW / 2, d.zc + d.monW / 2);
-    const m = d.arm; on('the monitor arm', d.TP, m.px - 4.5, m.px + 4.5, m.pz - 4.5, m.pz + 4.5);
-    for (const [p, q] of [[[m.px, m.pz], [m.ex, m.ez]], [[m.ex, m.ez], [m.hx, m.hz]]]) for (let i = 0; i <= 10; i++) { const x = p[0] + (q[0] - p[0]) * i / 10, y = p[1] + (q[1] - p[1]) * i / 10; on('the monitor arm', d.TP, x - 2, x + 2, y - 2, y + 2); }
+    on('the monitor', d.TP, P.monX - STAND.back, P.monX + STAND.front, d.zc - STAND.w / 2, d.zc + STAND.w / 2);
   }
   const kd = P.setup === 'pc' ? KB.D : P.setup === 'laptop' ? LAP.D + 6 : BOOK.D;
   on(P.setup === 'pc' ? 'the keyboard' : P.setup === 'laptop' ? 'the laptop' : 'the book', d.TP, P.kbX - kd / 2, P.kbX + kd / 2, P.kbZ - d.kw / 2, P.kbZ + d.kw / 2);
@@ -496,8 +483,8 @@ function placePahl() {
   for (let x = 32; x <= 138; x += 3) at(x, h, 0, 0);
   for (let z = 32; z <= 140; z += 3) at(h, z, 90, 1);
   at(FIX.X0 + FIX.NW - h, 32, 270, 250); at(32, Lnow() - h, 180, 250);
-  if (P.buyDesk === 'kj' && P.setup === 'pc' && best && best[0] >= 100) {   /* room for everything: PÅHL at the open end of the west arm, the screen's clamp slid the other way, the screen just in front */
-    const was = {...P}; Object.assign(P, {armDZ: -61, monX: 26, kbX: Math.max(P.kbX, 36), pahlX: h, pahlZ: 98, pahlR: 90}); fit(); fit();
+  if (P.buyDesk === 'kj' && P.setup === 'pc' && best && best[0] >= 100) {   /* room for everything: PÅHL at the open end of the west arm, the screen on its stand in front of it */
+    const was = {...P}; Object.assign(P, {monX: PAHL.d + STAND.back + .2, kbX: Math.max(P.kbX, PAHL.d + STAND.back + STAND.front + 6), pahlX: h, pahlZ: 98, pahlR: 90}); fit(); fit();
     if (!pahlHits(derive()).length) return;
     P = was;
   }
@@ -505,13 +492,13 @@ function placePahl() {
   fit();
 }
 /* ---------- moving things by hand: one set of rules for the plan and the 3D room. dx, dz: how far the hand went, east and south ---------- */
-const GRAB = {kb: 'kbX', study: 'kbX', mouse: 'msDX', mat: 'matX', armb: 'armDZ', pahl: 'pahlX', mirror: 'mirX', riser: 'mirX', bulbs: 'mirX', glow: 'mirX', shelf1: 'sLX', shelf2: 'sRX', cat: 'catDU'};
+const GRAB = {kb: 'kbX', study: 'kbX', mouse: 'msDX', mat: 'matX', pahl: 'pahlX', mirror: 'mirX', riser: 'mirX', bulbs: 'mirX', glow: 'mirX', shelf1: 'sLX', shelf2: 'sRX', cat: 'catDU'};
 function moveBy(it, p0, dx, dz) {
   const vA = P.vanAt === 'ahead', a = vA ? dx : dz, b = vA ? dz : -dx, u = vA ? dx : -dz, v = vA ? dz : dx, r = n => Math.round(n * 10) / 10;
   if (it === 'kbX') { P.kbX = r(p0.kbX + a); P.kbZ = r(p0.kbZ + b); }
   else if (it === 'msDX') { P.msDX = r(p0.msDX + a); P.msGap = r(p0.msGap - b); }
   else if (it === 'matX') { P.matX = r(p0.matX + a); P.matZ = r(p0.matZ + b); }
-  else if (it === 'armDZ') P.armDZ = r(p0.armDZ + b);
+  else if (it === 'mon') { P.monX = r(p0.monX + a); P.monZ = r(p0.monZ + b); fit('monDrag'); later(); return; }
   else if (it === 'catDU') { P.catDU = r(p0.catDU + u); P.catDV = r(p0.catDV + v); }
   else if (it === 'pahlX') {
     const x = p0.pahlX + dx, z = p0.pahlZ + dz;
@@ -526,7 +513,7 @@ function moveBy(it, p0, dx, dz) {
 /* Mirror and shelves move freely along the vanity run and can be switched off.
    They never overlap: the one you move pushes the others, and passes one once it is past its middle. */
 function fit(k) {
-  Object.assign(P, MIRROR); P.buyMirror = 'own'; P.buyArm = 'mountup';   /* her mirror and the arm are hers already */
+  Object.assign(P, MIRROR); P.buyMirror = 'own';   /* her mirror is hers already */
   Object.assign(P, CHAIR); P.seatH = cl(P.seatH, 45, 56);   /* always the LOBERGET / MALSKÄR */
   P.sLOn = P.shelfN >= 1; P.sROn = P.shelfN === 2;
   const mk = mkt();
@@ -561,25 +548,21 @@ function fit(k) {
   P.bSide = cl(P.bSide, 0, Math.floor((P.mirH - 14) / 4.4) + 1);
   /* screen stays behind the keyboard; keyboard, laptop or book and the mouse stay on the desk */
   const PD = pDep(), PL = pRun(), kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2, z0 = pZ0();   /* z0: where the PC desk starts along its wall */
-  if (k === 'monX' || k === 'monDrag') P.monX = cl(P.monX, 8, PD - 13);
-  if (k === 'monX') P.kbX = Math.max(P.kbX, P.monX + 8);   /* the slider nudges the keyboard; dragging the screen in 3D moves the screen only */
-  P.kbX = cl(P.kbX, P.setup === 'laptop' ? 21 : 16, PD - KB.D / 2);
-  if (P.setup === 'pc') P.monX = cl(P.monX, 8, P.kbX - 8);
+  if (k === 'monX' || k === 'monDrag') P.monX = cl(P.monX, STAND.back, PD - 13);
+  if (k === 'monX') P.kbX = Math.max(P.kbX, P.monX + STAND.front + 5.5);   /* the slider nudges the keyboard; dragging the screen in 3D moves the screen only */
+  P.kbX = cl(P.kbX, kbLo(), PD - KB.D / 2);
+  if (P.setup === 'pc') P.monX = cl(P.monX, STAND.back, P.kbX - STAND.front - 5.5);   /* the foot stands between the wall and the keyboard */
   const zl = pLo();
   P.kbZ = cl(P.kbZ, zl + kw / 2 + 8, PL - kw / 2 - 1);
   P.msGap = cl(P.msGap, 2, P.kbZ - kw / 2 - 2 * half - zl);
   P.msDX = cl(P.msDX, 6 - P.kbX, PD - 6 - P.kbX);
-  P.armDZ = armZ() - (z0 + PL) / 2;
   P.matX = PD >= MATS.D ? cl(P.matX, MATS.D / 2, PD - MATS.D / 2) : MATS.D / 2; P.matZ = cl(P.matZ, zl + MATS.L / 2, PL - MATS.L / 2);
   P.buyMat = P.mat ? 'ploeja' : 'none'; P.buyPahl = P.pahl ? 'pahl' : 'none';
   fitPahl();
-  if (P.setup === 'pc') {   /* the arm: the screen goes only where the arm reaches, and no lower than the desk */
-    const mh = MON[P.mon][1], mw = MON[P.mon][0];
-    P.monZ = cl(P.monZ, Math.max(mw / 2 + 1, z0 ? z0 - 12 + mw / 2 : 0), PL + 12 - mw / 2);   /* may hang a little past the PC desk's ends */
-    const lo = ARM.a2 * Math.sin(ARM.down) + ARM.pole - mh * .55, hi = ARM.a2 * Math.sin(ARM.up) + ARM.pole - mh * .55;
-    P.monY = Math.round(cl(P.monY, Math.max(0, lo), Math.min(30, hi)) * 10) / 10;
-    const R = armReach(P.monY + mh * .55 - ARM.pole), hx = P.monX - 5 - 5, hz = P.monZ - armZ(), dd = Math.hypot(hx, hz);
-    if (dd > R) { P.monX = Math.round((5 + 5 + hx * R / dd) * 10) / 10; P.monZ = Math.round((armZ() + hz * R / dd) * 10) / 10; }
+  if (P.setup === 'pc') {
+    const mw = MON[P.mon][0];
+    P.monZ = cl(P.monZ, Math.max(mw / 2 + 1, z0 ? z0 - 12 + mw / 2 : 0), PL + 12 - mw / 2);   /* its sides may hang a little past the PC desk's ends; the foot stays on */
+    P.monY = cl(P.monY, 5, 20);
   }
   /* window stays inside the north wall and under the ceiling */
   const EW = FIX.EW;
@@ -662,11 +645,10 @@ function derive() {
   const glow = P.mirOn && P.mirLight === 'glow', topN = glow ? 0 : P.bTop, sideN = glow ? 0 : P.bSide;
   const kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
   const msX = P.kbX + P.msDX, msZ = P.kbZ - kw / 2 - P.msGap - half;
-  const arm = armPose(H, P.monX - 5, H + P.monY + monH * .55, zc);
   const ctx = {L, TV, TP, VL, VD, nV: vA ? [0, 1] : [1, 0], nP: vA ? [1, 0] : [0, 1], stackW};
   const {chX, chZ, chYaw, fits, far} = placeChair(ctx);
   const sit = P.chair && P.jPose === 'sit';
-  return {arm, slimRoom, vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, noStack, glow, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, kw,
+  return {slimRoom, vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, noStack, glow, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, kw,
     chX, chZ, chYaw, fits, far, sit, tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(L), ub: P.topM - 22, post: P.topM + 25, catBed: {x: bx + 22, y: P.topM, z: FIX.BL - 40}};
 }
 /* what Jireh is doing: at the vanity, her makeup; at the desk, whatever the setup is for; standing, petting Bingsu if he is on the bunk, else her phone */
@@ -783,11 +765,11 @@ function syncInputs() {
   const mx = {mirX: VL - P.mirW, sLX: VL - P.shelfW, sRX: VL - P.shelfW, monX: pDep() - 13, kbX: pDep() - KB.D / 2, kbZ: pRun() - kw / 2 - 1, monZ: pRun() + 12 - MON[P.mon][0] / 2,
     shelfW: P.shelfN === 1 ? 45 : 25, bTop: Math.floor((P.mirW - 10) / 4.4) + 1, bSide: Math.floor((P.mirH - 14) / 4.4) + 1,
     winX: FIX.EW - 40, winSill: P.ceil - 45, winH: P.ceil - P.winSill - 5, winW: FIX.EW};
-  const mn = {kbZ: pLo() + kw / 2 + 8, monZ: pZ0() ? pZ0() - 12 + MON[P.mon][0] / 2 : MON[P.mon][0] / 2 + 1};
+  const mn = {kbX: kbLo(), kbZ: pLo() + kw / 2 + 8, monZ: pZ0() ? pZ0() - 12 + MON[P.mon][0] / 2 : MON[P.mon][0] / 2 + 1};
   const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, bTop: !P.mirOn || P.mirLight === 'glow', bSide: !P.mirOn || P.mirLight === 'glow', riser: !P.mirOn, mirLight: !P.mirOn, bulbsOn: !P.mirOn, curve: noSh || P.shelfStyle !== 'curved',
     sLX: !P.sLOn, sRX: !P.sROn, shelfW: noSh, shelfD: noSh, shelfH: noSh, tiers: noSh, shelfStyle: noSh, led: noSh, ledCol: noSh || !P.led,
     seatH: !P.chair, chairAt: !P.chair, jPose: !P.chair || !P.jireh, L: P.vanAt !== 'left', panelUp: !P.panel,
-    mon: P.setup !== 'pc', monY: P.setup !== 'pc', monX: P.setup !== 'pc', monZ: P.setup !== 'pc', drawerN: !stack, drOpen: P.drawers === 'none', armDZ: P.setup !== 'pc', matX: !P.mat, matZ: !P.mat, pahlX: !P.pahl, pahlZ: !P.pahl, pahlR: !P.pahl};
+    mon: P.setup !== 'pc', monY: P.setup !== 'pc', monX: P.setup !== 'pc', monZ: P.setup !== 'pc', drawerN: !stack, drOpen: P.drawers === 'none', matX: !P.mat, matZ: !P.mat, pahlX: !P.pahl, pahlZ: !P.pahl, pahlR: !P.pahl};
   CTL.forEach((c, i) => {
     if (c[0] === 'h') { if (typeof c[1] === 'function') document.getElementById('h_' + i).textContent = c[1](); return; }
     if (c[0] === 'b') return;
@@ -886,7 +868,7 @@ for (const id of ['plan', 'north', 'west']) {
   fig.addEventListener('pointermove', e => {
     if (mv) {
       const dx = (e.clientX - x0) / planS, dz = (e.clientY - y0) / planS;
-      if (mv === 'mon') { const vA = P.vanAt === 'ahead'; P.monX = p0.monX + (vA ? dx : dz); P.monZ = p0.monZ + (vA ? dz : -dx); fit('monDrag'); later(); } else moveBy(mv, p0, dx, dz);
+      moveBy(mv, p0, dx, dz);
       return;
     }
     if (!k) return;
@@ -1021,12 +1003,10 @@ function drawPlan() {
   }
   /* desk setup, in its own frame: x out from its wall, z along it. Anything with data-mv can be dragged about */
   if (P.mat) o += `<g data-mv="matX" data-p="mat">${PG}` + rect(P.matX - MATS.D / 2, P.matZ - MATS.L / 2, MATS.D, MATS.L, {sw: 1.2, rx: 4, dash: '2 3', fill: 'rgba(220,235,255,.07)'}) + '</g></g>';
-  const mX = P.monX, ex = mX / 2 + 1, ez = d.zc + 9;
+  const mX = P.monX;
   if (P.setup === 'pc') {
-    const a = d.arm;
-    o += `<g data-mv="armDZ" data-p="monitor">${PG}` + circ(a.px, a.pz, 4.5, {sw: 1.2, stroke: S.line, fill: 'rgba(220,235,255,.1)'}) + circ(a.px, a.pz, 1.6, {stroke: S.line, sw: 1.5}) + `</g></g><g data-mv="mon" data-p="monitor">${PG}`;
-    o += el('polyline', {points: `${a.px},${a.pz} ${a.ex},${a.ez} ${a.hx},${a.hz}`, fill: 'none', stroke: S.line, 'stroke-width': 2.5});
-    o += rect(mX - 3, d.zc - d.monW / 2, 3, d.monW, {fill: 'rgba(220,235,255,.3)', sw: 2}) + '</g></g>' + lab(d.TP, mX - 7, d.zc + 21, 'monitor', {rot: true});
+    o += `<g data-mv="mon" data-p="monitor">${PG}` + rect(mX - STAND.back, d.zc - STAND.w / 2, STAND.back + STAND.front, STAND.w, {sw: 1.2, rx: 4, fill: 'rgba(220,235,255,.1)'}) + rect(mX - 8, d.zc - 2.5, 5, 5, {sw: 1.2});
+    o += rect(mX - 3, d.zc - d.monW / 2, 3, d.monW, {fill: 'rgba(220,235,255,.3)', sw: 2}) + '</g></g>' + lab(d.TP, mX - 7, d.zc + 19.5, 'monitor', {rot: true});
     o += `<g data-mv="kbX" data-p="kb">${PG}` + rect(P.kbX - KB.D / 2, P.kbZ - KB.W / 2, KB.D, KB.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, P.kbX, P.kbZ, 'keyboard', {rot: true});
   } else if (P.setup === 'laptop') {
     const lx0 = P.kbX - LAP.D / 2 - 3, back = LAP.S * Math.sin(LAP.tilt);
@@ -1190,10 +1170,7 @@ function drawElev(id) {
     const ky = H;
     if (P.setup === 'pc') {
       const mb = H + P.monY, mt = mb + d.monH, pt = mb + d.monH * 0.7;
-      const a = d.arm;
-      o += `<g data-p="monitor">` + rect(Xp(a.pz + 4), Y(H + 2), 8 * s, (T + 8) * s, {sw: 1.2});   /* clamp around the desktop */
-      o += rect(Xp(a.pz + 1.9), Y(a.py), 3.8 * s, (a.py - H - 2) * s, {sw: 1.5});   /* pole */
-      o += ln(Xp(a.pz), Y(a.py), Xp(a.ez), Y(a.py), {sw: 2, dash: '5 3'}) + ln(Xp(a.ez), Y(a.py), Xp(a.hz), Y(a.hy), {sw: 2, dash: '5 3'});   /* behind the screen: hidden lines */
+      o += `<g data-p="monitor">` + rect(Xp(d.zc + STAND.w / 2), Y(H + STAND.h), STAND.w * s, STAND.h * s, {sw: 1.5}) + rect(Xp(d.zc + 2.5), Y(mb), 5 * s, (P.monY - STAND.h) * s, {sw: 1.5});   /* the stand's foot and neck */
       o += rect(Xp(d.zc + d.monW / 2), Y(mt), d.monW * s, d.monH * s, {fill: 'rgba(220,235,255,.18)', sw: 2}) + '</g>';
       o += `<g data-p="kb">` + rect(Xp(P.kbZ + KB.W / 2), Y(ky + 3), KB.W * s, 3 * s, {sw: 1.2, fill: 'var(--deep)'}) + '</g>';
       if (P.monY >= 4) o += dim(Xp(d.zc + d.monW / 2 + 5), Y(H), Xp(d.zc + d.monW / 2 + 5), Y(mb), f1(P.monY));
@@ -1254,8 +1231,8 @@ function drawParts() {
   if ((P.drawers === 'slim' || P.drawers === 'both') && !d.drs.some(q => q.kind === 'slim')) rows.push(['Slim drawer', 'no room', 'the open front of the vanity has no room left for it' + (d.stack ? ' beside the drawer stack' : '')]);
   if (d.drs.some(q => q.kind === 'slim')) { const q = d.drs.find(q => q.kind === 'slim'); rows.push(['Slim drawer', `${f1(q.w)} × ${f1(q.dep)} × ${f1(q.h)}`, 'hangs under the open front of the vanity counter, under the mirror, front flush with the desk edge, for makeup']); }
   if (P.setup === 'pc') rows.push(
-    ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} ${pcFrom()}`],
-    ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp'],
+    ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on its own stand: bottom of the screen ${f1(P.monY)} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} ${pcFrom()}`],
+    ['Monitor stand', `about ${STAND.w} × ${STAND.back + STAND.front}`, 'the one it came with; drawn at a usual size, so measure hers'],
     ['60% keyboard', `${KB.W} × ${KB.D}`, `centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`],
     ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard`]);
   else if (P.setup === 'laptop') rows.push(['Laptop', `${LAP.W} × ${LAP.D}`, `14-inch, open; centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`], ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the laptop`]);
@@ -2002,20 +1979,11 @@ function build3DCore() {
   const mt = P.mat ? MATS.t + .02 : 0, ky = H + mt, y0 = H + P.monY, mX = P.monX;
   if (P.setup === 'pc') {
     part = 'monitor';
-    const ym = y0 + d.monH * .55, ex = mX / 2 + 1;
-    if (P.buyArm === 'mountup') {   /* MOUNTUP Freelift Pro, white: grommet base through the top, short pole, a lower arm and a gas-spring upper arm, tilting VESA head */
-      const a = d.arm, e = [a.ex, a.py, a.ez], hd = [a.hx, a.hy, a.hz];
-      cyl(4.5, 4.5, 1.2, a.px, H, a.pz, 'steelW', 24).userData.part = 'armb'; cyl(2, 2, T + 1, a.px, H - T - 1, a.pz, 'chrome', 12);
-      cyl(1.9, 1.9, ARM.pole - 2, a.px, H + 1.2, a.pz, 'steelW', 18).userData.part = 'armb'; cyl(2.3, 2.3, 3, a.px, a.py - 2, a.pz, 'steelW', 18);
-      rod([a.px, a.py, a.pz], e, 1.9, 'steelW'); cyl(2.2, 2.2, 4, e[0], e[1] - 2, e[2], 'steelW', 16); rod(e, hd, 2.1, 'steelW');
-      rod([e[0], e[1] - .8, e[2]], [hd[0], hd[1] - 2, hd[2]], .8, 'chrome');   /* gas spring */
-      box(2.5, 10, 10, mX - 5.5, ym - 5, d.zc - 5, 'steelW');
-    } else {
-    box(7, 1.5, 8, 0, H, d.zc - 4, 'black'); box(7, 1.5, 8, 0, H - T - 1.5, d.zc - 4, 'black'); box(1.5, T + 3, 8, 5.5, H - T - 1.5, d.zc - 4, 'black');
-    rod([3.5, H, d.zc], [3.5, ym + 6, d.zc], 1.6, 'black');
-    rod([3.5, ym, d.zc], [ex, ym, d.zc + 9], 1.3, 'black'); rod([ex, ym, d.zc + 9], [mX - 4, ym, d.zc], 1.3, 'black');
-    box(2, 10, 10, mX - 5, ym - 5, d.zc - 5, 'black');
-    }
+    /* the stand it came with: a flat foot, a neck that leans back a little, and the hub behind the screen */
+    const pm = m => { m.userData.mon = true; return m; }, hy = y0 + d.monH * .45;
+    pm(box(STAND.back + STAND.front, STAND.h, STAND.w, mX - STAND.back, H, d.zc - STAND.w / 2, 'black'));
+    { const a0 = H + STAND.h - .3, l = Math.hypot(hy - a0, 2.5), n = pm(box(2.2, l, 5, mX - 7, a0, d.zc - 2.5, 'black', true)); n.position.set(mX - 7, (a0 + hy) / 2, d.zc); n.rotation.z = -Math.atan2(2.5, hy - a0); edges(n.geometry, n); }
+    pm(box(3, 12, 14, mX - 6, hy - 6, d.zc - 7, 'black'));
     box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black').userData.mon = true;
     if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: gameTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
       scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); scr.userData.mon = true; }
@@ -2534,8 +2502,7 @@ function pick(e) {
   const id = o.userData.drawer; flip.has(id) ? flip.delete(id) : flip.add(id);
   setHL(id.startsWith('kj') ? 'top' : 'drawers'); build3D();
 }
-/* grab anything on the desk: the monitor moves in the plane facing the camera, as far as its arm (fit) reaches; everything else slides
-   on the desk top. Mirror and shelves keep to their wall. */
+/* grab anything on the desk: it slides on the desk top, the monitor on its stand too. Mirror and shelves keep to their wall. */
 if (ok3) {
   let md = null, hov = 0;
   const aim = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); };
@@ -2555,7 +2522,7 @@ if (ok3) {
     const g = grabHit(e); if (!g) return;
     e.stopPropagation(); e.preventDefault();
     controls.enabled = false;
-    const n = g.it === 'mon' ? camera.getWorldDirection(new THREE.Vector3()) : new THREE.Vector3(0, 1, 0);
+    const look = camera.getWorldDirection(new THREE.Vector3()), n = g.it === 'mon' && look.y > -.3 ? look : new THREE.Vector3(0, 1, 0);   /* seen nearly level, the screen follows the hand sideways */
     md = {it: g.it, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n, g.h.point), p: g.h.point.clone(), p0: {...P}};
     try { box3.setPointerCapture(e.pointerId); } catch (_) {}
     cv.style.cursor = 'grabbing'; setHL(g.it === 'mon' ? 'monX' : g.it === 'catDU' ? 'cat' : g.it, true);
@@ -2566,9 +2533,7 @@ if (ok3) {
     e.stopPropagation(); aim(e);
     const q = new THREE.Vector3(); if (!ray.ray.intersectPlane(md.plane, q)) return;
     q.sub(md.p); if (q.length() > 400) return;   /* the hand is near the horizon: ignore */
-    if (md.it !== 'mon') { moveBy(md.it, md.p0, q.x, q.z); return; }
-    const dl = q.applyQuaternion(pcGroup.quaternion.clone().invert());   /* into the desk setup's own frame */
-    P.monX = md.p0.monX + dl.x; P.monY = md.p0.monY + dl.y; P.monZ = md.p0.monZ + dl.z; fit('monDrag'); later();
+    moveBy(md.it, md.p0, q.x, q.z);
   }, {capture: true});
   const done = e => { if (!md || !e.isPrimary) return; e.stopPropagation(); md = null; controls.enabled = !pov; cv.style.cursor = ''; setHL(null); };
   box3.addEventListener('pointerup', done, {capture: true}); box3.addEventListener('pointercancel', done, {capture: true});
@@ -2762,7 +2727,7 @@ function shopPost() {
 function shopPick(key, id) { P[key] = id;
   if (key === 'buyMat' || key === 'buyPahl') { const was = P.pahl; shopApply(shopOpt(key, id)); fit(); if (P.pahl && !was) placePahl(); update(); after(); return; }   /* these move nothing else */
   if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
-  if (m && m.draft) { P.kbZ = m.mid ? m.mid + 5.5 : m.D + 38; P.monZ = m.mid || m.D + 32.5; P.msGap = 6; P.matX = m.A; P.matZ = P.kbZ - 5; P.armDZ = m.arm || 0; }   /* keyboard and screen centred on the PC desk */
+  if (m && m.draft) { P.kbZ = m.mid ? m.mid + 5.5 : m.D + 38; P.monZ = m.mid || m.D + 32.5; P.msGap = 6; P.matX = m.A; P.matZ = P.kbZ - 5; }   /* keyboard and screen centred on the PC desk */
   if (m && m.draft && P.shelfN) { const w = m.NW - (P.mirOn ? P.mirW : 0) - 1; if (w >= 10) P.shelfW = Math.min(P.shelfW, w); else P.shelfN = 0; } }   /* a draft: the shelf takes what the mirror leaves */
   if (key === 'buyDesk') fit(); if (key === 'buyMirror' && id === 'own') P.glassW = 0; shopApply(shopOpt(key, id)); shopPost(); }
 /* moving a slider that a bought part fixes means that part is no longer the one picked */
@@ -2823,7 +2788,6 @@ function shopCheck(c, d) {
       if (!inR) return {ok: false, t: `Seat ${o.seat[0]}–${o.seat[1]}, design is ${P.seatH}.`};
       return d.fits && !d.far ? {ok: true, t: (o.seat[0] === o.seat[1] ? `Seat ${P.seatH}.` : `Seat set to ${P.seatH}.`) + ` Clears the legs and bed.`}
         : {ok: false, t: `${P.chBase} cm base hits the legs or bed.`}; }
-    case 'buyArm': return {ok: true, t: `Clamps on tops 1–7 cm thick. Screen ${f1(P.monY)} above the desk, ${f1(P.monX)} from the wall.`};
   }
   return {ok: null, t: ''};
 }
@@ -2917,7 +2881,7 @@ function tapeData() {
   if (d.stack) van.push({id: 'stack', name: `Drawer stack (${P.drawerN} drawers)`, note: 'Stands under the desk top.', dims: [['Wide', d.stack.w], ['Deep', d.stack.dep], ['Tall', H - T, {max: H - T}]]});
   if (van.length) out.push(['Vanity', van]);
   const setup = [];
-  if (P.setup === 'pc') setup.push({id: 'mon', name: `Monitor, ${P.mon}″`, note: 'On her monitor arm, which reaches 49 cm and lifts 42 cm.', dims: [['Wide', d.monW], ['Tall', d.monH]]});
+  if (P.setup === 'pc') setup.push({id: 'mon', name: `Monitor, ${P.mon}″`, note: `On the stand it came with, drawn about ${STAND.w} wide and ${STAND.back + STAND.front} deep: measure hers.`, dims: [['Wide', d.monW], ['Tall', d.monH]]});
   if (P.mat) setup.push({id: 'mat', name: 'Desk pad', note: 'Goes under the keyboard and mouse.', dims: [['Long', MATS.L], ['Deep', MATS.D, {max: d.PD}]], buy: 'buyMat'});
   if (P.pahl) setup.push({id: 'pahl', name: 'PÅHL add-on shelf', note: 'Stands on the desk; fix it so it can’t tip.', dims: [['Wide', PAHL.w], ['Deep', PAHL.d], ['Tall', PAHL.h]], buy: 'buyPahl'});
   if (d.tower) setup.push({id: 'tower', name: 'Space for the PC tower', note: 'On the floor under the desk.', dims: [['Wide', 20], ['Deep', 45], ['Tall', 45, {max: H - T}]]});
