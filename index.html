@@ -36,6 +36,10 @@ h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spa
 .hint{font-size:13px;color:var(--soft);margin-top:6px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:40;display:flex;gap:6px;align-items:center;
   background:rgba(8,45,92,.92);border:1.5px solid var(--line);padding:6px;max-width:calc(100vw - 24px);overflow-x:auto;backdrop-filter:blur(6px)}
+.touch #stick{display:block}
+#stick{display:none;position:fixed;z-index:25;left:calc(env(safe-area-inset-left,0px) + 24px);bottom:calc(env(safe-area-inset-bottom,0px) + 88px);width:128px;height:128px;border-radius:50%;
+  background:rgba(8,45,92,.45);border:1.5px solid rgba(220,235,255,.6);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(238,246,255,.85);box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .dock .sep{width:1.5px;align-self:stretch;background:rgba(220,235,255,.35);margin:0 4px}
 .dock button,.btn{font:600 15px/1 "Barlow Condensed",sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);padding:8px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
 .dock button[aria-pressed=true],.segb .btn[aria-pressed=true]{background:var(--ink);color:var(--deep)}
@@ -58,8 +62,8 @@ h1{font:700 clamp(30px,4.4vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spa
 .sheet.max{inset:0!important;width:auto!important;height:auto!important;z-index:60;resize:none;border:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .sheet.max .cap{cursor:default}
 .sheet.max .fs{border-color:var(--bulb);color:var(--bulb)}
-[data-k]{cursor:grab}
-[data-k]:hover rect,[data-k]:hover polygon{stroke:var(--bulb)}
+[data-k],[data-mv]{cursor:grab}
+[data-k]:hover rect,[data-k]:hover polygon,[data-mv]:hover rect,[data-mv]:hover ellipse{stroke:var(--bulb)}
 .ctl{padding:14px 16px;display:grid;gap:14px}
 .sec{font:700 19px/1.2 "Barlow Condensed",sans-serif;color:var(--bulb);margin:8px 0 -4px;padding-bottom:4px;border-bottom:1px solid rgba(220,235,255,.3)}
 .sec:first-child{margin-top:0}
@@ -137,6 +141,8 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   </div>
 </div>
 
+<div id="stick" role="application" aria-label="Joystick: move around the room"><i></i></div>
+
 <nav class="dock" aria-label="Views and tools">
   <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button><button id="mPov" aria-pressed="false">Sit down</button>
   <span class="sep"></span>
@@ -148,7 +154,7 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   <div class="body"><div class="ctl" id="ctl"></div></div>
 </section>
 <section class="sheet pop" id="p_plan" hidden>
-  <div class="cap">Plan <div class="capr"><span>drag the mirror and shelves</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
+  <div class="cap">Plan <div class="capr"><span>drag anything on the desk</span><button class="btn fs" type="button">Full screen</button><button class="btn x" type="button" aria-label="Close">×</button></div></div>
   <div class="fig" id="plan"></div>
 </section>
 <section class="sheet pop" id="p_north" hidden>
@@ -202,15 +208,17 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
   drawers: 'none', drawerN: 3, drOpen: false,
   mirOn: true, riser: false, mirLight: 'bulbs', mirW: 50, mirH: 55, mirX: 21.99, bTop: 5, bSide: 5,
   shelfN: 2, shelfW: 18, sw1: 30, sw2: 18, shelfD: 13, shelfH: 45, tiers: 3, sLX: 2, sRX: 75.98, shelfStyle: 'cubby', curve: 'out', led: false, ledCol: 'warm',
-  mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0,
+  mon: 24, monY: 12, monX: 22, monZ: 45, kbX: 33, kbZ: 45, msGap: 6, msDX: 0, armDZ: 0, catDU: 0, catDV: 0,
+  /* the PLÖJA desk pad's middle (out from the PC desk's wall, along it), and the PÅHL shelf's middle in the room and the way it faces */
+  mat: true, matX: 30, matZ: 45, pahl: false, pahlX: 60, pahlZ: 8.5, pahlR: 0,
   towerAt: 'arm', cat: true, catAt: 'desk', topM: 125.4, board: 'none', posters: false,
   ceil: 244, winX: 18, winW: 160, winSill: 88, winH: 105,
   day: true, shade: false, lamp: true, bulbsOn: true,
   chair: true, chairAt: 'pc', seatH: 46, jireh: true, jPose: 'stand',
   /* real-part sizes: the desk top's thickness, the mirror riser (width 0 = as wide as the mirror), the slim drawer (width 0 = fit the space) and the chair */
-  topT: 2.5, glassW: 0, mirLift: 0, standD: 10, riserW: 0, riserD: 18, riserH: 12, drW: 0, drD: 40, drH: 10, chW: 42, chD: 42, chBase: 46,
+  topT: 2.5, glassW: 0, mirLift: 0, standD: 10, riserW: 0, riserD: 18, riserH: 12, drW: 0, drD: 40, drH: 10, chW: 53, chD: 43, chBase: 67,
   /* what she is buying for each part ('own' = the design's own sizes, nothing picked) */
-  buyDesk: 'own', buyTop: 'own', buyLegs: 'own', buyDrawer: 'own', buyMirror: 'own', buyRiser: 'own', buyShelf: 'own', buyLed: 'own', buyChair: 'own', buyArm: 'own'};
+  buyDesk: 'own', buyTop: 'own', buyLegs: 'own', buyDrawer: 'own', buyMirror: 'own', buyRiser: 'own', buyShelf: 'own', buyLed: 'own', buyChair: 'loberget', buyArm: 'own', buyMat: 'ploeja', buyPahl: 'none'};
 /* ---------- ready-made desks, drawn 1:1 in place of the built L ----------
    Each piece stands on the north wall ('n', run along x from u0) or the west wall ('w', run along z from u0, front facing east).
    NW × D is the north top, A × (L − D) the west arm past it, H the height things on top stand at. */
@@ -223,17 +231,18 @@ const MKT = {};
 const TORALD = u0 => ({k: 'torald', wall: 'w', u0, len: 65, dep: 40, h: 75, n: 'TORALD desk 65 × 40'});
 MKT.d1 = {draft: true, vanAt: 'ahead', NW: 90, D: 60, A: 40, L: 125, H: 75, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 2, w: 20, d: 45},
   pcs: [{k: 'relatera', wall: 'n', u0: 0, len: 90, dep: 60, h: 75, n: 'RELATERA desk 90 × 60 (91 with its legs)'}, TORALD(60)]};
-/* KJELLARNE corner desk, 138 × 130 × 76 (store tag). The tag gives no arm depths: KJ.n and KJ.w are estimates from the box sizes
-   (142 × 43 and 95 × 64), to be replaced once measured. Its cabinet, drawer and shelves are not drawn. */
-const KJ = {n: 40, w: 60};
-MKT.kj = {draft: true, vanAt: 'ahead', NW: 138, D: KJ.n, A: KJ.w, L: 130, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 2, w: 20, d: 45}, mid: (KJ.n + 130) / 2,
-  note: 'Arm depths are estimates, and its cabinet and shelves are not drawn: measure both.',
-  pcs: [{k: 'kjellarne', wall: 'n', u0: 0, len: 138, dep: KJ.n, h: 76, n: `KJELLARNE, long side 138 × about ${KJ.n}`}, {k: 'kjellarne', wall: 'w', u0: KJ.n, len: 130 - KJ.n, dep: KJ.w, h: 76, n: `KJELLARNE, left arm ${130 - KJ.n} × about ${KJ.w}`}]};
+/* KJELLARNE corner desk, 138 × 130 × 76, arms 40 and 60 deep (IKEA's drawing). It builds either way round; this is the mirrored build in the
+   manual (AA-2557234): the 138 × 40 arm under the window ends in the drawer-and-door cabinet, the 130 × 60 arm on the west wall in the open shelves.
+   cw: cabinet width, sd: how deep the shelves are under the 60 top, leg: the flat panel leg in the corner (these three are scaled off IKEA's drawing). */
+const KJ = {n: 40, w: 60, cw: 34, sd: 50, leg: 24, t: 1.6};
+MKT.kj = {draft: true, vanAt: 'ahead', NW: 138, D: KJ.n, A: KJ.w, L: 130, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 4, w: 20, d: 45}, mid: (KJ.n + 130 - KJ.cw) / 2, open: 138 - KJ.cw, arm: 27.5,
+  note: `Knee space: ${138 - KJ.cw - KJ.w} at the window side, ${130 - KJ.cw - KJ.n} at the west wall, between its cabinets.`,
+  pcs: [{k: 'kjellarne', wall: 'n', u0: 0, len: 138, dep: KJ.n, h: 76, n: `KJELLARNE, long arm 138 × ${KJ.n}, drawer and door cabinet at the bed end`}, {k: 'kjellarne', wall: 'w', u0: KJ.n, len: 130 - KJ.n, dep: KJ.w, h: 76, n: `KJELLARNE, short arm ${130 - KJ.n} × ${KJ.w} past the long one, open shelves at its end`}]};
 const mkt = () => MKT[P.buyDesk] || null;
 /* a piece's footprint in the room, and where it touches the floor (legs or side panels) */
 const pcRect = p => p.wall === 'n' ? [p.u0, p.u0 + p.len, 0, p.dep] : [0, p.dep, p.u0, p.u0 + p.len];
 function pcFeet(p) {
-  if (p.k === 'kjellarne') return p.wall === 'n' ? [[p.u0 + p.len - 1.8, p.u0 + p.len, 0, p.dep]] : [[0, p.dep, p.u0 + p.len - 1.8, p.u0 + p.len]];   /* one L: a side panel at each open end */
+  if (p.k === 'kjellarne') return p.wall === 'n' ? [[0, KJ.leg, 1, 1 + KJ.t], [p.len - KJ.cw, p.len, 0, p.dep]] : [[0, KJ.sd, p.u0 + p.len - KJ.cw, p.u0 + p.len]];   /* one L: the corner leg, and a cabinet at each end */
   const lg = p.k === 'linnmon' ? 4.8 : 4, i = p.k === 'linnmon' ? 3.6 : 1;
   const loc = ['micke', 'torald', 'brimnes'].includes(p.k) ? [[0, 1.8, 0, p.dep], [p.len - 1.8, p.len, 0, p.dep]]   /* side panels */
     : p.k === 'relatera' ? [[2.5, 6.5, 1, p.dep - 1], [p.len - 6.5, p.len - 2.5, 1, p.dep - 1]]                      /* T-legs: a post on a foot bar */
@@ -243,8 +252,13 @@ function pcFeet(p) {
 /* what she already has: the Bteirac 22″ × 18″ lit mirror on its stand (glass 55.1 × 45, stand 61 × 11.9), and the MOUNTUP Freelift Pro arm */
 const MIRROR = {mirW: 61, glassW: 55.1, mirH: 45, standD: 11.9, mirLift: 3, mirLight: 'glow'};
 /* MOUNTUP Freelift Pro: a pole with a lower arm turning on top of it and a gas-spring upper arm that tilts; reaches 49.3 (19.4″) and lifts 42 (16.5″) */
+/* LOBERGET / MALSKÄR swivel chair, white: shell 53 wide, seat 40 × 43, 45–56 high, 78–90 in all, star base 67 across (IKEA's drawing) */
+/* IKEA PLÖJA desk pad 65 × 45, and PÅHL add-on unit 64 × 17 × 60 with three shelves */
+const MATS = {L: 65, D: 45, t: .2}, PAHL = {w: 64, d: 17, h: 60, y: [4.8, 23, 41]};
+const pahlSize = () => P.pahlR % 180 ? [PAHL.d, PAHL.w] : [PAHL.w, PAHL.d];   /* its footprint east-west, north-south */
+const CHAIR = {buyChair: 'loberget', chW: 53, chD: 43, chBase: 67};
 const ARM = {a1: 21.3, a2: 28, pole: 14, up: 75 * Math.PI / 180, down: -60 * Math.PI / 180};
-const armZ = () => (pZ0() + pRun()) / 2;   /* clamped at the back edge, halfway along the PC desk */
+const armZ = () => cl((pZ0() + pRun()) / 2 + P.armDZ, pLo() + 5, pRun() - 5);   /* clamped at the back edge, halfway along the PC desk unless she slides it */
 function armReach(dy) { const t = cl(dy, ARM.a2 * Math.sin(ARM.down), ARM.a2 * Math.sin(ARM.up)); return ARM.a1 + ARM.a2 * Math.cos(Math.asin(t / ARM.a2)); }
 /* the arm's joints for a screen whose VESA head is at (hx, hy, hz), in the desk setup's frame; the elbow folds toward the wall when it can */
 function armPose(H, hx, hy, hz) {
@@ -264,7 +278,7 @@ const HD = 'Home Depot', IK = 'IKEA', AZ = 'Amazon.ca';
 const SHOP = [
   {key: 'buyDesk', name: 'Drafts: desks that fit', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'vanity desk in the corner under the window, a PC desk on the west wall: 143 from the west wall to the bed, up to 140 along the west wall, at least 56 left for the chair', opts: [
     {id: 'kj', draft: true, name: 'KJELLARNE corner desk 138 × 130 (white)', store: 'IKEA', price: 199, url: IKP + 'kjellarne-corner-desk-white-40613677/',
-      size: '138 × 130 × 76, article 406.136.77', note: 'One solid L with a drawer and shelves. Long side under the window, the other arm on the west wall. Arm depths here are estimates (40 and 60), and the cabinet and shelves are not drawn: measure both before buying. Comes in two boxes, the longest 142.'},
+      size: '138 × 130 × 76, arms 40 and 60 deep, article 406.136.77', note: 'One solid L that builds either way round. Long arm under the window, ending in a cabinet with a drawer and a door (one shelf inside); the 60-deep arm on the west wall, ending in open shelves (two adjustable). Tap the drawer or door in 3D. Comes in two boxes, the longest 142.'},
     /* draft: vanity desk in the corner under the window, TORALD on the west wall for the PC. Prices are the cheapest picks; used ones have no tax */
     {id: 'd1', draft: true, name: 'RELATERA 90 × 60 (white) under the window, TORALD 65 × 40 on the west wall', store: 'IKEA + Marketplace', price: 179, taxed: 159, url: IKP + 'relatera-desk-white-s69552857/',
       size: 'RELATERA $159 new + TORALD $20 used', note: `The closest to her design: her mirror on its riser and the corner shelf fit side by side. Ends 125 from the north wall. Tower under the RELATERA’s west end. TORALD: ${fb('1146655221430408', '$20 White Rock')}, ${fb('2259233415017793', '$25 Vancouver')}, ${fb('1703991721329297', '$40 Surrey')}, or <a href="${IKP}torald-desk-white-90493955/" target="_blank" rel="noopener">$34.99 new</a>.`}]},
@@ -298,9 +312,18 @@ const SHOP = [
     {id: 'ruik', name: 'RUIKORING 8.5″ rechargeable LED bars, 3-pack', store: AZ, price: 32.99, url: 'https://www.amazon.ca/dp/B0H6JGT25C', size: '21.5 × 2 each',
       bar: 21.5, set: {led: true, ledCol: 'warm'}, note: 'Warm, natural or cool, dimmable, always-on or motion mode. Magnetic with stick-on plates. One under each of the top two trays, one spare.'},
     {id: 'none', name: 'No LEDs', price: 0, set: {led: false}}]},
+  {key: 'buyMat', name: 'Desk pad', need: () => 'one under her keyboard and mouse', opts: [
+    {id: 'ploeja', name: 'PLÖJA desk pad, white/transparent', store: IK, price: 7.99, url: IKP + 'ploeja-desk-pad-white-transparent-10520892/', size: '65 × 45', set: {mat: true}, note: 'See-through with a white tint, so it stays quiet on a white desk. Drag it in 3D or in the plan.'},
+    {id: 'none', name: 'No desk pad', price: 0, set: {mat: false}}]},
+  {key: 'buyPahl', name: 'Extra shelf on the desk', need: () => 'none', opts: [
+    {id: 'pahl', name: 'PÅHL add-on unit, white', store: IK, price: 40, url: IKP + 'pahl-add-on-unit-white-10519501/', size: '64 wide × 17 deep × 60 high', set: {pahl: true}, note: 'Three shelves. Made to screw onto a PÅHL desk with two brackets, so on another desk fix it to the top or the wall so it can’t tip. Drag it anywhere on the desk; it turns by itself when it goes round the corner.'},
+    {id: 'none', name: 'No extra shelf', price: 0, set: {pahl: false}}]},
+  {key: 'buyChair', name: 'Chair (included)', fixed: true, need: () => 'the LOBERGET / MALSKÄR, no armrests', opts: [
+    {id: 'loberget', name: 'LOBERGET / MALSKÄR swivel chair, white', store: IK, price: 79, url: IKP + 'loberget-malskaer-swivel-chair-white-s19445469/', size: 'seat 40 × 43, 45–56 high, shell 53 wide, base 67 across', seat: [45, 56],
+      note: 'One curved shell with an open lower back.'}]},
   {key: 'buyArm', name: 'Monitor arm (included)', fixed: true, need: () => `${P.mon}″ screen on an arm that reaches 49 cm and lifts 42 cm`, opts: [
     {id: 'mountup', name: 'MOUNTUP Freelift Pro single monitor arm, white', store: AZ, price: 37.71, url: 'https://www.amazon.ca/Single-Monitor-Screen-Grommet-Freelift/dp/B0DMF71GN8', size: 'clamp or grommet, screens 4.4–22 lb',
-      note: 'Always part of the setup. In 3D, grab the monitor and drag it: it moves as far as the arm really reaches.'},]}
+      note: 'Always part of the setup. In 3D, grab the monitor and drag it: it moves as far as the arm really reaches. The clamp slides along the back edge too.'},]}
 ];
 const HARDWARE = {price: 35, text: '~$35 at Home Depot: white edge banding, 4 mending plates, 4 corner braces, #8 × 5/8″ screws, 2½″ screws for the wall strips'};
 const REC = {buyTop: 'mel', buyLegs: 'olov', buyDrawer: 'uplite', buyRiser: 'ytk65', buyShelf: 'sezan', buyLed: 'ruik', buyArm: 'mountup'};
@@ -315,6 +338,7 @@ const flip = new Set();   /* drawers tapped open (or shut, when "drawers open" i
 const Lnow = () => P.vanAt === 'left' ? P.L : FIX.L0;                                   /* west arm length */
 const vRunNow = () => vRun();
 const vRun = () => P.vanAt === 'ahead' ? FIX.NW - (P.panel && P.panelUp > 0 ? 1.8 : 0) : Lnow();
+const pLo = () => P.buyDesk === 'kj' ? 0 : pZ0();   /* on the KJELLARNE's one solid top, small things can go right into the corner */
 const vDep = () => P.vanAt === 'ahead' ? FIX.D : P.A;
 const pRun = () => P.vanAt === 'ahead' ? Lnow() : FIX.NW;
 const pDep = () => P.vanAt === 'ahead' ? P.A : FIX.D;
@@ -365,10 +389,16 @@ const CTL = [
   ['r', 'kbX', () => thing() + ' distance from the wall', 16, 65, .5],
   ['r', 'kbZ', () => thing() + ' position, ' + pcFrom(), 23, 74, .5],
   ['r', 'msGap', () => P.setup === 'study' ? 'Notebook gap, right of the book' : 'Mouse gap, right of the ' + thing().toLowerCase(), 2, 25, .5],
-  ['r', 'msDX', () => (P.setup === 'study' ? 'Notebook' : 'Mouse') + ' nearer the wall (−) or you (+)', -10, 10, .5],
+  ['r', 'msDX', () => (P.setup === 'study' ? 'Notebook' : 'Mouse') + ' nearer the wall (−) or you (+)', -25, 25, .5],
+  ['r', 'armDZ', 'Monitor arm’s clamp, along the back edge', -80, 80, 1],
+  ['h', 'Desk pad and extra shelf'],
+  ['c', 'mat', 'PLÖJA desk pad'], ['c', 'pahl', 'PÅHL shelf'],
+  ['s', 'pahlR', 'PÅHL faces', [[0, 'the room, back to the window'], [90, 'the bed, back to the west wall'], [180, 'the window'], [270, 'the west wall']]],
+  ['r', 'matX', 'Desk pad, from the wall', 0, 60, .5], ['r', 'matZ', () => 'Desk pad, ' + pcFrom(), 0, 130, .5],
+  ['r', 'pahlX', 'PÅHL, from the west wall', 8, 130, .5], ['r', 'pahlZ', 'PÅHL, from the window wall', 8, 130, .5],
   ['h', 'Chair, Jireh and Bingsu'],
   ['c', 'chair', 'Chair'], ['s', 'chairAt', 'Chair at', [['pc', 'the desk setup'], ['vanity', 'the vanity']]],
-  ['r', 'seatH', 'Seat height', 38, 62, 1],
+  ['r', 'seatH', 'Seat height', 45, 56, 1],
   ['c', 'jireh', 'Jireh (5′1″)'], ['s', 'jPose', 'Jireh is', [['stand', 'standing'], ['sit', 'sitting in the chair']]],
   ['c', 'cat', 'Bingsu the cat'], ['s', 'catAt', 'Bingsu is', [['desk', 'loafing on the desk'], ['bed', 'on the top bunk, by the ladder']]],
   ['h', 'Room and light'],
@@ -386,17 +416,77 @@ const HLP = {buyDesk: 'desk', vanAt: 'vanity', setup: 'setup', deskCol: 'desk', 
   drawers: 'drawers', drawerN: 'drawers', drOpen: 'drawers', mirOn: 'mirror', riser: 'riser', mirLight: 'lights', bulbsOn: 'lights', mirX: 'mirror', mirW: 'mirror', mirH: 'mirror',
   bTop: 'bulbs', bSide: 'bulbs', shelfN: 'shelves', shelfStyle: 'shelves', curve: 'shelves', led: 'led', ledCol: 'led', arr: 'vanity', sLX: 'shelf1', sRX: 'shelf2',
   shelfW: 'shelves', shelfD: 'shelves', shelfH: 'shelves', tiers: 'shelves', mon: 'monitor', monY: 'monitor', monX: 'monitor', monZ: 'monitor',
-  kbX: 'kb', kbZ: 'kb', msGap: 'mouse', msDX: 'mouse', chair: 'chair', chairAt: 'chair', seatH: 'chair', jireh: 'jireh', jPose: 'jireh',
+  kbX: 'kb', kbZ: 'kb', msGap: 'mouse', msDX: 'mouse', armDZ: 'monitor', mat: 'mat', matX: 'mat', matZ: 'mat', pahl: 'pahl', pahlX: 'pahl', pahlZ: 'pahl', pahlR: 'pahl', buyMat: 'mat', buyPahl: 'pahl', chair: 'chair', chairAt: 'chair', seatH: 'chair', jireh: 'jireh', jPose: 'jireh',
   day: 'window', shade: 'window', winX: 'window', winW: 'window', winSill: 'window', winH: 'window', lamp: 'lamp', ceil: 'ceiling', topM: 'bed'};
-const HLX = {vanity: ['mirror', 'bulbs', 'glow', 'riser', 'shelf1', 'shelf2', 'led'], setup: ['monitor', 'kb', 'mouse', 'study'], desk: ['top', 'arm', 'panel', 'drawers'],
+const HLX = {vanity: ['mirror', 'bulbs', 'glow', 'riser', 'shelf1', 'shelf2', 'led'], setup: ['monitor', 'kb', 'mouse', 'study', 'mat'], desk: ['top', 'arm', 'panel', 'drawers'],
   mirror: ['mirror', 'bulbs', 'glow', 'riser'], lights: ['bulbs', 'glow'], shelves: ['shelf1', 'shelf2', 'led'], shelf1: ['shelf1'], shelf2: ['shelf2']};
 
 const cl = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+/* the PÅHL shelf stands anywhere on the L, square to the walls: on the north top or the west one, whichever spot is nearer */
+function fitPahl() {
+  const go = () => { const [w, z] = pahlSize(), out = [];
+    for (const [x0, x1, z1] of [[FIX.X0, FIX.X0 + FIX.NW, FIX.D], [0, P.A, Lnow()]]) if (x1 - x0 >= w && z1 >= z) {
+      const x = cl(P.pahlX, x0 + w / 2, x1 - w / 2), zz = cl(P.pahlZ, z / 2, z1 - z / 2); out.push([Math.hypot(x - P.pahlX, zz - P.pahlZ), x, zz]); }
+    return out.sort((a, b) => a[0] - b[0])[0]; };
+  let g = go(); if (!g) { P.pahlR = (P.pahlR + 90) % 360; g = go(); }
+  if (g) { P.pahlX = Math.round(g[1] * 10) / 10; P.pahlZ = Math.round(g[2] * 10) / 10; }
+}
+/* what the PÅHL is standing in: everything on the desk as boxes in the room */
+function pahlHits(d) {
+  const [w, z] = pahlSize(), a = [P.pahlX - w / 2, P.pahlX + w / 2, P.pahlZ - z / 2, P.pahlZ + z / 2], hit = [];
+  const on = (n, M, u0, u1, v0, v1) => { const p = M(u0, v0), q = M(u1, v1), x0 = Math.min(p[0], q[0]), x1 = Math.max(p[0], q[0]), z0 = Math.min(p[1], q[1]), z1 = Math.max(p[1], q[1]);
+    if (x0 < a[1] - .05 && x1 > a[0] + .05 && z0 < a[3] - .05 && z1 > a[2] + .05 && !hit.includes(n)) hit.push(n); };
+  if (P.mirOn) { const rb = P.riser ? riserBox() : {w: P.mirW, d: P.standD}, c = P.mirX + P.mirW / 2, hw = Math.max(rb.w, P.mirW) / 2; on('the mirror', d.TV, c - hw, c + hw, 0, Math.max(rb.d, P.standD)); }
+  for (const sh of d.shelves) on('the other shelf', d.TV, sh.x, sh.x + sh.w, 0, P.shelfD);
+  if (P.setup === 'pc') {
+    if (P.monY < PAHL.h) on('the monitor', d.TP, P.monX - 6, P.monX, d.zc - d.monW / 2, d.zc + d.monW / 2);
+    const m = d.arm; on('the monitor arm', d.TP, m.px - 4.5, m.px + 4.5, m.pz - 4.5, m.pz + 4.5);
+    for (const [p, q] of [[[m.px, m.pz], [m.ex, m.ez]], [[m.ex, m.ez], [m.hx, m.hz]]]) for (let i = 0; i <= 10; i++) { const x = p[0] + (q[0] - p[0]) * i / 10, y = p[1] + (q[1] - p[1]) * i / 10; on('the monitor arm', d.TP, x - 2, x + 2, y - 2, y + 2); }
+  }
+  const kd = P.setup === 'pc' ? KB.D : P.setup === 'laptop' ? LAP.D + 6 : BOOK.D;
+  on(P.setup === 'pc' ? 'the keyboard' : P.setup === 'laptop' ? 'the laptop' : 'the book', d.TP, P.kbX - kd / 2, P.kbX + kd / 2, P.kbZ - d.kw / 2, P.kbZ + d.kw / 2);
+  on(P.setup === 'study' ? 'the notebook' : 'the mouse', d.TP, d.msX - 5.8, d.msX + 5.8, d.msZ - 3.1, d.msZ + 3.1);
+  return hit;
+}
+/* just added: the emptiest spot, back against a wall if there is one */
+function placePahl() {
+  let best = null; const h = PAHL.d / 2;
+  const at = (x, z, r, c) => { Object.assign(P, {pahlX: x, pahlZ: z, pahlR: r}); fitPahl(); if (P.pahlR !== r) return; const n = pahlHits(derive()).length * 100 + c; if (!best || n < best[0]) best = [n, P.pahlX, P.pahlZ, r]; };
+  for (let x = 32; x <= 138; x += 3) at(x, h, 0, 0);
+  for (let z = 32; z <= 140; z += 3) at(h, z, 90, 1);
+  at(FIX.X0 + FIX.NW - h, 32, 270, 250); at(32, Lnow() - h, 180, 250);
+  if (P.buyDesk === 'kj' && P.setup === 'pc' && best && best[0] >= 100) {   /* room for everything: PÅHL at the open end of the west arm, the screen's clamp slid the other way, the screen just in front */
+    const was = {...P}; Object.assign(P, {armDZ: -61, monX: 26, kbX: Math.max(P.kbX, 36), pahlX: h, pahlZ: 98, pahlR: 90}); fit(); fit();
+    if (!pahlHits(derive()).length) return;
+    P = was;
+  }
+  if (best) [, P.pahlX, P.pahlZ, P.pahlR] = best;
+  fit();
+}
+/* ---------- moving things by hand: one set of rules for the plan and the 3D room. dx, dz: how far the hand went, east and south ---------- */
+const GRAB = {kb: 'kbX', study: 'kbX', mouse: 'msDX', mat: 'matX', armb: 'armDZ', pahl: 'pahlX', mirror: 'mirX', riser: 'mirX', bulbs: 'mirX', glow: 'mirX', shelf1: 'sLX', shelf2: 'sRX', cat: 'catDU'};
+function moveBy(it, p0, dx, dz) {
+  const vA = P.vanAt === 'ahead', a = vA ? dx : dz, b = vA ? dz : -dx, u = vA ? dx : -dz, v = vA ? dz : dx, r = n => Math.round(n * 10) / 10;
+  if (it === 'kbX') { P.kbX = r(p0.kbX + a); P.kbZ = r(p0.kbZ + b); }
+  else if (it === 'msDX') { P.msDX = r(p0.msDX + a); P.msGap = r(p0.msGap - b); }
+  else if (it === 'matX') { P.matX = r(p0.matX + a); P.matZ = r(p0.matZ + b); }
+  else if (it === 'armDZ') P.armDZ = r(p0.armDZ + b);
+  else if (it === 'catDU') { P.catDU = r(p0.catDU + u); P.catDV = r(p0.catDV + v); }
+  else if (it === 'pahlX') {
+    const x = p0.pahlX + dx, z = p0.pahlZ + dz;
+    P.pahlR = p0.pahlR;
+    if (!(P.pahlR % 180) && z > FIX.D + 6 && P.A < PAHL.w) P.pahlR += 90;                                  /* round the corner onto the west arm */
+    else if (P.pahlR % 180 && x > P.A + 6 && FIX.D < PAHL.w) P.pahlR -= 90;                                /* and back under the window */
+    P.pahlX = r(x); P.pahlZ = r(z);
+  }
+  else P[it] = r(p0[it] + u);
+  fit(it); later();
+}
 /* Mirror and shelves move freely along the vanity run and can be switched off.
    They never overlap: the one you move pushes the others, and passes one once it is past its middle. */
 function fit(k) {
   Object.assign(P, MIRROR); P.buyMirror = 'own'; P.buyArm = 'mountup';   /* her mirror and the arm are hers already */
-  if (P.buyChair !== 'own') Object.assign(P, {buyChair: 'own', chW: 42, chD: 42, chBase: 46});   /* her own chair */
+  Object.assign(P, CHAIR); P.seatH = cl(P.seatH, 45, 56);   /* always the LOBERGET / MALSKÄR */
   P.sLOn = P.shelfN >= 1; P.sROn = P.shelfN === 2;
   const mk = mkt();
   Object.assign(FIX, mk ? {NW: mk.NW, D: mk.D, H: mk.H, L0: mk.L, T: mk.T, X0: mk.X0 || 0} : {NW: FIX.N, D: 49, H: 79, L0: 90, T: P.topT, X0: 0});
@@ -434,8 +524,14 @@ function fit(k) {
   if (k === 'monX') P.kbX = Math.max(P.kbX, P.monX + 8);   /* the slider nudges the keyboard; dragging the screen in 3D moves the screen only */
   P.kbX = cl(P.kbX, P.setup === 'laptop' ? 21 : 16, PD - KB.D / 2);
   if (P.setup === 'pc') P.monX = cl(P.monX, 8, P.kbX - 8);
-  P.kbZ = cl(P.kbZ, z0 + kw / 2 + 8, PL - kw / 2 - 1);
-  P.msGap = cl(P.msGap, 2, P.kbZ - kw / 2 - 2 * half - z0);
+  const zl = pLo();
+  P.kbZ = cl(P.kbZ, zl + kw / 2 + 8, PL - kw / 2 - 1);
+  P.msGap = cl(P.msGap, 2, P.kbZ - kw / 2 - 2 * half - zl);
+  P.msDX = cl(P.msDX, 6 - P.kbX, PD - 6 - P.kbX);
+  P.armDZ = armZ() - (z0 + PL) / 2;
+  P.matX = PD >= MATS.D ? cl(P.matX, MATS.D / 2, PD - MATS.D / 2) : MATS.D / 2; P.matZ = cl(P.matZ, zl + MATS.L / 2, PL - MATS.L / 2);
+  P.buyMat = P.mat ? 'ploeja' : 'none'; P.buyPahl = P.pahl ? 'pahl' : 'none';
+  fitPahl();
   if (P.setup === 'pc') {   /* the arm: the screen goes only where the arm reaches, and no lower than the desk */
     const mh = MON[P.mon][1], mw = MON[P.mon][0];
     P.monZ = cl(P.monZ, Math.max(mw / 2 + 1, z0 ? z0 - 12 + mw / 2 : 0), PL + 12 - mw / 2);   /* may hang a little past the PC desk's ends */
@@ -491,7 +587,7 @@ function derive() {
   });
   /* drawers: only under the stretch of the vanity whose front edge is open (never buried in the corner of the L),
      with their fronts flush with that edge. A stack goes at the open end, a slim drawer under the mirror */
-  const drs = [], oLo = vA ? Math.max(0, P.A - FIX.X0) : 0, oHi = vA ? VL : L - D;
+  const drs = [], oLo = vA ? Math.max(0, P.A - FIX.X0) : 0, oHi = vA ? (mkt() && mkt().open) || VL : L - D;
   const eLo = vA ? .5 : 5.5, eHi = vA ? (P.panel ? 2.5 : 5.5) : .5;   /* clear of the legs */
   let stack = null, stackW = null, noStack = '', slimRoom = 0;
   if (P.drawers === 'stack' || P.drawers === 'both') {
@@ -520,17 +616,16 @@ function derive() {
     const w = P.drW ? (P.drW <= hi - lo ? P.drW : 0) : Math.min(cl(P.mirOn ? P.mirW : 50, 30, 60), hi - lo), dd = Math.min(P.drD, VD - 2);
     if (w >= 20) drs.push({id: 's0', kind: 'slim', u0: cl(mc - w / 2, lo, hi - w), w, y0: H - T - P.drH - 1, h: P.drH, v0: VD - dd, dep: dd});
   }
-  const cat = {u: vA ? VL - 16 : 16, v: P.shelfD + 14};
+  const cat = {u: (vA ? VL - 16 : 16) + P.catDU, v: P.shelfD + 14 + P.catDV};
+  if (P.catDU || P.catDV) { cat.u = cl(cat.u, 20, VL - 14); cat.v = cl(cat.v, 9, VD - 7); P.catDU = cat.u - (vA ? VL - 16 : 16); P.catDV = cat.v - P.shelfD - 14; }
   const glow = P.mirOn && P.mirLight === 'glow', topN = glow ? 0 : P.bTop, sideN = glow ? 0 : P.bSide;
   const kw = kwid(), half = P.setup === 'study' ? 10.5 : 3.2;
   const msX = P.kbX + P.msDX, msZ = P.kbZ - kw / 2 - P.msGap - half;
-  /* desk mat under the keyboard and mouse */
-  const mat = {x0: Math.max(0, P.kbX - 10), x1: Math.min(PD, P.kbX + 10), z0: Math.max(pZ0(), msZ - 7), z1: Math.min(PL, P.kbZ + kw / 2 + 4)};
   const arm = armPose(H, P.monX - 5, H + P.monY + monH * .55, zc);
   const ctx = {L, TV, TP, VL, VD, nV: vA ? [0, 1] : [1, 0], nP: vA ? [1, 0] : [0, 1], stackW};
   const {chX, chZ, chYaw, fits, far} = placeChair(ctx);
   const sit = P.chair && P.jPose === 'sit';
-  return {arm, slimRoom, vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, noStack, glow, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, mat, kw,
+  return {arm, slimRoom, vA, L, VL, VD, PL, PD, TV, TP, rz, monW, monH, zc, bx, shelves, drs, stack, noStack, glow, cat, topN, sideN, bulbs: topN + 2 * sideN, msX, msZ, kw,
     chX, chZ, chYaw, fits, far, sit, tierGap: (P.shelfH - 1.5) / P.tiers, EW: FIX.EW, tower: towerBox(L), ub: P.topM - 22, post: P.topM + 25, catBed: {x: bx + 22, y: P.topM, z: FIX.BL - 40}};
 }
 /* what Jireh is doing: at the vanity, her makeup; at the desk, whatever the setup is for; standing, petting Bingsu if he is on the bunk, else her phone */
@@ -589,7 +684,7 @@ function placeChair(c) {
     const clear = (rs, p) => !rs.some(r => polyHit(p, r));
     const fits = !base.some(r => circleHit(chX, chZ, P.chBase / 2, r))
       && clear(low, box(-P.chW / 2 - .5, P.chW / 2 + .5, -P.chD / 2 + .5, P.chD / 2 + 1.5))    /* seat */
-      && clear(high, box(-19.5, 19.5, -25, -19.5))    /* backrest */
+      && clear(high, box(-19, 19, -31, -20))      /* the shell's back, above the desk top */
       && clear(low, box(-13, 13, 23, 36))             /* her shins, feet tucked */
       && clear(high, box(-15.5, 15.5, -14, 8));       /* her body */
     return {chX, chZ, chYaw, fits};
@@ -647,11 +742,11 @@ function syncInputs() {
   const mx = {mirX: VL - P.mirW, sLX: VL - P.shelfW, sRX: VL - P.shelfW, monX: pDep() - 13, kbX: pDep() - KB.D / 2, kbZ: pRun() - kw / 2 - 1, monZ: pRun() + 12 - MON[P.mon][0] / 2,
     shelfW: P.shelfN === 1 ? 45 : 25, bTop: Math.floor((P.mirW - 10) / 4.4) + 1, bSide: Math.floor((P.mirH - 14) / 4.4) + 1,
     winX: FIX.EW - 40, winSill: P.ceil - 45, winH: P.ceil - P.winSill - 5, winW: FIX.EW};
-  const mn = {kbZ: pZ0() + kw / 2 + 8, monZ: pZ0() ? pZ0() - 12 + MON[P.mon][0] / 2 : MON[P.mon][0] / 2 + 1};
+  const mn = {kbZ: pLo() + kw / 2 + 8, monZ: pZ0() ? pZ0() - 12 + MON[P.mon][0] / 2 : MON[P.mon][0] / 2 + 1};
   const off = {mirX: !P.mirOn, mirW: !P.mirOn, mirH: !P.mirOn, bTop: !P.mirOn || P.mirLight === 'glow', bSide: !P.mirOn || P.mirLight === 'glow', riser: !P.mirOn, mirLight: !P.mirOn, bulbsOn: !P.mirOn, curve: noSh || P.shelfStyle !== 'curved',
     sLX: !P.sLOn, sRX: !P.sROn, shelfW: noSh, shelfD: noSh, shelfH: noSh, tiers: noSh, shelfStyle: noSh, led: noSh, ledCol: noSh || !P.led,
     seatH: !P.chair, chairAt: !P.chair, jPose: !P.chair || !P.jireh, L: P.vanAt !== 'left', panelUp: !P.panel,
-    mon: P.setup !== 'pc', monY: P.setup !== 'pc', monX: P.setup !== 'pc', monZ: P.setup !== 'pc', drawerN: !stack, drOpen: P.drawers === 'none'};
+    mon: P.setup !== 'pc', monY: P.setup !== 'pc', monX: P.setup !== 'pc', monZ: P.setup !== 'pc', drawerN: !stack, drOpen: P.drawers === 'none', armDZ: P.setup !== 'pc', matX: !P.mat, matZ: !P.mat, pahlX: !P.pahl, pahlZ: !P.pahl, pahlR: !P.pahl};
   CTL.forEach((c, i) => {
     if (c[0] === 'h') { if (typeof c[1] === 'function') document.getElementById('h_' + i).textContent = c[1](); return; }
     if (c[0] === 'b') return;
@@ -683,7 +778,7 @@ const after = () => { if (pov) aimPOV(); };
 for (const c of CTL) {
   const k = c[1];
   if (c[0] === 'r') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = +e.target.value; shopTouch(k); fit(k); update(); });
-  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; shopTouch(k); if (k === 'drOpen') flip.clear(); fit(k); update(); after(); });
+  if (c[0] === 'c') document.getElementById('c_' + k).addEventListener('change', e => { P[k] = e.target.checked; shopTouch(k); if (k === 'drOpen') flip.clear(); fit(k); if (k === 'pahl' && P.pahl) placePahl(); update(); after(); });
   if (c[0] === 's') document.getElementById('c_' + k).addEventListener('change', e => { const v = e.target.value; if (k === 'buyDesk') { shopPick(k, v); return; } P[k] = isNaN(+v) ? v : +v; shopTouch(k); fit(k); update(); after(); });
   if (c[0] === 'k') document.getElementById('c_' + k).addEventListener('input', e => { P[k] = e.target.value; update(); });
 }
@@ -734,23 +829,30 @@ for (const ev of ['input', 'change', 'pointerdown', 'focusin']) ctl.addEventList
 ctl.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const r = e.target.closest('[data-hl]'); if (r) setHL(r.dataset.hl); });
 
 /* drag the mirror and shelves along the wall, in the plan or the elevation they face */
-const DIR = {};
+const DIR = {}; let planS = 1;
 let queued = false;
 const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
 for (const id of ['plan', 'north', 'west']) {
   const fig = document.getElementById(id);
-  let k = null, x0 = 0, y0 = 0, v0 = 0;
+  let k = null, x0 = 0, y0 = 0, v0 = 0, mv = null, p0 = null;
   fig.addEventListener('pointerdown', e => {
+    const m = e.target.closest('[data-mv]');
+    if (m) { mv = m.dataset.mv; p0 = {...P}; x0 = e.clientX; y0 = e.clientY; e.preventDefault(); setHL(mv === 'mon' ? 'monX' : mv === 'catDU' ? 'cat' : mv, true); try { fig.setPointerCapture(e.pointerId); } catch (_) {} return; }
     const t = e.target.closest('[data-k]'); if (!t) return;
     k = t.dataset.k; x0 = e.clientX; y0 = e.clientY; v0 = P[k]; e.preventDefault(); setHL(k, true);
     try { fig.setPointerCapture(e.pointerId); } catch (_) {}
   });
   fig.addEventListener('pointermove', e => {
+    if (mv) {
+      const dx = (e.clientX - x0) / planS, dz = (e.clientY - y0) / planS;
+      if (mv === 'mon') { const vA = P.vanAt === 'ahead'; P.monX = p0.monX + (vA ? dx : dz); P.monZ = p0.monZ + (vA ? dz : -dx); fit('monDrag'); later(); } else moveBy(mv, p0, dx, dz);
+      return;
+    }
     if (!k) return;
     const [a, b] = DIR[id], du = ((e.clientX - x0) * a + (e.clientY - y0) * b) / (a * a + b * b);
     P[k] = Math.round((v0 + du) * 2) / 2; fit(k); later();
   });
-  const end = () => { if (k) setHL(k); k = null; };
+  const end = () => { if (k) setHL(k); if (mv) { setHL(null); after(); } k = mv = null; };
   fig.addEventListener('pointerup', end); fig.addEventListener('pointercancel', end);
 }
 document.getElementById('reset').addEventListener('click', () => { P = {...DEF}; flip.clear(); fit(); update(); after(); });
@@ -797,6 +899,9 @@ function chairPts(d, x0, x1, z0, z1) {
   const c = Math.cos(d.chYaw), s = Math.sin(d.chYaw);
   return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => [d.chX + x * c + z * s, d.chZ - x * s + z * c]);
 }
+/* LOBERGET shell from above: its rim, 53 wide, from the seat's front lip to the top of the back */
+const lobRim = a => { const s = (1 - Math.cos(a)) / 2; return [Math.sign(Math.sin(a)) * 26.5 * Math.abs(Math.sin(a)) ** .8, 33 * s - 3 * Math.sin(Math.PI * s), 25 - 55.5 * s]; };
+function chairOutline(d) { const c = Math.cos(d.chYaw), s = Math.sin(d.chYaw), o = []; for (let i = 0; i < 40; i++) { const [x, , z] = lobRim(i * Math.PI / 20); o.push([d.chX + x * c + z * s, d.chZ - x * s + z * c]); } return o; }
 /* outline of a curved shelf board: its chosen front corners are rounded */
 /* the fan-shaped corner shelf: a quarter circle, its corner against both walls */
 function fanPts(sh) { const R = Math.min(sh.w, P.shelfD), pts = [[sh.x, 0], [sh.x + R, 0]]; for (let i = 1; i <= 16; i++) { const a = i / 16 * Math.PI / 2; pts.push([sh.x + R * Math.cos(a), R * Math.sin(a)]); } return pts; }
@@ -811,7 +916,7 @@ function curvePts(sh, z0, sd) {
 /* ---------- plan, looking down ---------- */
 function drawPlan() {
   const box = document.getElementById('plan'), d = derive(), {N, D} = FIX, L = d.L;
-  const x0 = FIX.X0, f = frame(box, -34, d.bx + 48, -38, L + 22, false), {X, Y, s} = f;
+  const x0 = FIX.X0, f = frame(box, -34, d.bx + 48, -38, L + 22, false), {X, Y, s} = f; planS = s;
   const scr = (M, a, b) => { const [x, z] = M(a, b); return [X(x), Y(z)]; };
   /* draw in a setup's own frame, in cm */
   const gM = M => { const p0 = scr(M, 0, 0), pu = scr(M, 1, 0), pv = scr(M, 0, 1); return `<g transform="matrix(${pu[0] - p0[0]} ${pu[1] - p0[1]} ${pv[0] - p0[0]} ${pv[1] - p0[1]} ${p0[0]} ${p0[1]})">`; };
@@ -867,34 +972,39 @@ function drawPlan() {
   /* Bingsu, loafing on the counter, facing the room */
   if (P.cat && P.catAt === 'desk') {
     const cx = d.cat.u, cz = d.cat.v;
-    o += `<g data-p="cat">${VG}`;
+    o += `<g data-mv="catDU" data-p="cat">${VG}`;
     o += el('path', {d: `M${cx + 12},${cz} Q${cx + 6},${cz + 11} ${cx - 9},${cz + 8}`, fill: 'none', stroke: CAT.s, 'stroke-width': 3.2, 'stroke-linecap': 'round', style: 'vector-effect:none'});
     o += el('ellipse', {cx, cy: cz, rx: 13, ry: 7.5, fill: CAT.b, stroke: S.line, 'stroke-width': 1});
     for (const sd of [-1, 1]) o += pgon([[cx - 13, cz + sd * 1.5], [cx - 15.5, cz + sd * 6], [cx - 17, cz + sd * 2.5]], {fill: CAT.s, stroke: 'none'});
     o += circ(cx - 15, cz, 5.2, {fill: CAT.h, stroke: S.line, sw: 1}) + '</g></g>';
   }
-  /* desk setup, in its own frame: x out from its wall, z along it */
+  /* desk setup, in its own frame: x out from its wall, z along it. Anything with data-mv can be dragged about */
+  if (P.mat) o += `<g data-mv="matX" data-p="mat">${PG}` + rect(P.matX - MATS.D / 2, P.matZ - MATS.L / 2, MATS.D, MATS.L, {sw: 1.2, rx: 4, dash: '2 3', fill: 'rgba(220,235,255,.07)'}) + '</g></g>';
   const mX = P.monX, ex = mX / 2 + 1, ez = d.zc + 9;
   if (P.setup === 'pc') {
     const a = d.arm;
-    o += `<g data-p="monitor">${PG}` + circ(a.px, a.pz, 4.5, {sw: 1.2}) + circ(a.px, a.pz, 1.6, {stroke: S.line, sw: 1.5});
+    o += `<g data-mv="armDZ" data-p="monitor">${PG}` + circ(a.px, a.pz, 4.5, {sw: 1.2, stroke: S.line, fill: 'rgba(220,235,255,.1)'}) + circ(a.px, a.pz, 1.6, {stroke: S.line, sw: 1.5}) + `</g></g><g data-mv="mon" data-p="monitor">${PG}`;
     o += el('polyline', {points: `${a.px},${a.pz} ${a.ex},${a.ez} ${a.hx},${a.hz}`, fill: 'none', stroke: S.line, 'stroke-width': 2.5});
     o += rect(mX - 3, d.zc - d.monW / 2, 3, d.monW, {fill: 'rgba(220,235,255,.3)', sw: 2}) + '</g></g>' + lab(d.TP, mX - 7, d.zc + 21, 'monitor', {rot: true});
-    o += `<g data-p="kb">${PG}` + rect(d.mat.x0, d.mat.z0, d.mat.x1 - d.mat.x0, d.mat.z1 - d.mat.z0, {sw: 1, dash: '2 3'});
-    o += rect(P.kbX - KB.D / 2, P.kbZ - KB.W / 2, KB.D, KB.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, P.kbX, P.kbZ, 'keyboard', {rot: true});
+    o += `<g data-mv="kbX" data-p="kb">${PG}` + rect(P.kbX - KB.D / 2, P.kbZ - KB.W / 2, KB.D, KB.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, P.kbX, P.kbZ, 'keyboard', {rot: true});
   } else if (P.setup === 'laptop') {
     const lx0 = P.kbX - LAP.D / 2 - 3, back = LAP.S * Math.sin(LAP.tilt);
-    o += `<g data-p="kb">${PG}` + rect(lx0, P.kbZ - LAP.W / 2, LAP.D, LAP.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'});
+    o += `<g data-mv="kbX" data-p="kb">${PG}` + rect(lx0, P.kbZ - LAP.W / 2, LAP.D, LAP.W, {sw: 1.2, fill: 'rgba(220,235,255,.1)'});
     o += rect(lx0 - back, P.kbZ - LAP.W / 2, back, LAP.W, {sw: 1.2, fill: 'rgba(220,235,255,.3)'}) + rect(lx0 + LAP.D - 9, P.kbZ - 5, 6, 10, {sw: 1}) + '</g></g>';
     o += lab(d.TP, lx0 + 7, P.kbZ, 'laptop', {rot: true});
   } else {
     const bx0 = P.kbX - BOOK.D / 2, bz0 = P.kbZ - BOOK.W / 2, lz = cl(P.kbZ + BOOK.W / 2 + 12, 8, d.PL - 8), cz = cl(d.msZ - 19, 5, d.PL - 5);
-    o += `<g data-p="kb">${PG}` + rect(bx0, bz0, BOOK.D, BOOK.W, {sw: 1.2, fill: 'rgba(220,235,255,.12)'}) + ln(bx0, P.kbZ, bx0 + BOOK.D, P.kbZ, {sw: 1}) + '</g></g>';
+    o += `<g data-mv="kbX" data-p="kb">${PG}` + rect(bx0, bz0, BOOK.D, BOOK.W, {sw: 1.2, fill: 'rgba(220,235,255,.12)'}) + ln(bx0, P.kbZ, bx0 + BOOK.D, P.kbZ, {sw: 1}) + '</g></g>';
     o += `<g data-p="study">${PG}` + circ(9, lz, 6.5, {stroke: S.line, sw: 1.2}) + rect(3, cl(P.kbZ - 4, 2, d.PL - 30), 17, 24, {sw: 1, dash: '3 2'}) + circ(6, cz, 3.5, {stroke: S.line, sw: 1.2}) + '</g></g>';
     o += lab(d.TP, P.kbX, P.kbZ - 7, 'book', {rot: true}) + lab(d.TP, 9, lz + 11, 'lamp', {rot: true});
   }
-  if (P.setup === 'study') o += `<g data-p="mouse">${PG}` + rect(d.msX - 7.5, d.msZ - 10.5, 15, 21, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, d.msX, d.msZ, 'notes', {rot: true});
-  else o += `<g data-p="mouse">${PG}` + el('ellipse', {cx: d.msX, cy: d.msZ, rx: 5.8, ry: 3.1, fill: 'rgba(220,235,255,.1)', stroke: S.line, 'stroke-width': 1.2}) + '</g></g>';
+  if (P.setup === 'study') o += `<g data-mv="msDX" data-p="mouse">${PG}` + rect(d.msX - 7.5, d.msZ - 10.5, 15, 21, {sw: 1.2, fill: 'rgba(220,235,255,.1)'}) + '</g></g>' + lab(d.TP, d.msX, d.msZ, 'notes', {rot: true});
+  else o += `<g data-mv="msDX" data-p="mouse">${PG}` + el('ellipse', {cx: d.msX, cy: d.msZ, rx: 5.8, ry: 3.1, fill: 'rgba(220,235,255,.1)', stroke: S.line, 'stroke-width': 1.2}) + '</g></g>';
+  if (P.pahl) {   /* PÅHL: its box, a heavy line along its back; amber when it stands in something */
+    const [w, z] = pahlSize(), bad = pahlHits(d).length, x = P.pahlX - w / 2, y = P.pahlZ - z / 2, q = P.pahlR, c = bad ? S.bulb : S.line;
+    o += `<g data-mv="pahlX" data-p="pahl">` + rect(X(x), Y(y), w * s, z * s, {fill: bad ? 'rgba(255,210,122,.2)' : 'rgba(127,216,255,.14)', stroke: c, sw: 1.8});
+    o += q === 0 ? ln(X(x), Y(y + 1), X(x + w), Y(y + 1), {sw: 3.5, stroke: c}) : q === 180 ? ln(X(x), Y(y + z - 1), X(x + w), Y(y + z - 1), {sw: 3.5, stroke: c}) : q === 90 ? ln(X(x + 1), Y(y), X(x + 1), Y(y + z), {sw: 3.5, stroke: c}) : ln(X(x + w - 1), Y(y), X(x + w - 1), Y(y + z), {sw: 3.5, stroke: c});
+    o += '</g>' + txt(X(P.pahlX), Y(P.pahlZ), 'PÅHL', {rot: !!(q % 180)}); }
   /* bunk bed: only its corner, cut off with break lines */
   const bx = d.bx, cutX = bx + 42, cutZ = Math.max(L, 90) + 14;
   o += `<clipPath id="bedclip"><rect x="${X(bx - 1)}" y="${Y(-1)}" width="${(cutX - bx + 1) * s}" height="${(cutZ + 1) * s}"/></clipPath><g clip-path="url(#bedclip)" data-p="bed">`;
@@ -905,7 +1015,7 @@ function drawPlan() {
   /* chair, seen from above */
   if (P.chair) {
     const pg = pts => pgon(pts.map(([x, z]) => [X(x), Y(z)]), {fill: 'rgba(255,210,122,.08)', stroke: S.bulb, sw: 1.2});
-    o += `<g data-p="chair">` + pg(chairPts(d, -21, 21, -20, 22)) + pg(chairPts(d, -19, 19, -24.5, -19.5)) + '</g>';
+    o += `<g data-p="chair">` + pg(chairOutline(d)) + pg(chairPts(d, -15, 15, -21, -20)) + '</g>';
     o += txt(X(d.chX), Y(d.chZ), 'chair', {fill: 'var(--bulb)'});
   }
   /* the open counter in front of the mirror */
@@ -932,7 +1042,7 @@ function drawElev(id) {
   const vTop = Math.max(P.mirOn ? rz + P.mirH : 0, P.shelfN ? P.shelfH : 0, isN && P.panel ? P.panelUp : 0);
   const pTop = Math.max(P.setup === 'pc' ? P.monY + d.monH : P.setup === 'laptop' ? 24 : 40, isN && P.panel ? P.panelUp : 0);
   const wb = isN ? null : westBoard(d);
-  const topY = Math.max(H + (vHere ? vTop : pTop) + 6, isN ? Math.max(d.post + 3, P.winSill + P.winH + 6) : wb ? wb.y0 + wb.h + 6 : 0);
+  const topY = Math.max(H + (vHere ? vTop : pTop) + 6, P.pahl ? FIX.H + PAHL.h + 6 : 0, isN ? Math.max(d.post + 3, P.winSill + P.winH + 6) : wb ? wb.y0 + wb.h + 6 : 0);
   const x1 = isN ? d.bx + 46 : len + 22;
   const f = frame(box, -36, x1, -4, topY + 14, true), {X, Y, s} = f; DIR[id] = [s, 0];
   const W = isN ? x => X(x) : z => X(L - z);                           /* room position to screen */
@@ -950,6 +1060,8 @@ function drawElev(id) {
       o += '</g>' + txt(X((x0 + xe) / 2), Y(wt - 6), 'window', {fill: 'var(--soft)'});
       o += dim(X(x0 - 6), Y(0), X(x0 - 6), Y(P.winSill), f1(P.winSill) + ' sill', {right: true});
     } }
+  if (P.pahl) { const [w, z] = pahlSize(), a = isN ? P.pahlX - w / 2 : P.pahlZ - z / 2, b = a + (isN ? w : z), face = b - a > 20;
+    o += `<g data-p="pahl">` + wr(a, b, FIX.H, FIX.H + PAHL.h, {fill: 'rgba(127,216,255,.08)', sw: 1.5}) + (face ? PAHL.y.map(y => wr(a, b, FIX.H + y, FIX.H + y + 1.6, {sw: 1})).join('') : '') + '</g>' + txt((W(a) + W(b)) / 2, Y(FIX.H + PAHL.h - 6), 'PÅHL', {rot: !face}); }
   /* the cork board or pegboard on the west wall */
   if (wb) {
     o += `<g data-p="board">` + wr(wb.z0, wb.z0 + wb.w, wb.y0, wb.y0 + wb.h, {fill: 'rgba(220,235,255,.08)', sw: 1.5}) + '</g>' + txt(W(wb.z0 + wb.w / 2), Y(wb.y0 + wb.h / 2 - 2), P.board === 'cork' ? 'cork board' : 'pegboard');
@@ -966,6 +1078,11 @@ function drawElev(id) {
       for (const [a, b] of tops) o += wr(a, b, p.h - body, p.h - pt, {sw: 1.2}) + wr(a, b, p.h - pt, p.h, {fill: 'rgba(255,255,255,.18)', sw: 2});
       o += '</g>';
       for (const r of pcFeet(p)) { const [a, b] = span(r); o += wr(a, b, 0, p.h - body, {sw: 1}); }
+      if (p.k === 'kjellarne' && isN === (p.wall === 'n')) {   /* its back rail, and the cabinet face on */
+        const u = p.h - pt, e = p.u0 + p.len, a = e - KJ.cw + KJ.t, b = e - KJ.t;
+        o += wr(isN ? KJ.leg : 1, e - KJ.cw, u - 20, u, {sw: 1}) + wr(a, b, 0, 6, {sw: 1});
+        o += isN ? wr(a, b, u - 10.3, u - .3, {sw: 1}) + wr(a, b, 7.8, u - 14, {sw: 1}) : [6, 36, 58].map(y => wr(a, b, y, y + KJ.t, {sw: 1})).join('');
+      }
     }
   } else {
   o += `<g data-p="${isN ? 'top' : 'arm'}">` + rect(X(0), Y(H), len * s, T * s, {fill: deskFill(), sw: 2}) + '</g>';
@@ -1099,12 +1216,14 @@ function drawParts() {
     ['Monitor', `${P.mon}": ${f1(d.monW)} × ${f1(d.monH)}`, `on a monitor arm: screen ${P.monY} above the desk, ${P.monX} out from the wall, centred ${f1(d.zc)} ${pcFrom()}`],
     ['Monitor arm clamp', 'clamps on the back edge', 'needs about 2 cm free behind the desk for the clamp'],
     ['60% keyboard', `${KB.W} × ${KB.D}`, `centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`],
-    ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard, on a desk mat about ${f1(d.mat.x1 - d.mat.x0)} × ${f1(d.mat.z1 - d.mat.z0)}`]);
+    ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard`]);
   else if (P.setup === 'laptop') rows.push(['Laptop', `${LAP.W} × ${LAP.D}`, `14-inch, open; centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`], ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the laptop`]);
   else rows.push(['Study things', 'book, notebook, lamp', `open textbook ${BOOK.W} × ${BOOK.D} at ${f1(P.kbZ)} ${pcFrom()}, notebook and pen to its right, a desk lamp, a pen cup and a stack of books by the wall`]);
   rows.push(['Bunk bed', `about 100 × 200 × ${f1(d.post)}`, `${f1(FIX.WB - FIX.X0 - FIX.NW)} to the right of the desk, against the east wall (twin size); top mattress ${f1(P.topM)} from the floor` + (Math.abs(P.topM - J.chin + 7.62) < .6 ? ', 3 in below Jireh’s chin' : '')]);
   if (d.tower) rows.push(['PC tower', 'about 20 × 45 × 45', mkt() ? 'on the floor in the corner, under the west end of the desk by the window' : P.towerAt === 'corner' ? 'on the floor under the east end of the north run, at the bed side' : 'on the floor under the south end of the west arm, against the west wall, front facing the room']);
-  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high, ${f1(P.chW)} × ${f1(P.chD)}, base ${f1(P.chBase)} across`, `compact, armless, with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'}` + (!d.fits ? '. There is no clear spot for it here: something is in the way' : d.far ? '. There is no room to sit right at it, so it stands at the nearest clear spot' : '')]);
+  if (P.mat) rows.push(['Desk pad', `${MATS.L} × ${MATS.D}`, `IKEA PLÖJA, white/transparent; its middle ${f1(P.matX)} from the wall, ${f1(P.matZ)} ${pcFrom()}`]);
+  if (P.pahl) { const on = pahlHits(d); rows.push(['Extra shelf', `${PAHL.w} × ${PAHL.d} × ${PAHL.h}`, `IKEA PÅHL add-on unit, three shelves; its middle ${f1(P.pahlX)} from the west wall, ${f1(P.pahlZ)} from the window wall` + (on.length ? '. It is standing in ' + on.join(' and ') : '')]); }
+  if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high, ${f1(P.chW)} × ${f1(P.chD)}, base ${f1(P.chBase)} across`, `IKEA LOBERGET / MALSKÄR, white: a one-piece shell with an open lower back, no armrests, on five castors; at the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'}` + (!d.fits ? '. There is no clear spot for it here: something is in the way' : d.far ? '. There is no room to sit right at it, so it stands at the nearest clear spot' : '')]);
   if (P.jireh) {
     const elbow = Math.round(P.seatH + 24), gap = H - elbow;
     rows.push(['Jireh', '155 tall (5′1″)', gap > 3
@@ -1149,12 +1268,12 @@ function resetView() { camera.position.set(40, 205, 335); controls.target.set(60
 const COL = {bed: 0xcdb593, mattress: 0xf5f0ea, blanketL: 0xb9a7e8, blanketU: 0xf2a7c3, pillow: 0xffffff, hole: 0x0b0b0e, leg: 0xf4f1ec,
   wall: 0xefe7f3, ceiling: 0xf7f3f8, floor: 0xb9a184, base: 0xfbf8fb, frame: 0xffffff, glass: 0xbfd8f2, black: 0x1d1f24, shelf: 0xf7f3ee,
   winFrame: 0xf8f6f2, winGlass: 0xcfe6f7, shade: 0xf1eadf, kbcase: 0xeeeaf3, key: 0xfbfaff, keyA: 0xf2a7c3, keyB: 0xc5b4ef, mouse: 0xf4f2f7, wheel: 0x8a8d96,
-  deskmat: 0xc9bfe0, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, slipper: 0xf6d3df, dark: 0x1b1416, lip: 0xd9827f, eyeW: 0xfbf8f5, iris: 0x5a3521, blush: 0xf59aa8, bow: 0xf4a6c2, frame: 0xc9a27e, fixture: 0xfffaf0,
+  ploeja: 0xe6edf1, chair: 0xe9e1ef, chairBase: 0x2b2c31, skin: 0xf1c7a5, hair: 0x2a1914, top: 0xf2b8c8, pants: 0x464a5e, sock: 0xf7f4f0, slipper: 0xf6d3df, dark: 0x1b1416, lip: 0xd9827f, eyeW: 0xfbf8f5, iris: 0x5a3521, blush: 0xf59aa8, bow: 0xf4a6c2, frame: 0xc9a27e, fixture: 0xfffaf0,
   handle: 0xd6bd88, inner: 0xf3eee6, laptop: 0xd8d5dd, lapKey: 0x45434b, paper: 0xfbf8f1, cover: 0x8fb3d9, notebook: 0xf2b8c8, pen: 0x2b2c31, lampC: 0xf4f1ec, cup: 0xc5b4ef,
   olov: 0xf3f2ef, woodW: 0xf4f1ea, foot: 0xdedbd5, steelW: 0xf4f4f2, chrome: 0xd9dde2, bamboo: 0xd8b98a, cushionG: 0xbcb7ad, leatherW: 0xf6f1e8, flintan: 0xd9cfc4, flintanBase: 0x8d8a86, mesh: 0xcfc4b8, ledBar: 0xeceef0, mirFrame: 0xf7f7f5,
   brush: 0x2b2c31, brushTip: 0xe79aa8, compact: 0xe8c8d4, phone: 0x2b2c31, corkFrame: 0xf4f1ec, peg: 0xe3d8f5, pegItem: 0xf2b8c8,
   mWhite: 0xf3f2ee, mOff: 0xece5d6, mOak: 0xd9be95};
-const SPEC = {mWhite: {roughness: .5}, mOff: {roughness: .6}, mOak: {roughness: .7}, olov: {roughness: .4}, steelW: {roughness: .45}, woodW: {roughness: .6}, chrome: {roughness: .12, metalness: .9}, leatherW: {roughness: .45}, mirFrame: {roughness: .35}, mesh: {transparent: true, opacity: .55}, ledBar: {roughness: .35},
+const SPEC = {ploeja: {roughness: .35, transparent: true, opacity: .62}, mWhite: {roughness: .5}, mOff: {roughness: .6}, mOak: {roughness: .7}, olov: {roughness: .4}, steelW: {roughness: .45}, woodW: {roughness: .6}, chrome: {roughness: .12, metalness: .9}, leatherW: {roughness: .45}, mirFrame: {roughness: .35}, mesh: {transparent: true, opacity: .55}, ledBar: {roughness: .35},
   glass: {roughness: .08, metalness: .6}, winGlass: {transparent: true, opacity: .14, roughness: .05, depthWrite: false},
   hair: {roughness: .5}, dark: {roughness: .4}, handle: {roughness: .3, metalness: .7}, compact: {roughness: .3, metalness: .6}, laptop: {roughness: .35, metalness: .5}};
 /* canvas pictures: the view out of the window (Vancouver: mountains and towers) and the desktop on the screen */
@@ -1391,7 +1510,7 @@ function build3DCore() {
   const mat = k => { const key = k + '|' + part; return mats[key] || (mats[key] = reg(bp ? new THREE.MeshBasicMaterial({color: 0x2f6fc0, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide})
     : k === 'wood' ? deskMat() : new THREE.MeshStandardMaterial(Object.assign({color: COL[k], roughness: .7, metalness: 0}, SPEC[k] || {}, k === 'chrome' ? {envMap: envTex(), envMapIntensity: 1} : {})))); };
   const edgeMat = () => edgeMats[part] || (edgeMats[part] = reg(new THREE.LineBasicMaterial({color: 0xdcebff})));
-  const add = o => { tgt.add(o); return o; };
+  const add = o => { tgt.add(o); o.userData.part = part; return o; };
   const edges = (g, o) => { if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edgeMat()); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); } };
   const basic = c => reg(new THREE.MeshBasicMaterial({color: c}));
   function box(w, h, dd, x, y, z, k, noEdge) {
@@ -1501,8 +1620,28 @@ function build3DCore() {
       box(len - 3.6, 15, dep, 1.8, h - 15, 0, 'mWhite'); box(len - 3.6, 10, 1.6, 1.8, h - 25, 0, 'mWhite');
       box(len * .5 - 2.8, 1.8, dep - 2, 1.8, h - .2, 1, 'mWhite');                    /* lid, shut */
       box(len * .5 - 2.8, 12, .6, len * .5 + 1, h - 13.5, dep - .2, 'mWhite'); box(8, 1, .6, len * .75 - 4, h - 7.5, dep + .3, 'hole');
-    } else if (p.k === 'kjellarne') {   /* KJELLARNE: top and the side panel at its open end (on the west wall this frame runs south to north) */
-      box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(1.8, h - 2.5, dep, p.wall === 'n' ? len - 1.8 : 0, 0, 0, 'mWhite');
+    } else if (p.k === 'kjellarne') {   /* KJELLARNE, built true to the manual (on the west wall this frame runs south to north) */
+      const nn = p.wall === 'n', cw = KJ.cw, t = KJ.t, u = h - 2.5, cx = nn ? len - cw : 0, cd = nn ? dep - 1 : KJ.sd, iw = cw - 2 * t, ix = cx + t;
+      box(len, 2.5, dep, 0, u, 0, 'mWhite');
+      box(t, u, cd, cx, 0, 0, 'mWhite'); box(t, u, cd, cx + cw - t, 0, 0, 'mWhite');                       /* cabinet sides */
+      box(iw, 6, t, ix, 0, cd - t - .8, 'mWhite'); box(iw, t, cd - 1, ix, 6, 0, 'mWhite');                   /* plinth and bottom */
+      if (nn) {
+        box(KJ.leg, u, t, 0, 0, 1, 'mWhite'); box(cx - KJ.leg, 20, t, KJ.leg, u - 20, 1, 'mWhite');          /* flat corner leg, back rail */
+        box(iw, u - 7, .5, ix, 7, .6, 'mWhite'); box(iw, t, cd - 5, ix, 34, 1, 'mWhite');                    /* cabinet back, its shelf */
+        const c = new THREE.CylinderGeometry(4, 4, .3, 32), ring = new THREE.TorusGeometry(4, .35, 8, 36);   /* cable outlet near the corner */
+        const hm = add(new THREE.Mesh(c, mat('hole'))); hm.position.set(9, h, 21); const rm = add(new THREE.Mesh(ring, mat('mWhite'))); rm.position.set(9, h + .12, 21); rm.rotation.x = Math.PI / 2; edges(c, hm);
+        /* drawer over a door, with the finger gap between them; both open with a tap */
+        const dg = new THREE.Group(); dg.userData.drawer = 'kjDrawer'; g.add(dg); tgt = dg; if (isOpen('kjDrawer')) dg.position.z = 24;
+        box(iw - .5, 10, t, ix + .25, u - 10.3, cd - t, 'mWhite'); box(iw - 3, .6, cd - 5, ix + 1.5, u - 9.4, 3, 'inner', true);
+        for (const x of [ix + 1.5, ix + iw - 2.7]) box(1.2, 7, cd - 5, x, u - 9.4, 3, 'inner', true);
+        box(iw - 3, 7, 1.2, ix + 1.5, u - 9.4, 3, 'inner', true);
+        const hg = new THREE.Group(); hg.userData.drawer = 'kjDoor'; hg.position.set(ix + iw - .25, 0, cd); g.add(hg); tgt = hg; if (isOpen('kjDoor')) hg.rotation.y = 1.6;   /* hinged on the outer side */
+        box(iw - .5, u - 14 - 7.8, t, -(iw - .5), 7.8, -t, 'mWhite');
+        tgt = g;
+      } else {
+        box(len + KJ.n - 1 - t - cw, 20, t, cw, u - 20, 1, 'mWhite'); box(iw, 20, t, ix, u - 20, 1, 'mWhite');   /* back rail into the corner leg; the shelves are open behind below it */
+        for (const y of [36, 58]) box(iw, t, cd - 4, ix, y, 2.8, 'mWhite');
+      }
     } else if (p.k === 'relatera') {   /* RELATERA: top on two T-legs, a post on a foot bar */
       box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(len - 10, 4.5, 3, 5, h - 7, dep / 2 - 1.5, 'mWhite');
       for (const [a, , c, e] of pcFeet({...p, wall: 'n', u0: 0})) { box(4, 3, e - c, a, 0, c, 'mWhite'); box(4, h - 5.5, 4, a, 3, dep / 2 - 2, 'mWhite'); box(4, 1, e - c - 2, a, h - 3.5, c + 1, 'mWhite'); }
@@ -1770,6 +1909,21 @@ function build3DCore() {
   if (P.cat && P.catAt === 'desk') buildCat(d.cat.u, H, d.cat.v, false, false);
   tgt = grp;
 
+  if (P.pahl) {   /* PÅHL add-on unit: two sides, top, three shelves and a back, open under the lowest shelf; built facing +z about its middle */
+    part = 'pahl';
+    const g = new THREE.Group(), {w, d: dp, h: ph, y: ys} = PAHL, t = 1.8, z0 = -dp / 2; g.position.set(P.pahlX, H, P.pahlZ); g.rotation.y = P.pahlR * Math.PI / 180; grp.add(g); tgt = g;
+    for (const x of [-w / 2, w / 2 - t]) box(t, ph, dp, x, 0, z0, 'mWhite');
+    box(w - 2 * t, t, dp - .6, -w / 2 + t, ph - t - .6, z0, 'mWhite'); for (const y of ys) box(w - 2 * t, 1.6, dp - .8, -w / 2 + t, y, z0, 'mWhite');
+    box(w - 2 * t, ph - ys[0] - 1, .5, -w / 2 + t, ys[0], z0, 'mWhite');
+    if (!bp) {   /* a few things on it, to show the scale */
+      const c = [0xe7b9c6, 0xc5b4ef, 0xf6efe4, 0xbcd0c0, 0xe9d3ae].map(k => reg(new THREE.MeshStandardMaterial({color: k, roughness: .7}))), y = i => ys[i] + 1.6;
+      box(17, 9, 12, -28, y(0), -6, c[2]); box(13, 6, 11, 14, y(0), -5.5, c[0]);
+      [0, 1, 2, 3, 4].forEach(i => box(2.4, 13 - (i % 3), 10, -29 + i * 2.6, y(1), -6, c[i])); box(16, 7, 11, 10, y(1), -5.5, c[1]);
+      cyl(3, 2.6, 7, -20, y(2), 0, c[3]); box(14, 6, 11, 2, y(2), -5.5, c[4]);
+    }
+    tgt = grp;
+  }
+
   /* ---------- desk setup: built as if on the west arm, then turned onto the north run when the vanity is on the left ---------- */
   const pg = new THREE.Group(); grp.add(pg); pcGroup = pg;
   if (!d.vA) { pg.position.set(FIX.NW, 0, 0); pg.rotation.y = -Math.PI / 2; }
@@ -1777,14 +1931,22 @@ function build3DCore() {
   pg.updateMatrixWorld(true);
   const wp = (x, y, z) => pg.localToWorld(new THREE.Vector3(x, y, z));
   tgt = pg;
-  const mt = .3, ky = H + mt, y0 = H + P.monY, mX = P.monX;
+  if (P.mat) {   /* PLÖJA desk pad: a thin see-through sheet with rounded corners */
+    part = 'mat';
+    const a = MATS.D / 2, b = MATS.L / 2, q = 4, sp = new THREE.Shape();
+    sp.moveTo(-a + q, -b); sp.lineTo(a - q, -b); sp.quadraticCurveTo(a, -b, a, -b + q); sp.lineTo(a, b - q); sp.quadraticCurveTo(a, b, a - q, b); sp.lineTo(-a + q, b); sp.quadraticCurveTo(-a, b, -a, b - q); sp.lineTo(-a, -b + q); sp.quadraticCurveTo(-a, -b, -a + q, -b);
+    const mg = new THREE.ExtrudeGeometry(sp, {depth: MATS.t, bevelEnabled: false, curveSegments: 8}), mm = add(new THREE.Mesh(mg, mat('ploeja')));
+    mm.rotation.x = -Math.PI / 2; mm.position.set(P.matX, H + .02, P.matZ); edges(mg, mm);
+    const rim = add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(sp.getPoints(8)), bp ? edgeMat() : reg(new THREE.LineBasicMaterial({color: 0xb9c4cc})))); rim.rotation.x = -Math.PI / 2; rim.position.set(P.matX, H + MATS.t + .05, P.matZ);
+  }
+  const mt = P.mat ? MATS.t + .02 : 0, ky = H + mt, y0 = H + P.monY, mX = P.monX;
   if (P.setup === 'pc') {
     part = 'monitor';
     const ym = y0 + d.monH * .55, ex = mX / 2 + 1;
     if (P.buyArm === 'mountup') {   /* MOUNTUP Freelift Pro, white: grommet base through the top, short pole, a lower arm and a gas-spring upper arm, tilting VESA head */
       const a = d.arm, e = [a.ex, a.py, a.ez], hd = [a.hx, a.hy, a.hz];
-      cyl(4.5, 4.5, 1.2, a.px, H, a.pz, 'steelW', 24); cyl(2, 2, T + 1, a.px, H - T - 1, a.pz, 'chrome', 12);
-      cyl(1.9, 1.9, ARM.pole - 2, a.px, H + 1.2, a.pz, 'steelW', 18); cyl(2.3, 2.3, 3, a.px, a.py - 2, a.pz, 'steelW', 18);
+      cyl(4.5, 4.5, 1.2, a.px, H, a.pz, 'steelW', 24).userData.part = 'armb'; cyl(2, 2, T + 1, a.px, H - T - 1, a.pz, 'chrome', 12);
+      cyl(1.9, 1.9, ARM.pole - 2, a.px, H + 1.2, a.pz, 'steelW', 18).userData.part = 'armb'; cyl(2.3, 2.3, 3, a.px, a.py - 2, a.pz, 'steelW', 18);
       rod([a.px, a.py, a.pz], e, 1.9, 'steelW'); cyl(2.2, 2.2, 4, e[0], e[1] - 2, e[2], 'steelW', 16); rod(e, hd, 2.1, 'steelW');
       rod([e[0], e[1] - .8, e[2]], [hd[0], hd[1] - 2, hd[2]], .8, 'chrome');   /* gas spring */
       box(2.5, 10, 10, mX - 5.5, ym - 5, d.zc - 5, 'steelW');
@@ -1797,9 +1959,8 @@ function build3DCore() {
     box(3, d.monH, d.monW, mX - 3, y0, d.zc - d.monW / 2, 'black').userData.mon = true;
     if (!bp) { const scr = add(new THREE.Mesh(new THREE.PlaneGeometry(d.monW - 2, d.monH - 2), new THREE.MeshBasicMaterial({map: gameTex(), color: P.day ? 0xe8e8e8 : 0xffffff})));
       scr.rotation.y = Math.PI / 2; scr.position.set(mX + .05, y0 + d.monH / 2, d.zc); scr.userData.mon = true; }
-    /* desk mat, 60% keyboard (rows run along the desk, the number row nearest the screen) */
+    /* 60% keyboard (rows run along the desk, the number row nearest the screen) */
     part = 'kb';
-    box(d.mat.x1 - d.mat.x0, mt, d.mat.z1 - d.mat.z0, d.mat.x0, H, d.mat.z0, 'deskmat', true);
     const kx0 = P.kbX - KB.D / 2, kz0 = P.kbZ - KB.W / 2;
     box(KB.D, 1.8, KB.W, kx0, ky, kz0, 'kbcase');
     const U = 1.905, rows = [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5],
@@ -1863,22 +2024,23 @@ function build3DCore() {
     const ub = d.ub, post = d.post;
     for (const [x, z] of [[bx, 0], [bx + BW - 6, 0], [bx, BL - 6], [bx + BW - 6, BL - 6]]) box(6, post, 6, x, 0, z, 'bed');
     for (const [y, blanket] of [[25, 'blanketL'], [ub, 'blanketU']]) {
-      box(4, 12, BL - 12, bx + 1, y, 6, 'bed'); box(4, 12, BL - 12, bx + BW - 5, y, 6, 'bed');
-      box(BW - 12, 12, 4, bx + 6, y, 1, 'bed'); box(BW - 12, 12, 4, bx + 6, y, BL - 5, 'bed');
-      box(BW - 12, 16, BL - 12, bx + 6, y + 6, 6, 'mattress');
+      box(4, 12, BL - 8, bx + 1, y, 4, 'bed'); box(4, 12, BL - 8, bx + BW - 5, y, 4, 'bed');   /* rails run 2 into the posts */
+      box(BW - 8, 12, 4, bx + 4, y, 1, 'bed'); box(BW - 8, 12, 4, bx + 4, y, BL - 5, 'bed');
+      box(BW - 9, 16, BL - 9, bx + 4.5, y + 6, 4.5, 'mattress');
       /* top bunk sleeps head to the north wall; bottom bunk sleeps the other way round */
       const lower = y < 60;
-      box(BW - 14, 2.5, BL - 70, bx + 7, y + 22, lower ? 6 : 64, blanket);
+      box(BW - 10, 2.5, BL - 69, bx + 5, y + 21.8, lower ? 5 : 64, blanket);
       box(46, 8, 28, bx + BW / 2 - 23, y + 22, lower ? BL - 38 : 10, 'pillow');
     }
-    box(BW - 12, 30, 3, bx + 6, ub + 14, 1.5, 'bed');                    /* headboard on the top bunk */
-    /* ladder on the left (desk-side) long side, at the foot end next to the bottom bunk's pillow;
-       the top bunk's guard rail on that side stops short of it */
-    box(4, 5, BL - 70, bx + 1, ub + 36, 6, 'bed');                        /* guard rail, left side */
-    box(4, 5, BL - 12, bx + BW - 5, ub + 36, 6, 'bed');                   /* guard rail, right side */
-    box(BW - 12, 5, 4, bx + 6, ub + 36, BL - 5, 'bed');                   /* guard rail, foot end */
-    for (const z of [BL - 60, BL - 24]) box(3.5, post, 3.5, bx - 4.5, 0, z, 'bed');
-    for (let y = 22; y < post - 5; y += 26) box(3, 3, 32.5, bx - 4.25, y, BL - 56.5, 'bed');
+    box(BW - 8, 32, 3, bx + 4, ub + 11, 1.5, 'bed');                    /* headboard on the top bunk */
+    /* ladder on the left (desk-side) long side, at the foot end next to the bottom bunk's pillow. Its two uprights are bolted to the
+       side rails; the top bunk's guard rail runs from the head post into one, and a short piece joins the other to the foot post */
+    box(4, 5, BL - 62, bx + 1, ub + 36, 4, 'bed');                        /* guard rail, left side */
+    box(4, 5, 20, bx + 1, ub + 36, BL - 24, 'bed');                       /* and past the ladder */
+    box(4, 5, BL - 8, bx + BW - 5, ub + 36, 4, 'bed');                    /* guard rail, right side */
+    box(BW - 8, 5, 4, bx + 4, ub + 36, BL - 5, 'bed');                    /* guard rail, foot end */
+    for (const z of [BL - 60, BL - 24]) box(6.5, post, 3.5, bx - 4.5, 0, z, 'bed');
+    for (let y = 22; y < post - 5; y += 26) box(3, 3, 34.5, bx - 3.6, y, BL - 57.5, 'bed');
   }
 
   /* ---------- chair: armless, low back that tucks under the desk; built facing +z ---------- */
@@ -1908,11 +2070,32 @@ function build3DCore() {
       put(new THREE.CylinderGeometry(15.5, 15.2, 16, 36), 'leatherW', 0, sh - 8, 0);
       if (!bp) for (const [a, r] of [[0, 0], [0, 7], [1.26, 7], [2.51, 7], [3.77, 7], [5.03, 7]]) put(new THREE.SphereGeometry(.6, 8, 6), 'chairBase', Math.sin(a) * r, sh + .1, Math.cos(a) * r);
       const lv = put(new THREE.BoxGeometry(1, 1, 11), 'chairBase', 7, sh - 19, 5); lv.rotation.x = .35;
-    } else if (P.buyChair === 'loberget') {   /* LOBERGET / MALSKÄR: white five-star base, white bowl shell with a cut-out in the back */
-      star('olov', 'olov'); put(new THREE.CylinderGeometry(2.4, 2.4, sh - 12, 14), 'chairBase', 0, 6 + (sh - 12) / 2, 0);
-      const sg = new THREE.SphereGeometry(22, 32, 16, 0, Math.PI * 2, Math.PI * .55, Math.PI * .3); const seat = put(sg, 'olov', 0, sh + 8, 0); seat.scale.set(1, .45, 1);
-      const bg = new THREE.CylinderGeometry(21, 18, 28, 32, 1, true, Math.PI * .62, Math.PI * .76); const back = add(new THREE.Mesh(bg, bp ? mat('olov') : reg(new THREE.MeshStandardMaterial({color: COL.olov, roughness: .5, side: THREE.DoubleSide})))); back.position.set(0, sh + 17, 2); back.rotation.x = -.18;
-      put(new THREE.CylinderGeometry(18, 18, 1.5, 32), 'olov', 0, sh - .5, 1);
+    } else if (P.buyChair === 'loberget') {   /* LOBERGET / MALSKÄR: one moulded shell with an open lower back, on a white five-star base */
+      for (let i = 0; i < 5; i++) { const a = i * 2 * Math.PI / 5, sx = Math.sin(a), cz = Math.cos(a), Q = P.chBase / 2 - 2.8;
+        const arm = put(new THREE.BoxGeometry(3.6, 3, Q), 'olov', sx * Q / 2, 9.2, cz * Q / 2); arm.rotation.set(.07, a, 0, 'YXZ');
+        put(new THREE.CylinderGeometry(.7, .7, 3, 10), 'olov', sx * Q, 6.6, cz * Q);
+        for (const o of [-1.3, 1.3]) { const w = put(new THREE.CylinderGeometry(2.7, 2.7, 1.9, 20), 'olov', sx * Q + cz * o, 2.7, cz * Q - sx * o); w.rotation.set(0, a, Math.PI / 2, 'YXZ'); } }
+      put(new THREE.CylinderGeometry(2.6, 4.2, 5, 24), 'olov', 0, 10.5, 0);
+      put(new THREE.CylinderGeometry(2.3, 2.3, 21, 20), 'olov', 0, 22, 0); put(new THREE.CylinderGeometry(1.4, 1.4, sh - 36, 16), 'black', 0, 32 + (sh - 36) / 2, 0);
+      put(new THREE.BoxGeometry(17, 1.4, 20), 'olov', 0, sh - 4.9, 0);
+      const lv = put(new THREE.CylinderGeometry(.55, .75, 15, 10), 'olov', -14, sh - 6.4, 3); lv.rotation.z = Math.PI / 2 - .12;
+      /* the shell: centre line from the front lip over the seat and up the back, swept out to the rim */
+      const cen = new THREE.CatmullRomCurve3([[25, 0], [18, -1.8], [6, -3.2], [-8, -3.2], [-17, -.5], [-20.6, 6], [-21.4, 13], [-23, 21], [-26.5, 28.5], [-30.5, 33]].map(([z, y]) => V(0, y, z)));
+      const at = (u, v) => { const c = cen.getPoint(u), [x, y, z] = lobRim(u * Math.PI), w = Math.abs(v) * Math.PI / 2, k = 1 - Math.cos(w); return [Math.sign(v) * x * Math.sin(w), sh + c.y + (y - c.y) * k, c.z + (z - c.z) * k]; };
+      const U = 56, W = 48, pos = [], uv = [], idx = [];
+      for (let i = 0; i <= U; i++) for (let j = 0; j <= W; j++) { pos.push(...at(i / U, j / W * 2 - 1)); uv.push(j / W, i / U); if (i < U && j < W) { const q = i * (W + 1) + j; idx.push(q, q + 1, q + W + 1, q + 1, q + W + 2, q + W + 1); } }
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); sg.setIndex(idx); sg.computeVertexNormals();
+      const HO = {u: .6, du: .085, v: .5}, hole = i => { const a = i / 48 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [HO.u + HO.du * Math.sign(s) * Math.abs(s) ** .7, HO.v * Math.sign(c) * Math.abs(c) ** .7]; };
+      const ring = f => Array.from({length: 48}, (_, i) => V(...f(i)));
+      const rimP = ring(i => { const [x, y, z] = lobRim(i / 48 * Math.PI * 2); return [x, sh + y, z]; }), holeP = ring(i => at(...hole(i)));
+      if (bp) for (const l of [rimP, holeP]) add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(l), edgeMat()));
+      else {
+        const cn = document.createElement('canvas'); cn.width = cn.height = 512; const q = cn.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 512, 512); q.fillStyle = '#000'; q.beginPath();
+        for (let i = 0; i < 48; i++) { const [u, v] = hole(i); q.lineTo((v + 1) / 2 * 512, (1 - u) * 512); } q.fill();
+        const sm = reg(new THREE.MeshStandardMaterial({color: COL.olov, roughness: .45, side: THREE.DoubleSide, alphaMap: new THREE.CanvasTexture(cn), alphaTest: .5}));
+        add(new THREE.Mesh(sg, sm));
+        for (const [l, r] of [[rimP, .85], [holeP, .5]]) add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l, true), 96, r, 10, true), mat('olov')));
+      }
     } else if (P.buyChair === 'flintan') {   /* FLINTAN: grey five-star base, beige seat, beige frame with a mesh back */
       star('flintanBase', 'chairBase'); put(new THREE.CylinderGeometry(2.4, 2.4, sh - 12, 14), 'chairBase', 0, 6 + (sh - 12) / 2, 0);
       put(new THREE.BoxGeometry(P.chW, 7, P.chD - 4), 'flintan', 0, sh - 3.5, 1);
@@ -2174,8 +2357,9 @@ function size3() {
 }
 
 /* ---------- sit down: first person from the chair, drag to look around ---------- */
-let pov = false, yaw = 0, pitch = 0, saved = null;
+let pov = false, yaw = 0, pitch = 0, saved = null, walk = null;   /* walk: where she stands once she has got up from the chair */
 function aimPOV() {
+  if (walk) return;
   const d = derive(), e = eyeWorld(d), H = FIX.H;
   let t;
   if (P.chairAt === 'vanity') { const [x, z] = d.TV(P.mirOn ? P.mirX + P.mirW / 2 : d.VL / 2, 3); t = {x, y: P.mirOn ? H + d.rz + P.mirH / 2 : H + 20, z}; }
@@ -2185,14 +2369,14 @@ function aimPOV() {
   yaw = Math.atan2(vx, vz); pitch = Math.atan2(vy, Math.hypot(vx, vz));
 }
 function povCam() {
-  const e = eyeWorld(derive());
+  const e = walk || eyeWorld(derive());
   camera.position.set(e.x, e.y, e.z);
   camera.lookAt(e.x + Math.sin(yaw) * Math.cos(pitch), e.y + Math.sin(pitch), e.z + Math.cos(yaw) * Math.cos(pitch));
 }
-const HINT = () => (pov ? 'Jireh’s view from the chair · drag to look around · scroll to zoom · Esc to stand up' : 'Drag to turn · pinch or scroll to zoom') + (P.setup === 'pc' ? ' · grab the monitor to move it on its arm' : '') + (P.drawers !== 'none' ? ' · tap a drawer to open it' : '');
+const HINT = () => (pov ? 'Jireh’s view · drag to look around · scroll to zoom · Esc to leave' : 'Drag to turn · pinch or scroll to zoom') + (document.body.classList.contains('touch') ? ' · joystick to move around' : ' · W A S D to move around, Q and E down and up') + ' · grab anything on the desk to move it' + (P.drawers !== 'none' ? ' · tap a drawer to open it' : P.buyDesk === 'kj' ? ' · tap the drawer or the door to open it' : '');
 function setPOV(on) {
   if (!ok3 || on === pov) return;
-  pov = on;
+  pov = on; walk = null;
   if (on) {
     if (!P.chair) P.chair = true;
     saved = {p: camera.position.clone(), t: controls.target.clone()};
@@ -2218,6 +2402,63 @@ function setPOV(on) {
   cv.addEventListener('pointercancel', () => { end(); tap = null; });
   cv.addEventListener('wheel', e => { if (!pov) return; e.preventDefault(); camera.fov = cl(camera.fov + e.deltaY * .03, 30, 90); camera.updateProjectionMatrix(); }, {passive: false});
 }
+/* ---------- moving around: W A S D (Q and E for down and up) on a keyboard, a joystick on a touch screen ----------
+   Outside, the camera and the point it turns about move together. In Jireh's view she gets up and walks, and stops at walls, desk and bed. */
+const keys = new Set(), stick = {x: 0, y: 0, id: null, touch: false}, vel = {x: 0, y: 0, z: 0}; let lastT = 0;
+const MOVE = {KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, KeyQ: 1, KeyE: 1};
+const typing = t => t && t.closest && t.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select');
+addEventListener('keydown', e => { if (!MOVE[e.code] || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return; keys.add(e.code); e.preventDefault(); });
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+document.addEventListener('visibilitychange', () => keys.clear());
+function moveCam() {
+  const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const on = k => keys.has(k) ? 1 : 0;
+  let f = cl(on('KeyW') - on('KeyS') - stick.y, -1, 1), h = cl(on('KeyD') - on('KeyA') + stick.x, -1, 1); const up = on('KeyE') - on('KeyQ');
+  const n = Math.hypot(f, h); if (n > 1) { f /= n; h /= n; }
+  const dir = camera.getWorldDirection(new THREE.Vector3()), l = Math.hypot(dir.x, dir.z) || 1, dx = dir.x / l, dz = dir.z / l;
+  const sp = pov ? 95 : 150, k = 1 - Math.exp(-dt * 12);   /* cm a second, eased in and out */
+  vel.x += ((dx * f - dz * h) * sp - vel.x) * k; vel.z += ((dz * f + dx * h) * sp - vel.z) * k; vel.y += (up * sp * .7 - vel.y) * k;
+  if (Math.abs(vel.x) + Math.abs(vel.y) + Math.abs(vel.z) < .5) return;
+  const mx = vel.x * dt, my = vel.y * dt, mz = vel.z * dt;
+  if (!pov) {
+    const p = camera.position, nx = cl(p.x + mx, -300, FIX.EW + 300) - p.x, ny = cl(p.y + my, 10, 480) - p.y, nz = cl(p.z + mz, -250, FIX.RL + 420) - p.z;
+    p.x += nx; p.y += ny; p.z += nz; controls.target.x += nx; controls.target.y += ny; controls.target.z += nz; return;
+  }
+  if (!walk) { if (Math.abs(vel.x) + Math.abs(vel.z) < 5) return; walk = eyeWorld(derive()); }
+  const solid = [[FIX.X0, FIX.X0 + FIX.NW, 0, FIX.D], [0, P.A, 0, Lnow()], [FIX.WB, FIX.EW, 0, FIX.BL]];
+  const deep = (x, z) => Math.max(0, ...solid.map(q => Math.min(x - q[0] + 12, q[1] + 12 - x, z - q[2] + 12, q[3] + 12 - z)));
+  const free = (x, z) => x > 12 && x < FIX.EW - 12 && z > 12 && z < FIX.RL + 150 && deep(x, z) <= deep(walk.x, walk.z);   /* she may always step out of a tight spot */
+  if (free(walk.x + mx, walk.z)) walk.x += mx;
+  if (free(walk.x, walk.z + mz)) walk.z += mz;
+  walk.y += (J.stand + J.eye - walk.y) * (1 - Math.exp(-dt * 5));
+}
+if (ok3) {
+  const pad = document.getElementById('stick'), nub = pad.firstElementChild;
+  const touchy = () => { if (!document.body.classList.contains('touch')) { document.body.classList.add('touch'); document.getElementById('hint').textContent = HINT(); } };
+  if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touchy(); }, {capture: true});
+  const set = e => { const r = pad.getBoundingClientRect(), R = r.width / 2 - 18; let x = (e.clientX - r.left - r.width / 2) / R, y = (e.clientY - r.top - r.height / 2) / R; const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
+    nub.style.transform = `translate(${x * R}px,${y * R}px)`; const dead = n < .12; stick.x = dead ? 0 : x; stick.y = dead ? 0 : y; };
+  pad.addEventListener('pointerdown', e => { if (stick.id !== null) return; e.preventDefault(); stick.id = e.pointerId; stick.touch = e.pointerType === 'touch'; try { pad.setPointerCapture(e.pointerId); } catch (_) {} set(e); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId === stick.id) set(e); });
+  const off = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; nub.style.transform = ''; };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, off);
+  pad.addEventListener('touchstart', e => e.preventDefault(), {passive: false}); pad.addEventListener('contextmenu', e => e.preventDefault());
+  /* one thumb on the joystick, another finger on the room: that finger turns the view. (The orbit controls would take the two for a pinch.) */
+  let look = null;
+  for (const t of ['touchstart', 'touchmove']) box3.addEventListener(t, e => { if (stick.touch) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } }, {capture: true, passive: false});
+  const clear = e => { if (!e.touches.length) { stick.touch = false; look = null; } };
+  addEventListener('touchend', clear, {capture: true}); addEventListener('touchcancel', clear, {capture: true});
+  cv.addEventListener('pointerdown', e => { if (stick.touch && !pov && e.pointerType === 'touch' && !look) look = {id: e.pointerId, x: e.clientX, y: e.clientY}; });
+  cv.addEventListener('pointermove', e => {
+    if (!look || e.pointerId !== look.id || pov) return;
+    const o = camera.position.clone().sub(controls.target), q = new THREE.Spherical().setFromVector3(o), k = 2 * Math.PI / cv.clientHeight;
+    q.theta -= (e.clientX - look.x) * k; q.phi = cl(q.phi - (e.clientY - look.y) * k, .05, controls.maxPolarAngle);
+    look.x = e.clientX; look.y = e.clientY; camera.position.copy(controls.target).add(o.setFromSpherical(q)); camera.lookAt(controls.target);
+  });
+  for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (look && e.pointerId === look.id) look = null; });
+}
 /* tap a drawer to pull it out or push it back */
 const ray = ok3 ? new THREE.Raycaster() : null;
 function pick(e) {
@@ -2230,37 +2471,45 @@ function pick(e) {
   let o = hit.object; while (o && !o.userData.drawer) o = o.parent;
   if (!o) return;
   const id = o.userData.drawer; flip.has(id) ? flip.delete(id) : flip.add(id);
-  setHL('drawers'); build3D();
+  setHL(id.startsWith('kj') ? 'top' : 'drawers'); build3D();
 }
-/* grab the monitor: it slides in the plane facing the camera, and the arm (fit) keeps it within reach */
+/* grab anything on the desk: the monitor moves in the plane facing the camera, as far as its arm (fit) reaches; everything else slides
+   on the desk top. Mirror and shelves keep to their wall. */
 if (ok3) {
   let md = null, hov = 0;
-  const monHit = e => {
-    if (!grp || P.setup !== 'pc') return null;
-    const r = cv.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const h = ray.intersectObjects(grp.children, true).find(q => q.object.isMesh && q.object.visible);
-    return h && h.object.userData.mon ? h : null;
+  const aim = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); };
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  const grabHit = e => {
+    if (!grp) return null;
+    aim(e);
+    const h = ray.intersectObjects(grp.children, true).find(q => q.object.isMesh && shown(q.object)); if (!h) return null;
+    if (h.object.userData.mon) return {h, it: 'mon'};
+    if (h.object === mirrorR) return {h, it: 'mirX'};
+    const pt = h.object.userData.part;
+    if (pt === 'cat' && P.catAt !== 'desk') return null;
+    return GRAB[pt] ? {h, it: GRAB[pt]} : null;
   };
   box3.addEventListener('pointerdown', e => {
-    if (e.button) return;
-    const h = monHit(e); if (!h) return;
+    if (e.button || md || !e.isPrimary) return;
+    const g = grabHit(e); if (!g) return;
     e.stopPropagation(); e.preventDefault();
     controls.enabled = false;
-    md = {plane: new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), h.point), p0: h.point.clone(), x: P.monX, y: P.monY, z: P.monZ};
+    const n = g.it === 'mon' ? camera.getWorldDirection(new THREE.Vector3()) : new THREE.Vector3(0, 1, 0);
+    md = {it: g.it, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n, g.h.point), p: g.h.point.clone(), p0: {...P}};
     try { box3.setPointerCapture(e.pointerId); } catch (_) {}
-    cv.style.cursor = 'grabbing'; setHL('monX', true);
+    cv.style.cursor = 'grabbing'; setHL(g.it === 'mon' ? 'monX' : g.it === 'catDU' ? 'cat' : g.it, true);
   }, {capture: true});
   box3.addEventListener('pointermove', e => {
-    if (!md) { const t = performance.now(); if (t - hov > 60) { hov = t; cv.style.cursor = monHit(e) ? 'grab' : ''; } return; }
-    e.stopPropagation();
-    const r = cv.getBoundingClientRect(), q = new THREE.Vector3();
-    ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    if (!ray.ray.intersectPlane(md.plane, q)) return;
-    const dl = q.sub(md.p0).applyQuaternion(pcGroup.quaternion.clone().invert());   /* into the desk setup's own frame */
-    P.monX = md.x + dl.x; P.monY = md.y + dl.y; P.monZ = md.z + dl.z; fit('monDrag'); later();
+    if (!md) { const t = performance.now(); if (e.pointerType === 'mouse' && !e.buttons && t - hov > 60) { hov = t; cv.style.cursor = grabHit(e) ? 'grab' : ''; } return; }
+    if (!e.isPrimary) return;
+    e.stopPropagation(); aim(e);
+    const q = new THREE.Vector3(); if (!ray.ray.intersectPlane(md.plane, q)) return;
+    q.sub(md.p); if (q.length() > 400) return;   /* the hand is near the horizon: ignore */
+    if (md.it !== 'mon') { moveBy(md.it, md.p0, q.x, q.z); return; }
+    const dl = q.applyQuaternion(pcGroup.quaternion.clone().invert());   /* into the desk setup's own frame */
+    P.monX = md.p0.monX + dl.x; P.monY = md.p0.monY + dl.y; P.monZ = md.p0.monZ + dl.z; fit('monDrag'); later();
   }, {capture: true});
-  const done = e => { if (!md) return; e.stopPropagation(); md = null; controls.enabled = !pov; cv.style.cursor = ''; setHL(null); };
+  const done = e => { if (!md || !e.isPrimary) return; e.stopPropagation(); md = null; controls.enabled = !pov; cv.style.cursor = ''; setHL(null); };
   box3.addEventListener('pointerup', done, {capture: true}); box3.addEventListener('pointercancel', done, {capture: true});
 }
 /* idle animations: Jireh, Bingsu and the game on the monitor (held still when the device asks for reduced motion) */
@@ -2271,7 +2520,7 @@ function animate() {
   if (g && mode !== 'bp' && P.setup !== 'study' && !still.matches && t - g.game.last > 1 / 30) { g.game.last = t; g.game.draw(t); g.needsUpdate = true; }
 }
 function loop() {
-  if (pov) povCam(); else controls.update();
+  moveCam(); if (pov) povCam(); else controls.update();
   const c = camera.position; for (const w of cutList) w.g.visible = w.vis(c);
   animate();
   paintHL();
@@ -2411,8 +2660,10 @@ function shopPost() {
   if (P.mirOn) P.mirX = vRun() - P.mirW - (P.riser ? Math.max(0, (riserBox().w - P.mirW) / 2) : 0);
   fit(); update(); after();
 }
-function shopPick(key, id) { P[key] = id; if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
-  if (m && m.draft) { P.kbZ = m.mid ? m.mid + 5.5 : m.D + 38; P.monZ = m.mid || m.D + 32.5; P.msGap = 6; }   /* keyboard and screen centred on the PC desk */
+function shopPick(key, id) { P[key] = id;
+  if (key === 'buyMat' || key === 'buyPahl') { const was = P.pahl; shopApply(shopOpt(key, id)); fit(); if (P.pahl && !was) placePahl(); update(); after(); return; }   /* these move nothing else */
+  if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
+  if (m && m.draft) { P.kbZ = m.mid ? m.mid + 5.5 : m.D + 38; P.monZ = m.mid || m.D + 32.5; P.msGap = 6; P.matX = m.A; P.matZ = P.kbZ - 5; P.armDZ = m.arm || 0; }   /* keyboard and screen centred on the PC desk */
   if (m && m.draft && P.shelfN) { const w = m.NW - (P.mirOn ? P.mirW : 0) - 1; if (w >= 10) P.shelfW = Math.min(P.shelfW, w); else P.shelfN = 0; } }   /* a draft: the shelf takes what the mirror leaves */
   if (key === 'buyDesk') fit(); if (key === 'buyMirror' && id === 'own') P.glassW = 0; shopApply(shopOpt(key, id)); shopPost(); }
 /* moving a slider that a bought part fixes means that part is no longer the one picked */
@@ -2465,6 +2716,10 @@ function shopCheck(c, d) {
       const rb = Math.min((d.shelves[0] || {r: 0}).r, P.shelfD - FIX.T - .5), inset = P.shelfStyle === 'curved' && rb > 6 ? rb - Math.sqrt(rb * rb - (rb - 6) ** 2) : 0;
       const inner = P.buyShelf === 'sezan' ? Math.sqrt(Math.min(P.shelfW, P.shelfD) ** 2 - 49) - 1 : P.buyShelf === 'diy' ? P.shelfW - FIX.T - inset - 1 : P.shelfW - 2;   /* the corner shelf: along the window wall, 3–7 cm out, before the curved edge */
       return o.bar <= inner ? {ok: true, t: `${o.bar} cm bars, ${f1(inner)} cm of room.`} : {ok: false, t: `${o.bar} cm bars, only ${f1(inner)} cm of room.`}; }
+    case 'buyMat': { if (!P.mat) return {ok: null, t: ''}; const over = MATS.D - d.PD;
+      return over > 0 ? {ok: false, t: `The PC desk is ${f1(d.PD)} deep, so it hangs ${f1(over)} cm off the front.`} : {ok: true, t: `${f1(d.PD - MATS.D)} cm to spare front to back.`}; }
+    case 'buyPahl': { if (!P.pahl) return {ok: null, t: ''}; const on = pahlHits(d);
+      return on.length ? {ok: false, t: `It is standing in ${on.join(' and ')}. Drag one of them clear.`} : {ok: true, t: `Clear of everything where it stands. Top at ${f1(H + PAHL.h)}.`}; }
     case 'buyChair': { if (!o || !o.seat) return {ok: null, t: ''}; const inR = P.seatH >= o.seat[0] && P.seatH <= o.seat[1];
       if (!inR) return {ok: false, t: `Seat ${o.seat[0]}–${o.seat[1]}, design is ${P.seatH}.`};
       return d.fits && !d.far ? {ok: true, t: (o.seat[0] === o.seat[1] ? `Seat ${P.seatH}.` : `Seat set to ${P.seatH}.`) + ` Clears the legs and bed.`}
