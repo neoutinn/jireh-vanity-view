@@ -125,6 +125,41 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
   .keys{display:none}
   table{font-size:14px}th,td{padding:6px 6px}
 }
+
+/* ---------- sizes page: the shopping tape measure, the only thing a phone shows at first ---------- */
+#tape{position:fixed;inset:0;z-index:90;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--deep);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(14px,env(safe-area-inset-left,0px))}
+#tape[hidden]{display:none}
+#tape .tw{max-width:620px;margin:0 auto}
+#tape .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#tape h2{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
+#tape .sub{color:var(--soft);font-size:14px;margin:4px 0 0}
+#tape .bar{display:flex;gap:6px;align-items:center;margin:14px 0 6px;flex-wrap:wrap}
+#tape .bar .btn{min-height:40px}
+#tape .bar .btn[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+#tape .src{font-size:13px;color:var(--soft);margin:6px 0 4px}
+#tape h3{font:700 20px/1.2 "Barlow Condensed",sans-serif;color:var(--bulb);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid rgba(220,235,255,.3)}
+.tc{border:1.5px solid var(--line);background:rgba(8,45,92,.85);margin:0 0 10px}
+.tc>button{all:unset;display:block;width:100%;box-sizing:border-box;padding:12px 14px;cursor:pointer}
+.tc .nm{font:600 19px/1.2 "Barlow Condensed",sans-serif;display:flex;justify-content:space-between;gap:8px}
+.tc .nm i{font:500 13px Barlow,sans-serif;color:var(--soft);font-style:normal;white-space:nowrap}
+.tc .ds{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.tc .d{font:600 13px/1.1 "Barlow Condensed",sans-serif;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.tc .d b{display:block;font:700 26px/1.1 "Barlow Condensed",sans-serif;color:var(--ink);text-transform:none;letter-spacing:0}
+.tc .d small{display:block;font:500 13px Barlow,sans-serif;color:var(--soft);text-transform:none;letter-spacing:0}
+.tc .nt{font-size:14px;color:var(--soft);margin-top:8px}
+.tc .pk{font-size:14px;margin-top:8px;color:#ffe6b3}
+.tc .cmp{border-top:1px dashed rgba(220,235,255,.35);padding:12px 14px;display:grid;gap:10px}
+.tc .cmp[hidden]{display:none}
+.tc .cmp p{margin:0;font-size:14px;color:var(--soft)}
+.tc .cr{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center}
+.tc .cr label{font:600 15px "Barlow Condensed",sans-serif}
+.tc .cr input{font:600 20px "Barlow Condensed",sans-serif;background:var(--deep);color:var(--ink);border:1.5px solid var(--line);padding:6px 8px;width:100%}
+.tc .cr output{font:600 15px "Barlow Condensed",sans-serif;text-align:right;min-width:7em}
+.tc .ok{color:#9fe3a8}.tc .meh{color:var(--bulb)}.tc .no{color:#ff9b8a}
+.lim{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}
+.lim b{font:700 18px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.lim b small{font:500 13px Barlow,sans-serif;color:var(--soft);margin-left:6px}
 </style>
 </head>
 <body>
@@ -143,8 +178,14 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 
 <div id="stick" role="application" aria-label="Joystick: move around the room"><i></i></div>
 
+<section id="tape" hidden aria-label="Sizes to shop with"><div class="tw">
+  <div class="top"><div><h2>Sizes to shop with</h2><p class="sub">Jireh’s vanity desk. Tap any piece and type in what you measure in the store.</p></div></div>
+  <div class="bar"><button class="btn" type="button" id="tuCm" aria-pressed="true">cm</button><button class="btn" type="button" id="tuIn" aria-pressed="false">inches</button><span style="flex:1"></span><button class="btn" type="button" id="t3d">Open the 3D view</button></div>
+  <p class="src" id="tSrc"></p>
+  <div id="tBody"></div>
+</div></section>
 <nav class="dock" aria-label="Views and tools">
-  <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button><button id="mPov" aria-pressed="false">Sit down</button>
+  <button id="mRe" aria-pressed="true">Rendered</button><button id="mBp" aria-pressed="false">Blueprint</button><button id="mReset" type="button">Reset view</button><button id="mPov" aria-pressed="false">Sit down</button><button id="mSizes" type="button" title="Every size on one page, for shopping">Sizes</button><button id="mQ" type="button" title="Graphics quality: Auto picks a level for this device and steps down if it runs slowly">Quality: Auto</button>
   <span class="sep"></span>
   <button data-open="p_adjust" aria-pressed="false">Adjust</button><button data-open="p_plan" aria-pressed="false">Plan</button><button data-open="p_north" aria-pressed="false">North wall</button><button data-open="p_west" aria-pressed="false">West wall</button><button data-open="p_parts" aria-pressed="false">Build sheet</button><button data-open="p_shop" aria-pressed="false">Shop</button><button data-open="p_share" aria-pressed="false">Share</button>
 </nav>
@@ -1238,26 +1279,31 @@ function drawParts() {
 }
 
 /* ---------- 3D ---------- */
-/* high definition: every curved shape gets about 2.5 times the facets it asks for, and shapes drawn from curves get smooth outlines */
-if (window.THREE) {
-  const seg = (n, min) => Math.max(min, Math.round(n * 2.5));
-  const S0 = THREE.SphereGeometry, C0 = THREE.CylinderGeometry, K0 = THREE.ConeGeometry, T0 = THREE.TorusGeometry, R0 = THREE.CircleGeometry, E0 = THREE.ExtrudeGeometry, H0 = THREE.ShapeGeometry, U0 = THREE.TubeGeometry;
-  THREE.SphereGeometry = class extends S0 { constructor(r, w = 32, h = 16, ...a) { super(r, seg(w, 40), seg(h, 28), ...a); } };
-  THREE.CylinderGeometry = class extends C0 { constructor(rt, rb, h, rs = 8, hs = 1, ...a) { super(rt, rb, h, seg(rs, 32), hs, ...a); } };
-  THREE.ConeGeometry = class extends K0 { constructor(r, h, rs = 8, hs = 1, ...a) { super(r, h, seg(rs, 32), hs, ...a); } };
-  THREE.TorusGeometry = class extends T0 { constructor(r, t, rs = 8, ts = 6, arc) { super(r, t, seg(rs, 16), seg(ts, 48), arc); } };
-  THREE.CircleGeometry = class extends R0 { constructor(r, n = 8, ...a) { super(r, seg(n, 48), ...a); } };
-  THREE.ExtrudeGeometry = class extends E0 { constructor(sh, o = {}) { super(sh, Object.assign({curveSegments: 36}, o)); } };
-  THREE.ShapeGeometry = class extends H0 { constructor(sh, n = 12) { super(sh, Math.max(36, n)); } };
-  THREE.TubeGeometry = class extends U0 { constructor(p, ts = 64, r = 1, rs = 8, c = false) { super(p, seg(ts, 64), r, seg(rs, 12), c); } };
+const TS = 1;
+/* ---------- graphics quality: picked to suit the device, and stepped down on its own if frames run slow ---------- */
+const TIERS = [
+  {name: 'Low', pr: 1, px: 1.2e6, shadow: 512, soft: false, lampShadow: false, shadowEvery: 15, mirror: 512, mirrorEvery: 4, cap: 30, aniso: 2, game: 12},
+  {name: 'Balanced', pr: 1.5, px: 2.4e6, shadow: 1024, soft: true, lampShadow: false, shadowEvery: 4, mirror: 768, mirrorEvery: 2, cap: 0, aniso: 4, game: 24},
+  {name: 'High', pr: 2, px: 4.5e6, shadow: 1024, soft: true, lampShadow: true, shadowEvery: 3, mirror: 1024, mirrorEvery: 1, cap: 0, aniso: 8, game: 30}];
+const QKEY = 'jvd-quality';
+function guessTier(gpu) {
+  const mm = q => !!(window.matchMedia && matchMedia(q).matches);
+  const coarse = mm('(pointer: coarse)'), cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
+  if (/swiftshader|llvmpipe|software|basic render/i.test(gpu || '')) return 0;
+  if (mem <= 2 || cores <= 2 || (coarse && mem <= 3)) return 0;
+  if (coarse || mem <= 4 || cores <= 4 || /intel|mali|adreno|powervr|apple gpu/i.test(gpu || '')) return 1;
+  return 2;
 }
-const TS = 2;   /* canvas pictures are drawn at twice their size */
+let qPick = 'auto'; try { const v = localStorage.getItem(QKEY); if (v === '0' || v === '1' || v === '2') qPick = +v; } catch (_) {}
+let qTier = qPick === 'auto' ? guessTier() : qPick, Q = TIERS[qTier];
+let shadowDirty = true, mirrorDue = true, qSettle = 60, qAcc = 0, qCnt = 0;
 const box3 = document.getElementById('threeBox'), cv = document.getElementById('three');
 let pcGroup = null, renderer, scene, camera, controls, grp, tgt, cutList = [], mode = 're', ok3 = !!window.THREE;
 if (ok3) try {
-  renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
-  renderer.setPixelRatio(Math.min(2.5, Math.max(2, (devicePixelRatio || 1) * 1.25)));   /* render above the screen's own resolution, then scale down: crisp edges */
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true, powerPreference: 'high-performance'});
+  if (qPick === 'auto') try { const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info'); if (ext) { qTier = Math.min(qTier, guessTier(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))); Q = TIERS[qTier]; } } catch (_) {}
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;   /* shadows are redrawn when the room changes, and every few frames for the moving parts */
   renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .8;
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(40, 1, 1, 3000);
@@ -1444,14 +1490,25 @@ function posterTex(k) {
 /* a real mirror: it reflects the room (and Jireh, even when you are looking through her eyes) */
 let mirrorR = null, jg = null, envT = null;
 if (ok3 && THREE.Reflector) {
-  mirrorR = new THREE.Reflector(new THREE.PlaneGeometry(1, 1), {textureWidth: 2048, textureHeight: 2048, color: 0x8c9198, clipBias: .003});
+  mirrorR = new THREE.Reflector(new THREE.PlaneGeometry(1, 1), {textureWidth: 1024, textureHeight: 1024, color: 0x8c9198, clipBias: .003});
   const ob = mirrorR.onBeforeRender;
   mirrorR.onBeforeRender = function (r, s, c) {   /* the mirror sees every wall, even the ones hidden from where you stand */
-    const j = jg, was = j && j.visible, cut = cutList.map(w => w.g.visible);
+    if (!mirrorDue) return;   /* nothing it shows has moved: keep the last picture */
+    const j = jg, was = j && j.visible, cut = cutList.map(w => w.g.visible), au = s.autoUpdate;
     if (j) j.visible = true; for (const w of cutList) w.g.visible = true;
+    s.autoUpdate = false;   /* world positions were already worked out for this frame */
     ob.call(this, r, s, c);
+    s.autoUpdate = au;
     cutList.forEach((w, i) => { w.g.visible = cut[i]; }); if (j) j.visible = was;
   };
+}
+/* the mirror's picture has the glass's own proportions, so it is equally sharp across and down */
+function sizeMirror() {
+  if (!mirrorR) return;
+  const a = Math.max(.2, Math.min(5, mirrorR.scale.x / Math.max(.01, mirrorR.scale.y))), n = Q.mirror;
+  const w = Math.round(a >= 1 ? n : n * a), h = Math.round(a >= 1 ? n / a : n), rt = mirrorR.getRenderTarget();
+  if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+  mirrorDue = true;
 }
 const envTex = () => envT || (THREE.RoomEnvironment ? (envT = new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(), .04).texture) : null);
 let regMats = [], part = 'room', anims = [];
@@ -1473,14 +1530,16 @@ function build3D() { if (!ok3) return; build3DCore(); hdPass(); }
 /* after every build: true colours, soft shadows, a little reflected room light on every surface, sharp textures at any angle */
 function hdPass() {
   const bp = mode === 'bp';
-  renderer.shadowMap.enabled = !bp; renderer.toneMapping = bp ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; renderer.outputEncoding = bp ? THREE.LinearEncoding : THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = !bp; shadowDirty = true; mirrorDue = true; qSettle = 30; qAcc = qCnt = 0;
+  renderer.shadowMap.type = Q.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; renderer.toneMapping = bp ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; renderer.outputEncoding = bp ? THREE.LinearEncoding : THREE.sRGBEncoding;
   if (bp) return;
-  const aniso = renderer.capabilities.getMaxAnisotropy(), env = envTex(), seen = new Set(), lin = c => c && c.convertSRGBToLinear();
+  sizeMirror();
+  const aniso = Math.min(Q.aniso, renderer.capabilities.getMaxAnisotropy()), env = envTex(), seen = new Set(), lin = c => c && c.convertSRGBToLinear();
   if (scene.background && scene.background.isColor) lin(scene.background);
   scene.traverse(o => {
     if (o.isLight) {
-      if (o.isDirectionalLight) { o.castShadow = true; o.shadow.mapSize.set(2048, 2048); const c = o.shadow.camera; c.left = -260; c.right = 260; c.top = 260; c.bottom = -260; c.near = 1; c.far = 1400; o.shadow.bias = -.0004; o.shadow.normalBias = .6; c.updateProjectionMatrix(); }
-      else if (o.isPointLight && o.distance >= 500) { o.castShadow = true; o.shadow.mapSize.set(1024, 1024); o.shadow.bias = -.002; o.shadow.normalBias = .5; o.shadow.camera.near = 2; o.shadow.camera.far = 700; }
+      if (o.isDirectionalLight) { o.castShadow = true; o.shadow.mapSize.set(Q.shadow, Q.shadow); const c = o.shadow.camera; c.left = -260; c.right = 260; c.top = 260; c.bottom = -260; c.near = 1; c.far = 1400; o.shadow.bias = -.0004; o.shadow.normalBias = .6; c.updateProjectionMatrix(); }
+      else if (Q.lampShadow && o.isPointLight && o.distance >= 500) { o.castShadow = true; o.shadow.mapSize.set(512, 512); o.shadow.bias = -.002; o.shadow.normalBias = .5; o.shadow.camera.near = 2; o.shadow.camera.far = 700; }
       return;
     }
     if (!o.isMesh || o === mirrorR) return;
@@ -1498,9 +1557,9 @@ function hdPass() {
 }
 function build3DCore() {
   if (mirrorR && mirrorR.parent) mirrorR.parent.remove(mirrorR);
-  if (grp) { scene.remove(grp); grp.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+  if (grp) { scene.remove(grp); grp.traverse(o => { if (o === mirrorR) return; o.geometry && o.geometry.dispose(); if (o.material) for (const m of [].concat(o.material)) m && m.dispose(); }); }
   grp = new THREE.Group(); scene.add(grp); tgt = grp; cutList = []; regMats = []; part = 'room'; jg = null; anims = [];
-  for (const l of [...scene.children]) if (l.isLight || l.userData.grid) scene.remove(l);
+  for (const l of [...scene.children]) if (l.isLight || l.userData.grid) { scene.remove(l); if (l.shadow && l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null; } }
   const bp = mode === 'bp', d = derive(), {N, D, H, T, RL} = FIX, L = d.L, EW = d.EW, CH = P.ceil, WT = 8;
   scene.background = new THREE.Color(bp ? 0x082d5c : 0x1a1622);
   const mats = {}, edgeMats = {};
@@ -1514,7 +1573,7 @@ function build3DCore() {
   const edges = (g, o) => { if (bp) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(g, 30), edgeMat()); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); } };
   const basic = c => reg(new THREE.MeshBasicMaterial({color: c}));
   function box(w, h, dd, x, y, z, k, noEdge) {
-    const mn = Math.min(w, h, dd), g = !bp && THREE.RoundedBoxGeometry && mn > 1.2 ? new THREE.RoundedBoxGeometry(w, h, dd, 3, Math.min(.45, mn * .16)) : new THREE.BoxGeometry(w, h, dd);   /* real edges are never knife-sharp */
+    const mn = Math.min(w, h, dd), g = !bp && THREE.RoundedBoxGeometry && mn > 1.2 ? new THREE.RoundedBoxGeometry(w, h, dd, 1, Math.min(.45, mn * .16)) : new THREE.BoxGeometry(w, h, dd);   /* real edges are never knife-sharp */
     const m = add(new THREE.Mesh(g, typeof k === 'string' ? mat(k) : k));
     m.position.set(x + w / 2, y + h / 2, z + dd / 2);
     if (!noEdge) edges(g, m);
@@ -1804,14 +1863,14 @@ function build3DCore() {
       const rr = (w, h, r) => { const q = new THREE.Shape(); q.moveTo(-w / 2 + r, -h / 2); q.lineTo(w / 2 - r, -h / 2); q.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); q.lineTo(w / 2, h / 2 - r); q.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); q.lineTo(-w / 2 + r, h / 2); q.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); q.lineTo(-w / 2, -h / 2 + r); q.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return q; };
       const cxm = gx + gw / 2, cym = gy + gh / 2;
       const pg = new THREE.ExtrudeGeometry(rr(gw, gh, 3.5), {depth: 2.5, bevelEnabled: false}), pm = add(new THREE.Mesh(pg, mat('mirFrame'))); pm.position.set(cxm, cym, zc - 1.25); edges(pg, pm);
-      const gg = new THREE.ShapeGeometry(rr(gw - 1, gh - 1, 3)), gm2 = add(new THREE.Mesh(gg, mat('glass'))); gm2.position.set(cxm, cym, zc + 1.27);
-      if (!bp && mirrorR) { mirrorR.scale.set(gw - 1.4, gh - 1.4, 1); mirrorR.position.set(cxm, cym, zc + 1.29); vg.add(mirrorR); }
-      if (d.glow) { const ring = rr(gw - 4, gh - 4, 3); ring.holes.push(rr(gw - 7.6, gh - 7.6, 2.2)); const lg = new THREE.ShapeGeometry(ring), lm2 = add(new THREE.Mesh(lg, bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : reg(new THREE.MeshStandardMaterial({color: 0xf1ede6, roughness: .4})))); lm2.position.set(cxm, cym, zc + 1.33); }
-      if (!bp) for (let i = -1; i <= 1; i++) { const b = add(new THREE.Mesh(new THREE.CircleGeometry(.7, 14), basic(0xd9d9d9))); b.position.set(cxm + i * 2.4, gy + 4.5, zc + 1.35); }
+      if (!bp && mirrorR) { mirrorR.scale.set(gw - 1.4, gh - 1.4, 1); mirrorR.position.set(cxm, cym, zc + 1.32); vg.add(mirrorR); }
+      else { const gg = new THREE.ShapeGeometry(rr(gw - 1, gh - 1, 3)), gm2 = add(new THREE.Mesh(gg, mat('glass'))); gm2.position.set(cxm, cym, zc + 1.27); }
+      if (d.glow) { const ring = rr(gw - 4, gh - 4, 3); ring.holes.push(rr(gw - 7.6, gh - 7.6, 2.2)); const lg = new THREE.ShapeGeometry(ring), lm2 = add(new THREE.Mesh(lg, bp ? basic(0xffd27a) : lit ? basic(0xfff3dc) : reg(new THREE.MeshStandardMaterial({color: 0xf1ede6, roughness: .4})))); lm2.position.set(cxm, cym, zc + 1.42); }
+      if (!bp) for (let i = -1; i <= 1; i++) { const b = add(new THREE.Mesh(new THREE.CircleGeometry(.7, 14), basic(0xd9d9d9))); b.position.set(cxm + i * 2.4, gy + 4.5, zc + 1.46); }
     } else {
     box(P.mirW, 2, 10, mx, Hm, 0, 'frame'); box(P.mirW, P.mirH, 3, mx, Hm, 1.5, 'frame');
-    box(P.mirW - 8, P.mirH - 8, .5, mx + 4, Hm + 4, 4.5, 'glass', true);
-    if (!bp && mirrorR) { mirrorR.scale.set(P.mirW - 8, P.mirH - 8, 1); mirrorR.position.set(mx + P.mirW / 2, Hm + P.mirH / 2, 5.02); vg.add(mirrorR); }
+    if (!bp && mirrorR) { mirrorR.scale.set(P.mirW - 8, P.mirH - 8, 1); mirrorR.position.set(mx + P.mirW / 2, Hm + P.mirH / 2, 4.62); vg.add(mirrorR); }
+    else box(P.mirW - 8, P.mirH - 8, .5, mx + 4, Hm + 4, 4.5, 'glass', true);
     }
     part = 'bulbs';
     const bulbMat = bp ? basic(0xffd27a) : lit ? basic(0xfff4d6) : reg(new THREE.MeshStandardMaterial({color: 0xe2ded6, roughness: .3}));
@@ -2352,8 +2411,9 @@ function build3DCore() {
 }
 function size3() {
   if (!ok3) return;
-  const w = box3.clientWidth, h = box3.clientHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const w = Math.max(1, box3.clientWidth), h = Math.max(1, box3.clientHeight);
+  renderer.setPixelRatio(Math.max(.75, Math.min(devicePixelRatio || 1, Q.pr, Math.sqrt(Q.px / (w * h)))));   /* never more pixels than the tier can carry */
+  renderer.setSize(w, h, false); mirrorDue = true; camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 
 /* ---------- sit down: first person from the chair, drag to look around ---------- */
@@ -2404,7 +2464,7 @@ function setPOV(on) {
 }
 /* ---------- moving around: W A S D (Q and E for down and up) on a keyboard, a joystick on a touch screen ----------
    Outside, the camera and the point it turns about move together. In Jireh's view she gets up and walks, and stops at walls, desk and bed. */
-const keys = new Set(), stick = {x: 0, y: 0, id: null, touch: false}, vel = {x: 0, y: 0, z: 0}; let lastT = 0;
+const keys = new Set(), stick = {x: 0, y: 0, id: null, touch: false}, vel = {x: 0, y: 0, z: 0}; let moveT = 0;
 const MOVE = {KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, KeyQ: 1, KeyE: 1};
 const typing = t => t && t.closest && t.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,select');
 addEventListener('keydown', e => { if (!MOVE[e.code] || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return; keys.add(e.code); e.preventDefault(); });
@@ -2412,7 +2472,7 @@ addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 document.addEventListener('visibilitychange', () => keys.clear());
 function moveCam() {
-  const now = performance.now(), dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const now = performance.now(), dt = Math.min(.05, (now - moveT) / 1000); moveT = now;
   const on = k => keys.has(k) ? 1 : 0;
   let f = cl(on('KeyW') - on('KeyS') - stick.y, -1, 1), h = cl(on('KeyD') - on('KeyA') + stick.x, -1, 1); const up = on('KeyE') - on('KeyQ');
   const n = Math.hypot(f, h); if (n > 1) { f /= n; h /= n; }
@@ -2517,15 +2577,53 @@ function animate() {
   const t = still.matches ? 3 : performance.now() / 1000;
   for (const f of anims) f(t);
   const g = texCache.game;
-  if (g && mode !== 'bp' && P.setup !== 'study' && !still.matches && t - g.game.last > 1 / 30) { g.game.last = t; g.game.draw(t); g.needsUpdate = true; }
+  if (g && mode !== 'bp' && P.setup !== 'study' && !still.matches && t - g.game.last > 1 / Q.game) { g.game.last = t; g.game.draw(t); g.needsUpdate = true; }
 }
-function loop() {
+let lastT = 0, frameN = 0;
+const camWas = ok3 ? new THREE.Matrix4() : null;
+function loop(now) {
+  requestAnimationFrame(loop);
+  now = now || performance.now();
+  if (document.hidden || tapeOn) return;
+  if (Q.cap && now - lastT < 1000 / Q.cap - 4) return;   /* low tier: steady 30 frames a second */
+  const dt = now - lastT; lastT = now; frameN++;
   moveCam(); if (pov) povCam(); else controls.update();
+  camera.updateMatrixWorld();
+  const moved = !camWas.equals(camera.matrixWorld); camWas.copy(camera.matrixWorld);
   const c = camera.position; for (const w of cutList) w.g.visible = w.vis(c);
   animate();
   paintHL();
-  renderer.render(scene, camera); requestAnimationFrame(loop);
+  const anim = !still.matches && anims.length > 0;
+  /* the mirror follows the camera every frame; it catches up with things moving in the room a little less often on slower tiers */
+  mirrorDue = mirrorDue || moved || (anim && frameN % Q.mirrorEvery === 0) || !!hl;
+  renderer.shadowMap.needsUpdate = shadowDirty || (anim && frameN % Q.shadowEvery === 0);
+  shadowDirty = false;
+  renderer.render(scene, camera);
+  mirrorDue = false;
+  tuneQ(dt);
 }
+/* auto quality: if frames keep coming slower than about 40 a second, step down one tier */
+function tuneQ(dt) {
+  if (qPick !== 'auto' || qTier === 0 || dt > 250) return;
+  if (qSettle > 0) { qSettle--; return; }
+  qAcc += dt; qCnt++;
+  if (qCnt < 120) return;
+  const avg = qAcc / qCnt; qAcc = qCnt = 0;
+  if (avg > 25) setTier(qTier - 1, false);
+}
+function setTier(i, chosen) {
+  qTier = i; Q = TIERS[i]; qSettle = 90; qAcc = qCnt = 0;
+  size3(); build3D(); qLabel();
+  if (chosen !== undefined && chosen) try { localStorage.setItem(QKEY, String(qPick)); } catch (_) {}
+}
+function qLabel() { const b = document.getElementById('mQ'); if (b) b.textContent = 'Quality: ' + (qPick === 'auto' ? 'Auto (' + Q.name + ')' : Q.name); }
+document.getElementById('mQ').addEventListener('click', () => {
+  if (!ok3) return;
+  qPick = qPick === 'auto' ? 2 : qPick === 0 ? 'auto' : qPick - 1;   /* Auto, High, Balanced, Low, back to Auto */
+  setTier(qPick === 'auto' ? guessTier() : qPick, true);
+  if (qPick === 'auto') try { localStorage.removeItem(QKEY); } catch (_) {}
+});
+qLabel();
 const setMode = m => { mode = m; document.getElementById('mBp').setAttribute('aria-pressed', m === 'bp'); document.getElementById('mRe').setAttribute('aria-pressed', m !== 'bp'); build3D(); };
 document.getElementById('mBp').addEventListener('click', () => setMode('bp'));
 document.getElementById('mRe').addEventListener('click', () => setMode('re'));
@@ -2767,13 +2865,132 @@ document.getElementById('shop').addEventListener('click', e => {
   shopPost();
 });
 
+
+/* ---------- sizes page: every size she needs in a store, in cm or inches, with a check for a piece she has found ---------- */
+const isPhone = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(screen.width, screen.height) < 600;
+let tapeOn = false, tUnit = 'cm', tFound = {};
+try { tUnit = localStorage.getItem('jvd-unit') === 'in' ? 'in' : 'cm'; tFound = JSON.parse(localStorage.getItem('jvd-found') || '{}') || {}; } catch (_) {}
+const tapeEl = document.getElementById('tape'), tBody = document.getElementById('tBody');
+const r1 = v => (Math.round(v * 10) / 10).toString();
+function inch(cm) {   /* to the nearest eighth of an inch, the way a tape measure reads */
+  const e = Math.round(cm / 2.54 * 8), w = Math.floor(e / 8), f = e % 8;
+  const fr = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'][f];
+  return (w || !f ? w : '') + (fr ? (w ? ' ' : '') + fr : '') + '″';
+}
+const big = cm => tUnit === 'in' ? inch(cm) : r1(cm) + ' cm', small = cm => tUnit === 'in' ? r1(cm) + ' cm' : inch(cm);
+function readLen(str) {   /* "37.5", "37 1/2", "37½" in inches, or "95.3" in cm */
+  str = String(str || '').trim().replace(',', '.').replace(/[″"]/g, '');
+  if (!str) return null;
+  const uni = {'⅛': .125, '¼': .25, '⅜': .375, '½': .5, '⅝': .625, '¾': .75, '⅞': .875};
+  let v = 0, m;
+  if ((m = str.match(/^(\d+(?:\.\d+)?)?\s*([⅛¼⅜½⅝¾⅞])$/))) v = (+m[1] || 0) + uni[m[2]];
+  else if ((m = str.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/))) v = (+m[1] || 0) + (+m[2]) / (+m[3] || 1);
+  else if (/^\d+(\.\d+)?$/.test(str)) v = +str;
+  else return null;
+  return tUnit === 'in' ? v * 2.54 : v;
+}
+/* each piece: dims are [label, the design's size, {min, max}] in cm; min and max are hard limits, the size itself is the aim */
+function tapeData() {
+  const d = derive(), {N, D, H, T} = FIX, L = d.L, vA = d.vA, m = mkt(), out = [];
+  const desk = [];
+  if (P.buyDesk === 'kj') desk.push({id: 'kj', name: 'KJELLARNE corner desk', note: `One desk: the ${m.NW} arm (${KJ.n} deep) under the window, the ${m.L} arm (${KJ.w} deep) on the west wall. The window side can be no longer than ${r1(FIX.WB)} cm, wall to bed.`,
+    dims: [['Window side', m.NW, {max: FIX.WB}], ['West wall side', m.L], ['Window arm deep', KJ.n], ['West arm deep', KJ.w], ['Tall', m.H]], buy: 'buyDesk'});
+  else if (m) for (const p of m.pcs) desk.push({id: 'pc-' + p.k, name: p.n, note: p.wall === 'n' ? 'Under the window, against the north wall.' : 'On the west wall.', dims: [['Wide', p.len], ['Deep', p.dep], ['Tall', p.h]]});
+  else {
+    desk.push({id: 'north', name: 'Desk top, under the window', note: `The wall-to-bed gap is ${r1(FIX.WB)} cm, so it can be no wider than that. Top surface ${H} cm from the floor.`,
+      dims: [['Wide', N, {max: FIX.WB}], ['Deep', D], ['Top height', H, {}]]});
+    desk.push({id: 'west', name: 'Desk top, west arm', note: `Runs along the west wall; ${r1(L - D)} cm of it sticks out past the north top.`, dims: [['Long', L], ['Deep', P.A]]});
+    desk.push({id: 'legs', name: 'Legs (3)', note: `To hold the top at ${H} cm. Adjustable legs are easiest.`, dims: [['Tall', H - T]]});
+    if (P.panel) desk.push({id: 'panel', name: 'Bed-side panel', note: 'Closes the east end of the north top, in place of two legs.', dims: [['Deep', D], ['Tall', H + P.panelUp], ['Thick', 2]]});
+  }
+  out.push(['Desk', desk]);
+  const van = [];
+  if (P.mirOn) van.push({id: 'mirror', name: P.glassW ? 'Mirror on its stand (she has it)' : 'Vanity mirror', note: P.glassW ? 'For checking that a riser or shelf fits around it.' : '',
+    dims: P.glassW ? [['Glass wide', P.glassW], ['Glass tall', P.mirH], ['Stand wide', P.mirW], ['Stand deep', P.standD]] : [['Wide', P.mirW], ['Tall', P.mirH]]});
+  if (P.mirOn && P.riser) { const rb = riserBox(); van.push({id: 'riser', name: 'Shelf (riser) under the mirror', note: `The mirror’s stand must fit on top: at least ${r1(P.mirW)} cm wide and ${r1(P.standD)} cm deep.`,
+    dims: [['Wide', rb.w, {min: P.mirW}], ['Deep', rb.d, {min: P.standD, max: vDep()}], ['Tall', rb.h]], buy: 'buyRiser'}); }
+  if (P.shelfN) van.push({id: 'shelf', name: P.shelfN === 2 ? 'Side shelves (2)' : 'Side shelf', note: `${P.tiers} tiers, about ${r1(d.tierGap)} cm apart.`, dims: [['Wide', P.shelfW], ['Deep', P.shelfD, {max: vDep()}], ['Tall', P.shelfH]], buy: 'buyShelf'});
+  if (P.shelfN && P.led) van.push({id: 'led', name: `LED strips (${P.tiers * P.shelfN})`, note: 'One under the front edge of each tier.', dims: [['Long', P.shelfW - 3, {max: P.shelfW}]], buy: 'buyLed'});
+  const sl = d.drs.find(q => q.kind === 'slim');
+  if (sl) van.push({id: 'slim', name: 'Slim drawer under the vanity', note: 'Hangs under the counter, under the mirror, front flush with the desk edge.', dims: [['Wide', sl.w, {max: sl.w + 1}], ['Deep', sl.dep, {max: vDep()}], ['Tall', sl.h]], buy: 'buyDrawer'});
+  if (d.stack) van.push({id: 'stack', name: `Drawer stack (${P.drawerN} drawers)`, note: 'Stands under the desk top.', dims: [['Wide', d.stack.w], ['Deep', d.stack.dep], ['Tall', H - T, {max: H - T}]]});
+  if (van.length) out.push(['Vanity', van]);
+  const setup = [];
+  if (P.setup === 'pc') setup.push({id: 'mon', name: `Monitor, ${P.mon}″`, note: 'On her monitor arm, which reaches 49 cm and lifts 42 cm.', dims: [['Wide', d.monW], ['Tall', d.monH]]});
+  if (P.mat) setup.push({id: 'mat', name: 'Desk pad', note: 'Goes under the keyboard and mouse.', dims: [['Long', MATS.L], ['Deep', MATS.D, {max: d.PD}]], buy: 'buyMat'});
+  if (P.pahl) setup.push({id: 'pahl', name: 'PÅHL add-on shelf', note: 'Stands on the desk; fix it so it can’t tip.', dims: [['Wide', PAHL.w], ['Deep', PAHL.d], ['Tall', PAHL.h]], buy: 'buyPahl'});
+  if (d.tower) setup.push({id: 'tower', name: 'Space for the PC tower', note: 'On the floor under the desk.', dims: [['Wide', 20], ['Deep', 45], ['Tall', 45, {max: H - T}]]});
+  if (P.chair) setup.push({id: 'chair', name: 'Desk chair', note: `No armrests. The underside of the desk is about ${r1(H - T)} cm up.`,
+    dims: [['Seat height', P.seatH], ['Wide', P.chW], ['Deep', P.chD], ['Base across', P.chBase]], buy: 'buyChair'});
+  if (setup.length) out.push(['Desk setup', setup]);
+  return out;
+}
+function verdict(x, v, lim) {
+  lim = lim || {}; const dlt = x - v, a = Math.abs(dlt);
+  if (lim.min != null && x < lim.min - .05) return ['no', `${big(lim.min - x).replace(/^/, '')} too small`];
+  if (lim.max != null && x > lim.max + .05) return ['no', `${big(x - lim.max)} too big`];
+  if (a <= 1) return ['ok', 'matches'];
+  if (a <= 3) return ['meh', `${big(a)} ${dlt > 0 ? 'bigger' : 'smaller'}, close`];
+  return [lim.min != null || lim.max != null ? 'meh' : 'no', `${big(a)} ${dlt > 0 ? 'bigger' : 'smaller'}`];
+}
+function tapeRender() {
+  if (!tapeOn) return;
+  const open = new Set([...tBody.querySelectorAll('.cmp:not([hidden])')].map(e => e.dataset.id));
+  const src = readCode(location.hash) ? 'the design in this link' : (() => { try { return localStorage.getItem(STORE) ? 'the design last used on this device' : ''; } catch (_) { return ''; } })() || 'the starting design';
+  document.getElementById('tSrc').textContent = `Showing ${src}. To see the exact design from the computer, open its Share link on this phone.`;
+  document.getElementById('tuCm').setAttribute('aria-pressed', tUnit === 'cm'); document.getElementById('tuIn').setAttribute('aria-pressed', tUnit === 'in');
+  let h = '';
+  for (const [title, items] of tapeData()) {
+    h += `<h3>${title}</h3>`;
+    for (const it of items) {
+      const f = tFound[it.id] || [], o = it.buy && P[it.buy] && P[it.buy] !== 'own' && P[it.buy] !== 'none' ? (SHOP.find(c => c.key === it.buy) || {opts: []}).opts.find(q => q.id === P[it.buy]) : null;
+      const lims = it.dims.map(([lab, v, l]) => l && (l.min != null || l.max != null) ? `${lab.toLowerCase()} ${l.min != null ? 'at least ' + big(l.min) : ''}${l.min != null && l.max != null ? ', ' : ''}${l.max != null ? 'at most ' + big(l.max) : ''}` : '').filter(Boolean);
+      h += `<div class="tc"><button type="button" data-t="${it.id}" aria-expanded="${open.has(it.id)}"><div class="nm">${it.name}<i>${f.some(x => x != null) ? 'checked ✓' : 'tap to check'}</i></div>
+        <div class="ds">${it.dims.map(([lab, v]) => `<div class="d">${lab}<b>${big(v)}</b><small>${small(v)}</small></div>`).join('')}</div>
+        ${it.note ? `<div class="nt">${it.note}</div>` : ''}${lims.length ? `<div class="nt">Limits: ${lims.join('; ')}.</div>` : ''}
+        ${o ? `<div class="pk">Picked in Shop: ${o.name}${o.size ? ' (' + o.size + ')' : ''}${o.store ? ', ' + o.store : ''}</div>` : ''}</button>
+        <div class="cmp" data-id="${it.id}"${open.has(it.id) ? '' : ' hidden'}><p>What you measured, in ${tUnit === 'in' ? 'inches (37 1/2 works)' : 'cm'}:</p>
+        ${it.dims.map(([lab, v, l], i) => `<div class="cr"><label for="tf-${it.id}-${i}">${lab}</label><input id="tf-${it.id}-${i}" inputmode="decimal" autocomplete="off" data-i="${i}" value="${f[i] != null ? (tUnit === 'in' ? r1(f[i] / 2.54) : r1(f[i])) : ''}" placeholder="${tUnit === 'in' ? r1(v / 2.54) : r1(v)}"><output></output></div>`).join('')}</div></div>`;
+    }
+  }
+  h += `<h3>The room, for reference</h3><div class="lim">${[['Ceiling', P.ceil], ['West wall to the bunk bed (under the window)', FIX.WB], ['Desk top height', FIX.H], ['Window sill, from the floor', P.winSill], ['Window', P.winW, P.winH]]
+    .map(([n, a, b]) => `<span>${n}</span><b>${big(a)}${b ? ' × ' + big(b) : ''}${b ? '' : `<small>${small(a)}</small>`}</b>`).join('')}</div>`;
+  tBody.innerHTML = h;
+  tBody.querySelectorAll('.cmp').forEach(tapeCheck);
+}
+function tapeCheck(box) {
+  const it = tapeData().flatMap(s => s[1]).find(q => q.id === box.dataset.id); if (!it) return;
+  const f = tFound[it.id] = tFound[it.id] || [];
+  box.querySelectorAll('input').forEach(inp => {
+    const i = +inp.dataset.i, [, v, l] = it.dims[i], x = readLen(inp.value), out = inp.parentNode.querySelector('output');
+    f[i] = x; if (x == null) { out.textContent = inp.value.trim() ? '?' : ''; out.className = ''; return; }
+    const [k, t] = verdict(x, v, l); out.textContent = t; out.className = k;
+  });
+  try { localStorage.setItem('jvd-found', JSON.stringify(tFound)); } catch (_) {}
+}
+tBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  const c = b.parentNode.querySelector('.cmp'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden);
+  if (!c.hidden) { const i = c.querySelector('input'); if (i && !isPhone) i.focus(); }
+});
+tBody.addEventListener('input', e => { const c = e.target.closest('.cmp'); if (c) { tapeCheck(c); const n = c.parentNode.querySelector('.nm i'); if (n) n.textContent = (tFound[c.dataset.id] || []).some(x => x != null) ? 'checked ✓' : 'tap to check'; } });
+const setUnit = u => { tUnit = u; try { localStorage.setItem('jvd-unit', u); } catch (_) {} tapeRender(); };
+document.getElementById('tuCm').addEventListener('click', () => setUnit('cm'));
+document.getElementById('tuIn').addEventListener('click', () => setUnit('in'));
+function setTape(on) {
+  tapeOn = on; tapeEl.hidden = !on; document.body.style.overflow = '';
+  if (on) { tapeRender(); tapeEl.scrollTop = 0; } else if (ok3) { size3(); mirrorDue = true; shadowDirty = true; }
+}
+document.getElementById('t3d').addEventListener('click', () => setTape(false));
+document.getElementById('mSizes').addEventListener('click', () => setTape(true));
 const drawNorth = () => drawElev('north'), drawWest = () => drawElev('west');
-function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); document.getElementById('hint').textContent = HINT(); remember(); shareRefresh(); shopRender(); }
+function update() { fit(); syncInputs(); drawPlan(); drawNorth(); drawWest(); drawParts(); build3D(); document.getElementById('hint').textContent = HINT(); remember(); shareRefresh(); shopRender(); tapeRender(); }
 const ro = new ResizeObserver(() => { drawPlan(); drawNorth(); drawWest(); size3(); });
 for (const id of ['plan', 'north', 'west', 'threeBox']) ro.observe(document.getElementById(id));
 if (ok3) { resetView(); size3(); }
 update();
-if (ok3) { renderer.render(scene, camera); loop(); }
+if (isPhone) setTape(true);   /* on a phone, the sizes come first; the 3D view is one tap away */
+if (ok3) { if (!tapeOn) renderer.render(scene, camera); loop(); }
 }
 </script>
 
