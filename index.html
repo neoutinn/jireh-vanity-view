@@ -188,11 +188,12 @@ svg text{font-family:"Barlow Condensed",sans-serif;font-size:13px;fill:var(--ink
 <script>
 {
 /* ---------- the design, in cm. x runs east from the west wall, z runs south from the north wall ---------- */
-/* The bunk bed stands 2 from the desk and against the east wall, so that gap is fixed. */
-const FIX = {N: 93.98, D: 49, L0: 90, H: 79, T: 2.5, gap: 2, bedGap: 2, BW: 100, BL: 200, RL: 230};
-FIX.EW = FIX.N + FIX.bedGap + FIX.BW;   /* east wall */
+/* WB: west wall to the bunk bed, measured in the room Dec 24, 2026. N: the north run of her own L, from the sketch.
+   The bunk bed stands against the east wall. */
+const FIX = {N: 93.98, WB: 143, D: 49, L0: 90, H: 79, T: 2.5, gap: 2, BW: 100, BL: 200, RL: 230};
+FIX.EW = FIX.WB + FIX.BW;   /* east wall */
 FIX.NW = FIX.N;                         /* north top width: the whole run, unless a ready-made desk is narrower */
-FIX.X0 = 0;                             /* where the north top starts, from the west wall (a draft's desk is pushed against the bed end) */
+FIX.X0 = 0;                             /* where the north top starts, from the west wall (0: flush with it) */
 const KB = {W: 29.5, D: 10};            /* 60% keyboard */
 const LAP = {W: 32.5, D: 22.5, S: 21, tilt: .3};   /* 14-inch laptop, screen tipped back */
 const BOOK = {W: 30, D: 22};            /* open textbook */
@@ -216,16 +217,23 @@ const DEF = {vanAt: 'ahead', setup: 'pc', L: 90,
 const IKP = 'https://www.ikea.com/ca/en/p/', FB = 'https://www.facebook.com/marketplace/item/';
 const fb = (id, t) => `<a href="${FB}${id}/" target="_blank" rel="noopener">${t}</a>`;
 const MKT = {};
-/* ---------- drafts: two separate desks that fit her room (IKEA CA + Facebook Marketplace near Surrey, checked Dec 21, 2026) ----------
+/* ---------- drafts: desks that fit her room (IKEA CA + Facebook Marketplace near Surrey, checked Dec 21, 2026) ----------
    The vanity desk stands in the corner, against the west wall; its T-legs sit at the ends, clear of her knees;
    TORALD 65 × 40 stands on the west wall just past it, for the PC. X0: where the north desk starts. tw: where the PC tower stands. HP: PC desk height. */
 const TORALD = u0 => ({k: 'torald', wall: 'w', u0, len: 65, dep: 40, h: 75, n: 'TORALD desk 65 × 40'});
 MKT.d1 = {draft: true, vanAt: 'ahead', NW: 90, D: 60, A: 40, L: 125, H: 75, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 2, w: 20, d: 45},
   pcs: [{k: 'relatera', wall: 'n', u0: 0, len: 90, dep: 60, h: 75, n: 'RELATERA desk 90 × 60 (91 with its legs)'}, TORALD(60)]};
+/* KJELLARNE corner desk, 138 × 130 × 76 (store tag). The tag gives no arm depths: KJ.n and KJ.w are estimates from the box sizes
+   (142 × 43 and 95 × 64), to be replaced once measured. Its cabinet, drawer and shelves are not drawn. */
+const KJ = {n: 40, w: 60};
+MKT.kj = {draft: true, vanAt: 'ahead', NW: 138, D: KJ.n, A: KJ.w, L: 130, H: 76, T: 2.5, X0: 0, set: {towerAt: 'corner', shelfN: 1}, tw: {x: 9, z: 2, w: 20, d: 45}, mid: (KJ.n + 130) / 2,
+  note: 'Arm depths are estimates, and its cabinet and shelves are not drawn: measure both.',
+  pcs: [{k: 'kjellarne', wall: 'n', u0: 0, len: 138, dep: KJ.n, h: 76, n: `KJELLARNE, long side 138 × about ${KJ.n}`}, {k: 'kjellarne', wall: 'w', u0: KJ.n, len: 130 - KJ.n, dep: KJ.w, h: 76, n: `KJELLARNE, left arm ${130 - KJ.n} × about ${KJ.w}`}]};
 const mkt = () => MKT[P.buyDesk] || null;
 /* a piece's footprint in the room, and where it touches the floor (legs or side panels) */
 const pcRect = p => p.wall === 'n' ? [p.u0, p.u0 + p.len, 0, p.dep] : [0, p.dep, p.u0, p.u0 + p.len];
 function pcFeet(p) {
+  if (p.k === 'kjellarne') return p.wall === 'n' ? [[p.u0 + p.len - 1.8, p.u0 + p.len, 0, p.dep]] : [[0, p.dep, p.u0 + p.len - 1.8, p.u0 + p.len]];   /* one L: a side panel at each open end */
   const lg = p.k === 'linnmon' ? 4.8 : 4, i = p.k === 'linnmon' ? 3.6 : 1;
   const loc = ['micke', 'torald', 'brimnes'].includes(p.k) ? [[0, 1.8, 0, p.dep], [p.len - 1.8, p.len, 0, p.dep]]   /* side panels */
     : p.k === 'relatera' ? [[2.5, 6.5, 1, p.dep - 1], [p.len - 6.5, p.len - 2.5, 1, p.dep - 1]]                      /* T-legs: a post on a foot bar */
@@ -254,7 +262,9 @@ const SHOP_DATE = 'Dec 10, 2026', TAX = 0.12;   /* BC: 5% GST + 7% PST */
 const HER = 'd-pmreyir2geytklbcierdunbtfqrgizltnnbw63bchircgzrwmyzwkzjcfqrhaylomvwfk4bchi2tolbcmrzgc53fojzseorconwgs3jcfqrhe2ltmvzceotuoj2wklbcnvuxetdjm5uhiir2ejtwy33xeiwce3ljojlseorvgqwce3ljojeceorugywce3ljojmceorthaxdcobmejzwqzlmmzhceorrfqrhg2dfnrtfoir2gm4c4mjygaydambqgaydambqgaysyitto4yseorthaxdcobqgaydambqgaydambqgewce43imvwgmsbchi2tqlbcongfqir2gawce42slardumjyfqrhg2dfnrtfg5dznrsseorcmn2xe5tfmqrcyitdovzhmzjchirhe2lhnb2celbcnrswiir2orzhkzjmejww63rchizdelbcnvxw4wbchiytelbcnvxw4wrchi3delrvfqrgwysyei5demzoguwce23clirdunrxfy3tklbcnvzuoylqei5dklrvfqrg242elarduljqfy2syitmmfwxair2mzqwy43ffqrgg2dbnfzec5bchirhmylonf2hsirmejzwkylujardunbzpu';
 const HD = 'Home Depot', IK = 'IKEA', AZ = 'Amazon.ca';
 const SHOP = [
-  {key: 'buyDesk', name: 'Draft: two desks that fit', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'vanity desk in the corner under the window, a PC desk on the west wall: 94 under the window, up to 140 along the west wall, 56 left for the chair', opts: [
+  {key: 'buyDesk', name: 'Drafts: desks that fit', keys: ['A', 'L', 'vanAt', 'panel'], need: () => 'vanity desk in the corner under the window, a PC desk on the west wall: 143 from the west wall to the bed, up to 140 along the west wall, at least 56 left for the chair', opts: [
+    {id: 'kj', draft: true, name: 'KJELLARNE corner desk 138 × 130 (white)', store: 'IKEA', price: 199, url: IKP + 'kjellarne-corner-desk-white-40613677/',
+      size: '138 × 130 × 76, article 406.136.77', note: 'One solid L with a drawer and shelves. Long side under the window, the other arm on the west wall. Arm depths here are estimates (40 and 60), and the cabinet and shelves are not drawn: measure both before buying. Comes in two boxes, the longest 142.'},
     /* draft: vanity desk in the corner under the window, TORALD on the west wall for the PC. Prices are the cheapest picks; used ones have no tax */
     {id: 'd1', draft: true, name: 'RELATERA 90 × 60 (white) under the window, TORALD 65 × 40 on the west wall', store: 'IKEA + Marketplace', price: 179, taxed: 159, url: IKP + 'relatera-desk-white-s69552857/',
       size: 'RELATERA $159 new + TORALD $20 used', note: `The closest to her design: her mirror on its riser and the corner shelf fit side by side. Ends 125 from the north wall. Tower under the RELATERA’s west end. TORALD: ${fb('1146655221430408', '$20 White Rock')}, ${fb('2259233415017793', '$25 Vancouver')}, ${fb('1703991721329297', '$40 Surrey')}, or <a href="${IKP}torald-desk-white-90493955/" target="_blank" rel="noopener">$34.99 new</a>.`}]},
@@ -319,8 +329,8 @@ const CTL = [
   ['h', 'Setup'],
   ['g', 'vanAt', 'Vanity', [['ahead', 'Ahead'], ['left', 'On the left']]],
   ['g', 'setup', 'On the desk', [['pc', 'PC'], ['laptop', 'Laptop'], ['study', 'Studying']]],
-  ['h', 'Draft: two desks that fit'],
-  ['dr', 'buyDesk', 'Draft', [['d1', 'RELATERA + TORALD', 'vanity 90 × 60, PC 65 × 40 · ends 125 · about $179']]],
+  ['h', 'Drafts: desks that fit'],
+  ['dr', 'buyDesk', 'Draft', [['d1', 'RELATERA + TORALD', 'vanity 90 × 60, PC 65 × 40 · ends 125 · about $179'], ['kj', 'KJELLARNE corner desk', '138 under the window, 130 on the west wall · $199']]],
   ['h', 'Desk'],
   ['k', 'deskCol', 'Colour', SWATCH],
   ['g', 'finish', 'Finish', [['matte', 'Matte'], ['gloss', 'Glossy']]],
@@ -328,7 +338,7 @@ const CTL = [
   ['r', 'panelUp', 'Bed-side panel, rising above the desk', 0, 80, 1],
   ['r', 'A', 'West arm depth', 40, 70, 1],
   ['r', 'L', 'West arm length (vanity on the left)', 90, 140, 1],
-  ['s', 'towerAt', 'PC tower', [['arm', 'under the west arm, by the wall'], ['corner', 'in the corner by the bed'], ['none', 'none']]],
+  ['s', 'towerAt', 'PC tower', [['arm', 'under the west arm, by the wall'], ['corner', 'under the window'], ['none', 'none']]],
   ['s', 'drawers', 'Drawers', [['none', 'none'], ['slim', 'slim drawer under the counter'], ['stack', 'drawer stack'], ['both', 'both']]],
   ['r', 'drawerN', 'Drawers in the stack', 2, 5, 1],
   ['c', 'drOpen', 'Drawers open (or tap one in 3D)'],
@@ -468,7 +478,7 @@ function derive() {
   let lo = pZ0() ? pZ0() - 12 + monW / 2 : monW / 2 + 1, hi = PL + 12 - monW / 2;
   if (deep && !pZ0()) { if (vA) lo += deep + g; else hi -= deep + g; }
   const zc = cl(P.monZ, lo, hi);
-  const bx = N + FIX.bedGap;
+  const bx = FIX.WB;
   /* shelves: an end of the vanity with no wall beside it is "exposed" */
   const shut = vA && P.panel && P.panelUp >= 20;   /* a tall bed-side panel walls off the east end */
   const mc = P.mirOn ? P.mirX + P.mirW / 2 : VL / 2;
@@ -550,7 +560,7 @@ let chairMemo = {key: '', v: null};
 function placeChair(c) {
   const key = [P.buyDesk, P.buyLegs, P.chW, P.chD, P.chBase, P.chairAt, P.kbX, P.kbZ, P.A, c.L, P.vanAt, P.towerAt, P.mirOn, P.mirX, P.mirW, P.panel, c.stackW && c.stackW.join(' ')].join();
   if (chairMemo.key === key) return chairMemo.v;
-  const {N, D, EW, BL} = FIX, L = c.L, bx = N + FIX.bedGap, tw = towerBox(L);
+  const {N, D, EW, BL} = FIX, L = c.L, bx = FIX.WB, tw = towerBox(L);
   const walls = [[-999, 0, -999, 999], [-999, 999, -999, 0], [EW, 999, -999, 999]], bed = [bx, EW, 0, BL], ladder = [bx - 4.5, bx, BL - 60, BL - 20.5];
   const legs = legRects(L);
   if (P.panel) legs.push([N - 2, N, 0, D]);
@@ -801,7 +811,7 @@ function curvePts(sh, z0, sd) {
 /* ---------- plan, looking down ---------- */
 function drawPlan() {
   const box = document.getElementById('plan'), d = derive(), {N, D} = FIX, L = d.L;
-  const x0 = FIX.X0, f = frame(box, -34, d.bx + 48, mkt() && mkt().draft ? -38 : -26, L + 22, false), {X, Y, s} = f;
+  const x0 = FIX.X0, f = frame(box, -34, d.bx + 48, -38, L + 22, false), {X, Y, s} = f;
   const scr = (M, a, b) => { const [x, z] = M(a, b); return [X(x), Y(z)]; };
   /* draw in a setup's own frame, in cm */
   const gM = M => { const p0 = scr(M, 0, 0), pu = scr(M, 1, 0), pv = scr(M, 0, 1); return `<g transform="matrix(${pu[0] - p0[0]} ${pu[1] - p0[1]} ${pv[0] - p0[0]} ${pv[1] - p0[1]} ${p0[0]} ${p0[1]})">`; };
@@ -892,7 +902,6 @@ function drawPlan() {
   o += rect(X(bx), Y(0), 6 * s, 6 * s, {sw: 1.5}) + rect(X(bx + 14), Y(8), 48 * s, 26 * s, {sw: 1.2, fill: 'rgba(220,235,255,.12)'});
   o += '</g>' + brk(X(cutX), Y(-2), X(cutX), Y(cutZ)) + brk(X(bx - 2), Y(cutZ), X(cutX), Y(cutZ));
   o += txt(X(bx + 22), Y(L / 2 + 8), 'bunk bed');
-  o += dim(X(N), Y(-16), X(bx), Y(-16), f1(FIX.bedGap));
   /* chair, seen from above */
   if (P.chair) {
     const pg = pts => pgon(pts.map(([x, z]) => [X(x), Y(z)]), {fill: 'rgba(255,210,122,.08)', stroke: S.bulb, sw: 1.2});
@@ -902,10 +911,10 @@ function drawPlan() {
   /* the open counter in front of the mirror */
   o += lab(d.TV, d.VL / 2 + (d.vA ? 6 : 0), d.VD - 4.5, 'vanity counter', {fill: 'var(--soft)'});
   /* dimensions */
-  o += dim(X(0), Y(-16), X(N), Y(-16), f1(N), {ext: [[X(0), Y(-6), X(0), Y(-19)], [X(N), Y(-6), X(N), Y(-19)]]});
-  if (mk && mk.draft) { const e = x0 + FIX.NW;   /* the draft's desk and the gap it leaves by the bed */
+  o += dim(X(0), Y(-16), X(bx), Y(-16), f1(bx), {ext: [[X(0), Y(-6), X(0), Y(-19)], [X(bx), Y(-6), X(bx), Y(-19)]]});   /* west wall to the bed */
+  { const e = x0 + FIX.NW;   /* the desk and the gap it leaves by the bed */
     o += dim(X(x0), Y(-28), X(e), Y(-28), f1(FIX.NW), {ext: [[X(x0), Y(-6), X(x0), Y(-31)], [X(e), Y(-6), X(e), Y(-31)]]});
-    if (N - e > .5) o += dim(X(e), Y(-28), X(N), Y(-28), f1(N - e)); }
+    if (bx - e > .5) o += dim(X(e), Y(-28), X(bx), Y(-28), f1(bx - e)); }
   o += dim(X(-26), Y(0), X(-26), Y(L), f1(L), {ext: [[X(-6), Y(L), X(-29), Y(L)]]});
   o += dim(X(-16), Y(0), X(-16), Y(D), f1(D));
   o += dim(X(0), Y(L + 12), X(P.A), Y(L + 12), f1(P.A), {ext: [[X(P.A), Y(L), X(P.A), Y(L + 15)], [X(0), Y(L), X(0), Y(L + 15)]]});
@@ -1066,9 +1075,9 @@ function drawParts() {
   const d = derive(), {N, D, H} = FIX, L = d.L, vA = d.vA;
   const col = (SWATCH.find(s => s[0] === P.deskCol) || [0, P.deskCol])[1];
   const rows = [
-    ['Room', `ceiling ${f1(P.ceil)} (${ftin(P.ceil)})`, `west wall to east wall ${f1(FIX.EW)}; the bunk bed stands against the east wall, ${FIX.bedGap} from the desk`],
+    ['Room', `ceiling ${f1(P.ceil)} (${ftin(P.ceil)})`, `west wall to east wall ${f1(FIX.EW)}; west wall to the bunk bed ${f1(FIX.WB)} (measured)`],
     ['Window, north wall', `${f1(P.winW)} × ${f1(P.winH)}`, `sill ${f1(P.winSill)} from the floor, left edge ${f1(P.winX)} from the west wall; roller shade ${P.shade ? 'down' : 'up'}`],
-    ...(mkt() ? mkt().pcs.map(p => [p.wall === 'n' ? 'Under the window' : 'West wall', p.n + ` × ${p.h} tall`, p.wall === 'n' && mkt().X0 ? `IKEA, no cutting; ${f1(mkt().X0)} from the west wall, 2 from the bed` : 'IKEA, no cutting']) : [
+    ...(mkt() ? mkt().pcs.map(p => [p.wall === 'n' ? 'Under the window' : 'West wall', p.n + ` × ${p.h} tall`, p.wall === 'n' && mkt().X0 ? `IKEA, no cutting; ${f1(mkt().X0)} from the west wall` : 'IKEA, no cutting']) : [
     ['Desktop, north run', `${f1(N)} × ${D}`, `top at ${H} from the floor; ${vA ? 'the vanity, under the window' : 'the desk setup'}`],
     ['Desktop, west arm', `${f1(L)} × ${P.A}`, `${f1(L - D)} sticks out past the north run; ${vA ? 'the desk setup' : 'the vanity'}` + (L > FIX.L0 ? `, lengthened ${f1(L - FIX.L0)} to fit it` : '')]]),
     ['Finish', `${col}, ${P.finish === 'gloss' ? 'glossy' : 'matte'}`, P.finish === 'gloss' ? 'high-gloss lacquer or gloss laminate on the tops, panel and drawer fronts' : 'matte laminate or satin paint on the tops, panel and drawer fronts']
@@ -1093,8 +1102,8 @@ function drawParts() {
     ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the keyboard, on a desk mat about ${f1(d.mat.x1 - d.mat.x0)} × ${f1(d.mat.z1 - d.mat.z0)}`]);
   else if (P.setup === 'laptop') rows.push(['Laptop', `${LAP.W} × ${LAP.D}`, `14-inch, open; centre ${f1(P.kbX)} from the wall, ${f1(P.kbZ)} ${pcFrom()}`], ['Mouse', 'about 11.6 × 6.2', `${f1(P.msGap)} to the right of the laptop`]);
   else rows.push(['Study things', 'book, notebook, lamp', `open textbook ${BOOK.W} × ${BOOK.D} at ${f1(P.kbZ)} ${pcFrom()}, notebook and pen to its right, a desk lamp, a pen cup and a stack of books by the wall`]);
-  rows.push(['Bunk bed', `about 100 × 200 × ${f1(d.post)}`, `${FIX.bedGap} to the right of the desk, against the east wall (twin size); top mattress ${f1(P.topM)} from the floor` + (Math.abs(P.topM - J.chin + 7.62) < .6 ? ', 3 in below Jireh’s chin' : '')]);
-  if (d.tower) rows.push(['PC tower', 'about 20 × 45 × 45', P.towerAt === 'corner' ? 'on the floor under the east end of the north run, in the corner by the bunk bed' : 'on the floor under the south end of the west arm, against the west wall, front facing the room']);
+  rows.push(['Bunk bed', `about 100 × 200 × ${f1(d.post)}`, `${f1(FIX.WB - FIX.X0 - FIX.NW)} to the right of the desk, against the east wall (twin size); top mattress ${f1(P.topM)} from the floor` + (Math.abs(P.topM - J.chin + 7.62) < .6 ? ', 3 in below Jireh’s chin' : '')]);
+  if (d.tower) rows.push(['PC tower', 'about 20 × 45 × 45', mkt() ? 'on the floor in the corner, under the west end of the desk by the window' : P.towerAt === 'corner' ? 'on the floor under the east end of the north run, at the bed side' : 'on the floor under the south end of the west arm, against the west wall, front facing the room']);
   if (P.chair) rows.push(['Desk chair', `seat ${P.seatH} high, ${f1(P.chW)} × ${f1(P.chD)}, base ${f1(P.chBase)} across`, `compact, armless, with a low back that tucks under the desk; at the ${P.chairAt === 'pc' ? 'desk setup' : 'vanity'}` + (!d.fits ? '. There is no clear spot for it here: something is in the way' : d.far ? '. There is no room to sit right at it, so it stands at the nearest clear spot' : '')]);
   if (P.jireh) {
     const elbow = Math.round(P.seatH + 24), gap = H - elbow;
@@ -1106,7 +1115,7 @@ function drawParts() {
   { const b = westBoard(d); if (P.board !== 'none') rows.push([P.board === 'cork' ? 'Cork board' : 'Pegboard', b ? `${f1(b.w)} × ${f1(b.h)}` : 'no room', b ? `on the west wall over the ${vA ? 'desk setup' : 'vanity'}, bottom edge ${f1(b.y0)} from the floor, centred ${f1(b.z0 + b.w / 2)} from the north wall` + (P.board === 'peg' ? '; hooks, a little shelf and a basket' : '; photos, notes and a ticket pinned up') : 'the wall above the west arm is too short for it under this ceiling']); }
   if (P.posters) { const ps = posterSpots(d); rows.push(['Posters', `${ps.length}`, ps.length ? `${ps[0].w} × ${ps[0].h} each, on the west wall past the desk` : 'no room on the west wall past the desk']); }
   document.getElementById('parts').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="m">${r[2]}</td></tr>`).join('');
-  document.getElementById('note').innerHTML = 'From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or the wall drawing it stands against to move it.';
+  document.getElementById('note').innerHTML = 'Measured: 143 from the west wall to the bunk bed. From the sketch: 93.98 north run, 49 deep, 90 west arm, 79 high. Everything else is a starting guess you can change in Adjust. Drag the mirror or a shelf in the plan or the wall drawing it stands against to move it.';
 }
 
 /* ---------- 3D ---------- */
@@ -1492,6 +1501,8 @@ function build3DCore() {
       box(len - 3.6, 15, dep, 1.8, h - 15, 0, 'mWhite'); box(len - 3.6, 10, 1.6, 1.8, h - 25, 0, 'mWhite');
       box(len * .5 - 2.8, 1.8, dep - 2, 1.8, h - .2, 1, 'mWhite');                    /* lid, shut */
       box(len * .5 - 2.8, 12, .6, len * .5 + 1, h - 13.5, dep - .2, 'mWhite'); box(8, 1, .6, len * .75 - 4, h - 7.5, dep + .3, 'hole');
+    } else if (p.k === 'kjellarne') {   /* KJELLARNE: top and the side panel at its open end (on the west wall this frame runs south to north) */
+      box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(1.8, h - 2.5, dep, p.wall === 'n' ? len - 1.8 : 0, 0, 0, 'mWhite');
     } else if (p.k === 'relatera') {   /* RELATERA: top on two T-legs, a post on a foot bar */
       box(len, 2.5, dep, 0, h - 2.5, 0, 'mWhite'); box(len - 10, 4.5, 3, 5, h - 7, dep / 2 - 1.5, 'mWhite');
       for (const [a, , c, e] of pcFeet({...p, wall: 'n', u0: 0})) { box(4, 3, e - c, a, 0, c, 'mWhite'); box(4, h - 5.5, 4, a, 3, dep / 2 - 2, 'mWhite'); box(4, 1, e - c - 2, a, h - 3.5, c + 1, 'mWhite'); }
@@ -2401,7 +2412,7 @@ function shopPost() {
   fit(); update(); after();
 }
 function shopPick(key, id) { P[key] = id; if (key === 'buyDesk') { const her = {...DEF, ...(readCode(HER) || {})}, m = MKT[id]; Object.assign(P, m ? {drawers: 'none', ...m.set} : {A: her.A, L: her.L, vanAt: her.vanAt, panel: her.panel, towerAt: her.towerAt, drawers: her.drawers, shelfN: her.shelfN, mirOn: her.mirOn, catAt: her.catAt, kbZ: her.kbZ, monZ: her.monZ, msGap: her.msGap});
-  if (m && m.draft) { P.kbZ = m.D + 38; P.monZ = m.D + 32.5; P.msGap = 6; }   /* keyboard and screen centred on the TORALD */
+  if (m && m.draft) { P.kbZ = m.mid ? m.mid + 5.5 : m.D + 38; P.monZ = m.mid || m.D + 32.5; P.msGap = 6; }   /* keyboard and screen centred on the PC desk */
   if (m && m.draft && P.shelfN) { const w = m.NW - (P.mirOn ? P.mirW : 0) - 1; if (w >= 10) P.shelfW = Math.min(P.shelfW, w); else P.shelfN = 0; } }   /* a draft: the shelf takes what the mirror leaves */
   if (key === 'buyDesk') fit(); if (key === 'buyMirror' && id === 'own') P.glassW = 0; shopApply(shopOpt(key, id)); shopPost(); }
 /* moving a slider that a bought part fixes means that part is no longer the one picked */
@@ -2432,8 +2443,8 @@ function shopCheck(c, d) {
   const room = spare >= -.05 ? `${f1(Math.max(0, spare))} cm spare` : `${f1(-spare)} cm too long with the shelf`;
   switch (c.key) {
     case 'buyDesk': { const mk = mkt(); if (!mk) return {ok: null, t: ''};
-      if (mk.draft) return {ok: d.fits && !d.far ? true : false, t: `Under the window ${f1(FIX.X0)} to ${f1(FIX.X0 + mk.pcs[0].len)} of 94, flush with the west wall. West wall: ${mk.L} from the corner. Chair room ${f1(FIX.N + FIX.bedGap - mk.A)}` + (d.fits && !d.far ? ', and the chair clears every leg.' : ', but the chair hits a leg.')};
-      return {ok: mk.L > 140 ? 'tight' : true, t: `Under the window ${mk.NW} of 94${FIX.N - mk.NW > 1 ? `, ${f1(FIX.N - mk.NW)} spare by the bed` : ''}. West wall: ${mk.L} from the corner${mk.L > 140 ? ' (past the 140 in the plan)' : ''}.`}; }
+      if (mk.draft) return {ok: d.fits && !d.far ? true : false, t: `Under the window ${f1(FIX.X0)} to ${f1(FIX.X0 + mk.pcs[0].len)} of ${FIX.WB}, flush with the west wall. West wall: ${mk.L} from the corner. Chair room ${f1(FIX.WB - mk.A)}` + (d.fits && !d.far ? ', and the chair clears every leg.' : ', but the chair hits a leg.') + (mk.note ? ' ' + mk.note : '')};
+      return {ok: mk.L > 140 ? 'tight' : true, t: `Under the window ${mk.NW} of ${FIX.WB}${FIX.WB - mk.NW > 1 ? `, ${f1(FIX.WB - mk.NW)} spare by the bed` : ''}. West wall: ${mk.L} from the corner${mk.L > 140 ? ' (past the 140 in the plan)' : ''}.`}; }
     case 'buyTop': { if (!o) return {ok: null, t: ''}; const s = sheetCut();
       return s.ok ? {ok: true, t: `All ${s.n} pieces fit on one sheet.`} : {ok: false, t: `${s.out.map(p => p.n).join(', ')} won’t fit. Needs a second sheet.`}; }
     case 'buyLegs': { if (!o) return {ok: null, t: ''}; const lh = H - FIX.T;
