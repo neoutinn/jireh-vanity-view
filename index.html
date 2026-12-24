@@ -1679,8 +1679,9 @@ function build3DCore() {
       box(len - 3.6, 15, dep, 1.8, h - 15, 0, 'mWhite'); box(len - 3.6, 10, 1.6, 1.8, h - 25, 0, 'mWhite');
       box(len * .5 - 2.8, 1.8, dep - 2, 1.8, h - .2, 1, 'mWhite');                    /* lid, shut */
       box(len * .5 - 2.8, 12, .6, len * .5 + 1, h - 13.5, dep - .2, 'mWhite'); box(8, 1, .6, len * .75 - 4, h - 7.5, dep + .3, 'hole');
-    } else if (p.k === 'kjellarne') {   /* KJELLARNE, built true to the manual (on the west wall this frame runs south to north) */
-      const nn = p.wall === 'n', cw = KJ.cw, t = KJ.t, u = h - 2.5, cx = nn ? len - cw : 0, cd = nn ? dep - 1 : KJ.sd, iw = cw - 2 * t, ix = cx + t;
+    } else if (p.k === 'kjellarne') {   /* KJELLARNE, built true to the manual (on the west wall this frame runs south to north).
+      Only the shelf end has an overhang: the drawer end is flush with the front edge of its top */
+      const nn = p.wall === 'n', cw = KJ.cw, t = KJ.t, u = h - 2.5, cx = nn ? len - cw : 0, cd = nn ? dep - .1 : KJ.sd, iw = cw - 2 * t, ix = cx + t;
       box(len, 2.5, dep, 0, u, 0, 'mWhite');
       box(t, u, cd, cx, 0, 0, 'mWhite'); box(t, u, cd, cx + cw - t, 0, 0, 'mWhite');                       /* cabinet sides */
       box(iw, 6, t, ix, 0, cd - t - .8, 'mWhite'); box(iw, t, cd - 1, ix, 6, 0, 'mWhite');                   /* plinth and bottom */
